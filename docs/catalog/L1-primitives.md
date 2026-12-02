@@ -79,35 +79,49 @@ interface EmrButtonProps {
 
 **Need** — Free-text fields (patient name, remarks, MRN entry) need a labelled, described, error-capable text control that behaves identically everywhere in the catalogue.
 
-**Purpose** — Renders a labelled `<input>` bound to a plain string, wiring `aria-invalid`/`aria-describedby` from `error`/`hint`. It performs no input masking, no format validation, and no debouncing — it emits every keystroke as-is via `valueChange`.
+**Purpose** — Renders a labelled `<input>` bound to a plain string. It enforces only mechanical limits (`maxLength`, `required`, the native `type`) and performs no masking, format validation or debouncing: it emits every edit as-is, and the host decides whether to accept it.
 
 **API**
 ```ts
-// extends (non-exported) EmrFieldBase: inputId, label, hint, error, placeholder, required, disabled, readOnly
-interface EmrTextInputProps extends EmrFieldProps {
-  value: string; // default ''
+// React / Expo (EmrFieldProps + text props); Lit: same names as properties (`autocomplete` lower-case); Angular: signal inputs.
+interface EmrTextInputProps {
+  controlId?: string; label: string; labelHidden?: boolean;
+  value: string | null;                       // controlled; null = not entered
+  type?: 'text' | 'email' | 'tel' | 'url';    // default 'text'
+  maxLength?: number; showCount?: boolean;    // counter reads `n / max`
+  clearable?: boolean; prefix?: string; suffix?: string;
+  placeholder?: string; autoComplete?: string;
+  hint?: string; warning?: string; error?: string;
+  required?: boolean; readOnly?: boolean; disabled?: boolean;
+  onFocus?(): void; onBlur?(): void; onSubmit?(): void; onCleared?(): void;
+  onValueChange(value: string | null): void;
 }
-// @Output() valueChange: EventEmitter<string>
-// @Output() blurred: EventEmitter<void>
+// Angular outputs: valueChange (string | null), cleared, focused, blurred, submitted
+// Lit events (bubbling, composed): valueChange (detail string | null), cleared, focused, blurred, submitted
 ```
 
-**Attributes**
+**Behaviour**
 
-| name | type | default | notes |
-|---|---|---|---|
-| value | `string` | `''` | controlled — component does not mutate it internally |
-| valueChange (output) | `EventEmitter<string>` | — | emitted on every native `input` event |
-| blurred (output) | `EventEmitter<void>` | — | emitted on native `blur` |
-| *(inherited)* inputId/label/hint/error/placeholder/required/disabled/readOnly | see `EmrFieldBase` | | |
+| area | rule |
+|---|---|
+| Controlled value | The control shows the accepted `value`. A host that refuses or delays a change leaves the control at the accepted value (React re-renders it; Lit and Angular restore it after the host has had one frame or microtask). An empty draft is emitted as `null`. |
+| `readOnly` | Visible, focusable and announced (`readonly`, dashed border, soft fill). Never emits `valueChange` or `cleared`; a hostile `input` event is reverted at the handler. Clear is hidden. Enter still emits `submitted`. |
+| `disabled` | A real disabled control (not focusable, not submitted), dimmed to 0.7. React Web renders `disabled` (react-native-web alone would yield `readonly`); Expo locks through `editable`. |
+| `maxLength` / counter | The native limit plus a clip in the shared `resolveTextInputEdit`. `showCount` renders `n / max` only with a positive `maxLength`, and keeps it when `labelHidden`. |
+| Messages | `hint`, `warning` and `error` stack in that order, each with its own id, and are all in the textbox description. `error` sets `aria-invalid` and the danger border. |
+| `labelHidden` | Chromeless: the label stays as the control's accessible name, and the frame that hid it owns hint, warning and error text (so none render and nothing dangles in `aria-describedby`). `aria-invalid`, the border and the counter remain. |
+| Clear | A 44px button, shown when `clearable` and the value is non-empty and the field is editable. It emits `valueChange(null)` then `cleared`, and returns focus to the field because the button unmounts. |
+| Enter | Emits `submitted` once and keeps focus (Expo keeps the native Return behaviour, which dismisses the keyboard). Escape is not handled: a text field has no cancel semantics. |
+| Native hints | `type` sets the browser keyboard (`email`, `tel`, `url`); `autocomplete` is passed through. There is no `name` or `inputMode` prop: a host that needs form participation wraps the value itself (tracked in Bead emr-3f0.2.9). |
 
 **Example**
 ```html
-<emr-text-input inputId="demo-name" label="Patient name" [value]="name" required
-  (valueChange)="name = $event" />
+<emr-text-input controlId="demo-name" label="Patient name" [value]="name" required
+  [maxLength]="80" showCount clearable (valueChange)="name = $event" />
 ```
 
-**Depends on** — L0 tokens only (`.emr-field`, `.emr-control`)
-**Used by** — `EmrFavouritesPanel` (L4), `EmrOrderDetails` (L4)
+**Depends on** — L0 tokens only (`.emr-field`, `.emr-control`); shared mechanics `resolveTextInputEdit` and `formatTextInputCount` (controller, mirrored in `emr-inputs.logic.ts`)
+**Used by** — `EmrFavouritesPanel` (L4), `EmrOrderDetails` (L4); wrapped by L2 text fields and L3 matrix cells with `labelHidden`
 
 ---
 

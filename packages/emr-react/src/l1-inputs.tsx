@@ -1,7 +1,7 @@
 'use client';
 
-import { useId } from 'react';
-import { Pressable, StyleSheet, Text, View, type PressableStateCallbackType } from 'react-native';
+import { useId, useRef, type ComponentRef } from 'react';
+import { Platform, Pressable, StyleSheet, Text, TextInput, View, type PressableStateCallbackType } from 'react-native';
 import type {
   EmrDateTimeDisplayFormat,
   EmrDateTimeHourCycle,
@@ -14,7 +14,7 @@ import type {
   EmrTimePrecision,
   EmrTimeSize,
 } from '@drguptavivek/emr-controller';
-import { resolveQuantityStep, resolveTimePlaceholder } from './l1-inputs.logic';
+import { formatTextInputCount, resolveQuantityStep, resolveTextInputEdit, resolveTimePlaceholder } from './l1-inputs.logic';
 import { SvgIcon } from './icons';
 import { EmrDateTimeText, EmrTypedText, NumberInput, ThemedInput } from './inputs-core';
 import { FieldChrome } from './l1-field-chrome';
@@ -119,27 +119,46 @@ export function EmrTextInput(
     onBlur?: () => void;
   },
 ) {
-  const { id, input } = useControl(p);
+  // `labelHidden` is chromeless: the surrounding frame owns the label, hint, warning and error text (`aria-invalid` and the border stay).
+  const chrome = p.labelHidden ? { ...p, hint: undefined, warning: undefined, error: undefined } : p;
+  const { id, input: base } = useControl(chrome);
+  const input = p.error ? { ...base, invalid: true } : base;
   const t = useEmrTheme();
   const canEdit = !p.disabled && !p.readOnly;
-  const hasAffix = Boolean(p.prefix || p.suffix || (p.clearable && p.value && canEdit));
+  const inputRef = useRef<ComponentRef<typeof TextInput>>(null);
+  const count = p.showCount ? formatTextInputCount(p.value, p.maxLength) : null;
+  // Prefix, suffix or Clear put the border on a row wrapper; the bare input then has none.
+  const wrapped = Boolean(p.prefix || p.suffix || p.clearable);
   const keyboardType = p.type === 'email' ? 'email-address' : p.type === 'tel' ? 'phone-pad' : p.type === 'url' ? 'url' : 'default';
+  // Web matches Lit and Angular: a read-only control has a dashed border and a disabled one is dimmed.
+  const lockedLook = Platform.OS === 'web' && (p.readOnly || p.disabled) ? { borderStyle: p.readOnly ? ('dashed' as const) : ('solid' as const), opacity: p.disabled ? 0.7 : 1 } : undefined;
   const inputEl = (
     <ThemedInput
       {...input}
-      style={hasAffix ? { flex: 1, borderWidth: 0, minHeight: Math.max(42, t.controlHeight - 2) } : undefined}
+      // RN gives an explicit `readOnly={false}` precedence over `editable={false}`, so on Android a disabled field stayed focusable with the keyboard up. Leave it unset unless read-only.
+      readOnly={p.readOnly ? true : undefined}
+      ref={inputRef}
+      // react-native-web renders `editable={false}` as readonly; disabled must be a real disabled control (not focusable, not submitted).
+      {...(Platform.OS === 'web' && p.disabled ? ({ disabled: true } as object) : null)}
+      style={wrapped ? { flex: 1, borderWidth: 0, minHeight: Math.max(42, t.controlHeight - 2) } : lockedLook}
       value={p.value ?? ''}
       maxLength={p.maxLength}
       keyboardType={keyboardType}
       autoComplete={p.autoComplete as never}
       onBlur={() => p.onBlur?.()}
+      // Native Return dismisses the keyboard; on web Enter submits and the field keeps focus like Lit and Angular.
+      blurOnSubmit={Platform.OS !== 'web'}
       onSubmitEditing={() => p.onSubmit?.()}
-      onChangeText={text => p.onValueChange(text === '' ? null : text)}
+      onChangeText={text => {
+        // Gate at the handler too: a locked control never asks the host to change, and stays at the accepted value.
+        const edit = resolveTextInputEdit({ locked: !canEdit, accepted: p.value, proposed: text, maxLength: p.maxLength });
+        if (edit.emit) p.onValueChange(edit.next);
+      }}
     />
   );
   return (
-    <Frame id={id} p={p}>
-      {p.prefix || p.suffix || p.clearable ? (
+    <Frame id={id} p={chrome}>
+      {wrapped ? (
         <View
           style={{
             flexDirection: 'row',
@@ -150,6 +169,7 @@ export function EmrTextInput(
             borderColor: p.error ? t.danger : t.border,
             backgroundColor: p.disabled ? t.surfaceRaised : p.readOnly ? t.surfaceSoft : t.surface,
             overflow: 'hidden',
+            ...lockedLook,
           }}
         >
           {p.prefix ? (
@@ -163,8 +183,11 @@ export function EmrTextInput(
               role="button"
               aria-label="Clear"
               onPress={() => {
+                if (!canEdit) return;
                 p.onValueChange(null);
                 p.onCleared?.();
+                // The Clear button unmounts once the value is empty; keep keyboard focus in the field.
+                inputRef.current?.focus();
               }}
               style={({ hovered }: PressableStateCallbackType & { hovered?: boolean }) => ({
                 minWidth: 44,
@@ -188,9 +211,9 @@ export function EmrTextInput(
       ) : (
         inputEl
       )}
-      {!p.labelHidden && p.showCount && p.maxLength ? (
+      {count ? (
         <Text style={{ color: t.textMuted, fontSize: t.textXs, fontFamily: fontFamily(t), marginTop: 2 }}>
-          {(p.value ?? '').length} / {p.maxLength}
+          {count}
         </Text>
       ) : null}
     </Frame>

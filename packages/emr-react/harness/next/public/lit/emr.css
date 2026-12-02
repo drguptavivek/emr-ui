@@ -4171,8 +4171,48 @@ emr-field-value-row { display: block; container-type: inline-size; }
   border-color: var(--emr-success);
   color: var(--emr-success);
 }
+.emr-copy-button:focus-visible {
+  outline: 2px solid var(--emr-focus);
+  outline-offset: -2px;
+}
+.emr-copy-button--failed {
+  border-color: var(--emr-danger);
+  color: var(--emr-danger);
+}
+.emr-copy-button__label {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+}
+.emr-copy-button__sizer {
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  white-space: nowrap;
+}
 .emr-copy-button--icon-only {
   width: 44px;
   min-width: 44px;
   padding-inline: 0;
+}
+
+/* emr-text-input: same hover, 2px inset focus ring, 44px affixed row and locked looks as React and Lit. */
+emr-text-input .emr-control:focus-visible,
+emr-text-input .emr-input-affix:focus-within {
+  border-color: var(--emr-focus);
+  outline: 2px solid var(--emr-focus);
+  outline-offset: -2px;
+}
+/* The affix row is a 1px border around the field: 42px inside keeps the whole control at 44px. */
+emr-text-input .emr-input-affix {
+  box-sizing: border-box;
+  min-height: 44px;
+}
+emr-text-input .emr-input-affix__field,
+emr-text-input .emr-input-affix__btn {
+  min-height: 42px;
+}
+emr-text-input .emr-input-affix[data-disabled="true"] {
+  background: var(--emr-surface-raised);
+  opacity: 0.7;
 }

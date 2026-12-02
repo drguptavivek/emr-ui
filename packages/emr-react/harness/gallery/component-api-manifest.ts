@@ -11320,6 +11320,12 @@ export const EMR_COMPONENT_API: Readonly<Record<string, ComponentApiDoc>> = {
         "defaultValue": "'Copied'"
       },
       {
+        "name": "failedLabel",
+        "type": "string",
+        "required": false,
+        "defaultValue": "'Copy failed'"
+      },
+      {
         "name": "iconOnly",
         "type": "boolean",
         "required": false,
@@ -11354,12 +11360,22 @@ export const EMR_COMPONENT_API: Readonly<Record<string, ComponentApiDoc>> = {
         "type": "boolean",
         "required": false,
         "defaultValue": "false"
+      },
+      {
+        "name": "clipboardWriter",
+        "type": "EmrClipboardWriter | undefined",
+        "required": false,
+        "defaultValue": "undefined"
       }
     ],
     "outputs": [
       {
         "name": "copied",
         "type": "string"
+      },
+      {
+        "name": "copyFailed",
+        "type": "EmrCopyFailure"
       },
       {
         "name": "focused",

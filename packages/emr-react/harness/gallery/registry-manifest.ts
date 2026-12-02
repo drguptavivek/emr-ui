@@ -239,7 +239,7 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
-      "description": "Single-line text field wrapped in the shared label/hint/error field layout, emitting valueChange and blurred events.",
+      "description": "Single-line controlled text field with hint, warning and error, maxLength counter, Clear, prefix and suffix, emitting valueChange, cleared, focused, blurred and submitted.",
       "stories": [
         "foundations-primitives--controls"
       ],
@@ -24246,7 +24246,7 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
-      "description": "One-click clipboard copy button (outline default, sm/md/lg, iconOnly, timed copied feedback reset, value-change reset, empty-value guard, polite live-region confirmation).",
+      "description": "One-click clipboard copy button (outline default, sm/md/lg, iconOnly, accurate copied/copyFailed outcomes from the clipboard provider, failedLabel, stable width, timed feedback reset, value/disabled reset, latest-wins repeats, empty-value guard, polite live-region confirmation).",
       "stories": [
         "foundations-wave2-primitives--navigation-and-actions"
       ],

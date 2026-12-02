@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import { KeyboardAvoidingView, Pressable, ScrollView, StatusBar, Text, View } from 'react-native';
 import { registerRootComponent } from 'expo';
+import { CopyTextProbe } from './copy-text-probe';
 import { HarnessForm } from '../harness-form';
 import { galleryGroups } from '../gallery';
 import { EmrDateInput, EmrNumberInput, EmrThemeProvider, useEmrTheme, type EmrColorScheme } from '../../src';
 
-const PAGES = { form: 'OPD form', gallery: 'Gallery', entry: 'Entry' } as const;
+const PAGES = { form: 'OPD form', gallery: 'Gallery', entry: 'Entry', probe: 'Copy/Text' } as const;
 
 /** The web gallery, one group at a time: 16 groups in one scroll is unusable on a phone. */
 function GroupGallery({ scheme, onScheme }: { scheme: EmrColorScheme; onScheme: (s: EmrColorScheme) => void }) {
@@ -60,6 +61,7 @@ function EntryProbe() {
 
 function App() {
   const [page, setPage] = useState<keyof typeof PAGES>('form');
+  const [scheme, setScheme] = useState<EmrColorScheme>('light');
   return (
     // Edge-to-edge (SDK 54+) no longer resizes the window for the keyboard, so pad it away here.
     // ponytail: Android status-bar inset only; use safe-area-context when iOS matters.
@@ -72,7 +74,7 @@ function App() {
           </Pressable>
         ))}
       </View>
-      {page === 'form' ? <HarnessForm title="emr-react · Expo harness" /> : page === 'gallery' ? <Gallery /> : <EntryProbe />}
+      {page === 'form' ? <HarnessForm title="emr-react · Expo harness" /> : page === 'gallery' ? <Gallery /> : page === 'entry' ? <EntryProbe /> : <CopyTextProbe scheme={scheme} onScheme={setScheme} />}
     </KeyboardAvoidingView>
   );
 }

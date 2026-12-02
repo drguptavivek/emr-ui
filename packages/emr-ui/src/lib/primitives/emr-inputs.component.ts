@@ -41,6 +41,8 @@ import {
   buildUiCalendarMonthGrid,
   buildUiYearPage,
   emptyToNull,
+  formatTextInputCount,
+  resolveTextInputEdit,
   extractUiTimeParts,
   formatDateTimeEmission,
   formatIsoDateDisplay,
@@ -164,23 +166,25 @@ abstract class EmrSignalFieldBase implements AfterViewChecked {
   selector: 'emr-text-input',
   standalone: true,
   template: `
-    <label class="emr-field" [for]="resolvedId()">
-      <span class="emr-field__label" [class.emr-sr-only]="labelHidden()">
+    <div class="emr-field">
+      <label class="emr-field__label" [class.emr-sr-only]="labelHidden()" [for]="resolvedId()">
         {{ label() }}
         @if (required()) {
           <span class="emr-field__required" aria-hidden="true">*</span>
         }
-      </span>
+      </label>
       @if (prefix() || suffix() || clearable()) {
         <div
           class="emr-input-affix"
           [attr.data-invalid]="!!error() || null"
           [attr.data-readonly]="readOnly() || null"
+          [attr.data-disabled]="disabled() || null"
         >
           @if (prefix()) {
             <span class="emr-input-affix__unit emr-input-affix__btn--leading" aria-hidden="true">{{ prefix() }}</span>
           }
           <input
+            #field
             class="emr-input-affix__field"
             [type]="type()"
             [id]="resolvedId()"
@@ -193,7 +197,7 @@ abstract class EmrSignalFieldBase implements AfterViewChecked {
             [readOnly]="readOnly()"
             [attr.aria-label]="labelHidden() ? (label() || null) : null"
             [attr.aria-invalid]="!!error() || null"
-            [attr.aria-describedby]="describedBy()"
+            [attr.aria-describedby]="textDescribedBy()"
             (input)="onInput($event)"
             (focus)="focused.emit()"
             (blur)="onBlur($event)"
@@ -204,7 +208,7 @@ abstract class EmrSignalFieldBase implements AfterViewChecked {
               type="button"
               class="emr-input-affix__btn"
               aria-label="Clear"
-              (click)="onClear()"
+              (click)="onClear(field)"
             >
               ×
             </button>
@@ -227,26 +231,26 @@ abstract class EmrSignalFieldBase implements AfterViewChecked {
           [readOnly]="readOnly()"
           [attr.aria-label]="labelHidden() ? (label() || null) : null"
           [attr.aria-invalid]="!!error() || null"
-          [attr.aria-describedby]="describedBy()"
+          [attr.aria-describedby]="textDescribedBy()"
           (input)="onInput($event)"
           (focus)="focused.emit()"
           (blur)="onBlur($event)"
           (keydown.enter)="submitted.emit()"
         />
       }
-      @if (!labelHidden() && showCount() && maxLength()) {
-        <span class="emr-field__hint">{{ (value() ?? '').length }} / {{ maxLength() }}</span>
+      @if (showCount() && countText(); as count) {
+        <span class="emr-field__hint">{{ count }}</span>
       }
       @if (!labelHidden() && hint()) {
         <span class="emr-field__hint" [id]="resolvedId() + '-hint'">{{ hint() }}</span>
       }
       @if (!labelHidden() && warning()) {
-        <span class="emr-field__warning" role="status">{{ warning() }}</span>
+        <span class="emr-field__warning" role="status" [id]="resolvedId() + '-warning'">{{ warning() }}</span>
       }
       @if (!labelHidden() && error()) {
         <span class="emr-field__error" role="alert" [id]="resolvedId() + '-error'">{{ error() }}</span>
       }
-    </label>
+    </div>
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
@@ -267,21 +271,35 @@ export class EmrTextInputComponent extends EmrSignalFieldBase {
   readonly blurred = output<void>();
   readonly submitted = output<void>();
 
-  protected onClear(): void {
+  /** Counter text (`n / max`), or null without a positive `maxLength`. */
+  protected readonly countText = computed(() => formatTextInputCount(this.value(), this.maxLength()));
+
+  /** Hint, warning and error each have their own id; the textbox is described by every line that renders (none when `labelHidden`, which is chromeless). */
+  protected readonly textDescribedBy = computed(() => {
+    if (this.labelHidden()) return null;
+    const id = this.resolvedId();
+    const ids = [this.hint() ? `${id}-hint` : '', this.warning() ? `${id}-warning` : '', this.error() ? `${id}-error` : ''].filter(Boolean);
+    return ids.length ? ids.join(' ') : null;
+  });
+
+  protected onClear(field: HTMLInputElement): void {
     if (this.readOnly() || this.disabled()) return;
     this.valueChange.emit(null);
     this.cleared.emit();
+    // The Clear button unmounts once the value is empty; keep keyboard focus in the field.
+    field.focus();
+    this.scheduleDomSync(field, () => this.value() ?? '');
   }
 
   protected onInput(event: Event): void {
     const target = event.target as HTMLInputElement;
-    if (this.readOnly() || this.disabled()) {
-      this.syncElementNow(target, this.value() ?? '');
+    const edit = resolveTextInputEdit({ locked: this.readOnly() || this.disabled(), accepted: this.value(), proposed: target.value, maxLength: this.maxLength() });
+    if (!edit.emit) {
+      this.syncElementNow(target, edit.restore);
       return;
     }
-    const next = emptyToNull(target.value);
     this.scheduleDomSync(target, () => this.value() ?? '');
-    this.valueChange.emit(next);
+    this.valueChange.emit(edit.next);
   }
 
   protected onBlur(event: Event): void {

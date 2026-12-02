@@ -94,6 +94,12 @@ its view model, not a separate binding that can contradict it.
 
 ---
 
+### 1.5 `labelHidden` is chromeless
+
+`labelHidden` hides the visible label only. The label stays as the control's accessible name (`aria-label`), a counter that belongs to the control stays visible, and `aria-invalid` and the invalid border remain. The hint, warning and error text are **not rendered**, and `aria-describedby` does not point at them. The surrounding L2 frame or L3 cell that hid the label owns that text: it renders the error and links it to the control. Use it only inside such a frame; a standalone control keeps its label. `EmrTextInput` is the reference; other components list any deviation in their audit.
+
+---
+
 ## 2. Outputs
 
 ### 2.1 L3, L4 and L6 emit exactly one `intent`
@@ -169,12 +175,6 @@ escape hatch must use the `native` prefix and be justified in the catalogue entr
 
 ---
 
-## 3. Declaration style
-
-All components use Angular signal `input()` / `output()`. At the time of writing only
-four do (`EmrSeparator`, `EmrCard`, `EmrColumns`, `EmrFieldValueRow`, `EmrSectionCard`,
-`EmrFieldFrame`); the remainder use decorators and are migrated in the same pass as the
-renames above.
 ### 2.5 Clipboard actions report the real outcome
 
 `EmrCopyButton` is the reference. `copied` (React `onCopied`) means the clipboard write succeeded; it never fires on a swallowed rejection, an unavailable clipboard, or a `false` return. Every failed attempt fires one `copyFailed` (React `onCopyFailed`) with `{ value, reason }`, where `reason` is `unavailable` (no clipboard provider) or `rejected` (the provider threw, rejected or returned `false`). The button shows and announces `failedLabel` (default `Copy failed`) with a close icon and a danger border, and resets like `copied` after `feedbackDurationMs` (`0` keeps feedback until the next copy or a `value`/`disabled` change).
@@ -188,6 +188,12 @@ renames above.
 
 ---
 
+## 3. Declaration style
+
+All components use Angular signal `input()` / `output()`. At the time of writing only
+four do (`EmrSeparator`, `EmrCard`, `EmrColumns`, `EmrFieldValueRow`, `EmrSectionCard`,
+`EmrFieldFrame`); the remainder use decorators and are migrated in the same pass as the
+renames above.
 
 `architecture.spec.ts` currently detects only `@Output()` when checking that interactive
 components expose an output, and carries an exclusion list to work around that. The check

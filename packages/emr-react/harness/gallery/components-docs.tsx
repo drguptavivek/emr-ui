@@ -618,9 +618,10 @@ function ComponentsDocsInner({ theme }: { readonly theme: ReturnType<typeof useG
 
   const isButtonPreview = activeSelector === 'emr-button' || activeSelector === 'emr-icon-button';
   const isActionMenuPreview = activeSelector === 'emr-menu' || activeSelector === 'emr-split-button';
-  const hasStableActionFeedback = isButtonPreview || isActionMenuPreview;
+  const hasStableActionFeedback = isButtonPreview || isActionMenuPreview || activeSelector === 'emr-copy-button' || activeSelector === 'emr-text-input';
   // Menu stages are 242px in component-preview.css. The frame reports the stage plus 2px.
-  const initialAngularHeight = isActionMenuPreview ? 244 : isButtonPreview ? 220 : undefined;
+  // Text Input reports label + control + hint (91px) plus 2px; starting there keeps Usage still when the first state arrives.
+  const initialAngularHeight = isActionMenuPreview ? 244 : isButtonPreview ? 220 : activeSelector === 'emr-text-input' ? 93 : undefined;
   const angularPreviewHeight = angularIframeHeight ?? initialAngularHeight;
   const eventFeedback = (
     <View
@@ -880,6 +881,8 @@ function ComponentsDocsInner({ theme }: { readonly theme: ReturnType<typeof useG
                     .filter(
                     ([key, v]) => {
                       if (key === 'focused' || key === 'cleared') return false;
+                      // The typed text is not a prop to toggle, and its length would re-wrap this strip while typing.
+                      if (key === 'value' && activeSelector === 'emr-text-input') return false;
                       if (activeSelector === 'emr-dialog' && key === 'openBy') return false;
                       if (v === undefined || typeof v === 'function') return false;
                       // Keep Active Props compact: omit raw JSON object/array payloads across all components
@@ -1276,6 +1279,18 @@ function ComponentsDocsInner({ theme }: { readonly theme: ReturnType<typeof useG
                             error: ['', 'Template revision conflict detected.'],
                           }
                         : {}),
+                      ...(activeItem?.selector === 'emr-text-input'
+                        ? {
+                            type: ['text', 'email', 'tel', 'url'],
+                            hint: ['Free-text presenting symptom', ''],
+                            warning: ['', 'Verify the complaint against the triage note'],
+                            error: ['', 'Chief complaint is required'],
+                            prefix: ['', 'OD'],
+                            suffix: ['', 'chars'],
+                            placeholder: ['', 'Describe the presenting symptom'],
+                            autoComplete: ['', 'off', 'email'],
+                          }
+                        : {}),
                       hourCycle: ['24', '12'],
                       mode:
                         activeItem?.selector === 'emr-paired-field'
@@ -1300,6 +1315,7 @@ function ComponentsDocsInner({ theme }: { readonly theme: ReturnType<typeof useG
                     };
                     const numCycles: Record<string, readonly number[]> = {
                       ...(activeSelector === 'emr-number-input' ? { inputChars: [5, 8, 12] } : null),
+                      ...(activeSelector === 'emr-text-input' ? { maxLength: [120, 20, 0] } : null),
                       count: [3, 2, 1],
                       gap: [12, 24, 8],
                       maxSelections: [3, 2, 1],

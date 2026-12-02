@@ -622,3 +622,24 @@ export function nowUiTime24(precision: 'minute' | 'second' = 'minute'): string {
   const now = new Date();
   return formatUiTime24(now.getHours(), now.getMinutes(), now.getSeconds(), precision);
 }
+
+/** Mirror of the controller's `formatTextInputCount` (this file must not import controller runtime code). */
+export function formatTextInputCount(value: string | null | undefined, maxLength?: number | null): string | null {
+  if (maxLength === undefined || maxLength === null || !Number.isFinite(maxLength) || maxLength <= 0) return null;
+  return `${(value ?? '').length} / ${Math.floor(maxLength)}`;
+}
+
+/** Mirror of the controller's `resolveTextInputEdit` (this file must not import controller runtime code). */
+export function resolveTextInputEdit(params: {
+  readonly locked: boolean;
+  readonly accepted: string | null | undefined;
+  readonly proposed: string;
+  readonly maxLength?: number | null;
+}): { readonly emit: boolean; readonly next: string | null; readonly restore: string } {
+  const restore = params.accepted ?? '';
+  if (params.locked) return { emit: false, next: params.accepted ?? null, restore };
+  const max = params.maxLength;
+  const limit = max !== undefined && max !== null && Number.isFinite(max) && max > 0 ? Math.floor(max) : undefined;
+  const clipped = limit !== undefined ? params.proposed.slice(0, limit) : params.proposed;
+  return { emit: true, next: clipped === '' ? null : clipped, restore };
+}

@@ -424,12 +424,28 @@ const PREVIEW_THEME_VARIABLES = [
       }
       @case ('emr-text-input') {
         <emr-text-input
+          controlId="parity-text-angular"
           label="Chief complaint"
-          hint="Free-text presenting symptom"
-          placeholder="Gradual painless blurring in right eye for 3 months"
-          [required]="true"
+          [type]="textType()"
+          [maxLength]="textMaxLength() > 0 ? textMaxLength() : undefined"
+          [showCount]="textShowCount()"
+          [clearable]="textClearable()"
+          [prefix]="textPrefix()"
+          [suffix]="textSuffix()"
+          [placeholder]="textPlaceholder()"
+          [autocomplete]="textAutocomplete()"
+          [hint]="textHint()"
+          [warning]="textWarning()"
+          [error]="textError()"
+          [required]="textRequired()"
+          [disabled]="textDisabled()"
+          [labelHidden]="textLabelHidden()"
+          [readOnly]="textReadOnly() || readOnly()"
           [value]="textVal()"
-          (valueChange)="textVal.set($event ?? ''); emitState({ value: $event ?? '' })"
+          (valueChange)="textOnValueChange($event)"
+          (cleared)="textCleared.set(textCleared() + 1); emitState({ clearedCount: textCleared() })"
+          (submitted)="textSubmitted.set(textSubmitted() + 1); emitState({ submittedCount: textSubmitted() })"
+          (blurred)="textBlurred.set(textBlurred() + 1); emitState({ blurredCount: textBlurred() })"
         />
       }
       @case ('emr-number-input') {
@@ -1341,6 +1357,7 @@ const PREVIEW_THEME_VARIABLES = [
           [iconOnly]="copyButtonIconOnly()"
           [disabled]="copyButtonDisabled()"
           (copied)="copyButtonCount.set(copyButtonCount() + 1); emitState({ copiedCount: copyButtonCount() })"
+          (copyFailed)="copyButtonFailedCount.set(copyButtonFailedCount() + 1); emitState({ copyFailedCount: copyButtonFailedCount() })"
         />
       }
       @case ('emr-columns') {
@@ -1357,7 +1374,6 @@ const PREVIEW_THEME_VARIABLES = [
             <div style="font-size:var(--emr-text-md);color:var(--emr-text);">17 mmHg (GAT)</div>
           </emr-card>
           <emr-card label="Pachymetry">
-          (copyFailed)="copyButtonFailedCount.set(copyButtonFailedCount() + 1); emitState({ copyFailedCount: copyButtonFailedCount() })"
             <div style="font-size:var(--emr-text-md);color:var(--emr-text);">542 µm / 538 µm</div>
           </emr-card>
         </emr-columns>
@@ -1948,7 +1964,33 @@ export class PreviewAppComponent implements OnInit, OnDestroy {
   readonly buttonLabel = computed(() =>
     this.buttonPressed() === null ? `Confirm action (${this.buttonClicks()})` : 'Confirm action',
   );
-  readonly textVal = signal('Gradual painless blurring in right eye for 3 months');
+  readonly textVal = signal<string | null>('Gradual painless blurring in right eye for 3 months');
+  readonly textType = signal<'text' | 'email' | 'tel' | 'url'>('text');
+  readonly textMaxLength = signal(120);
+  readonly textShowCount = signal(false);
+  readonly textClearable = signal(false);
+  readonly textPrefix = signal('');
+  readonly textSuffix = signal('');
+  readonly textPlaceholder = signal('');
+  readonly textAutocomplete = signal('');
+  readonly textHint = signal('Free-text presenting symptom');
+  readonly textWarning = signal('');
+  readonly textError = signal('');
+  readonly textRequired = signal(true);
+  readonly textReadOnly = signal(false);
+  readonly textDisabled = signal(false);
+  readonly textLabelHidden = signal(false);
+  readonly textHostRefuses = signal(false);
+  readonly textCleared = signal(0);
+  readonly textSubmitted = signal(0);
+  readonly textBlurred = signal(0);
+
+  /** The host owns the accepted value: with `hostRefuses` it keeps the old one and the control must restore it. */
+  protected textOnValueChange(next: string | null): void {
+    if (this.textHostRefuses()) return;
+    this.textVal.set(next);
+    this.emitState({ value: next });
+  }
   readonly numVal = signal<number | null>(-1.75);
   readonly numInputChars = signal(5);
   readonly numShowSteppers = signal(false);
@@ -3339,6 +3381,7 @@ export class PreviewAppComponent implements OnInit, OnDestroy {
   readonly copyButtonIconOnly = signal(false);
   readonly copyButtonDisabled = signal(false);
   readonly copyButtonCount = signal(0);
+  readonly copyButtonFailedCount = signal(0);
   readonly comboOptions: readonly EmrOption[] = [
     {
       value: 'Reduced distance vision',
@@ -3381,7 +3424,6 @@ export class PreviewAppComponent implements OnInit, OnDestroy {
       disabled: true,
     },
   ];
-  readonly copyButtonFailedCount = signal(0);
   readonly searchCatalog: readonly EmrOption[] = [
     { value: 'alpha', label: 'Alpha' },
     { value: 'beta', label: 'Beta' },
@@ -6608,10 +6650,30 @@ export class PreviewAppComponent implements OnInit, OnDestroy {
       if (typeof s['labelHidden'] === 'boolean') this.selectLabelHidden.set(s['labelHidden']);
       if (typeof s['warning'] === 'string') this.selectWarning.set(s['warning']);
       if (typeof s['error'] === 'string') this.selectError.set(s['error']);
-    } else if (sel === 'emr-text-input' || sel === 'emr-date-input') {
-      const val = typeof s['value'] === 'string' ? s['value'] : '';
-      if (sel === 'emr-text-input') this.textVal.set(val);
-      if (sel === 'emr-date-input') this.dateVal.set(val);
+    } else if (sel === 'emr-text-input') {
+      if ('value' in s) this.textVal.set(typeof s['value'] === 'string' ? s['value'] : null);
+      const type = s['type'];
+      if (type === 'text' || type === 'email' || type === 'tel' || type === 'url') this.textType.set(type);
+      if (typeof s['maxLength'] === 'number') this.textMaxLength.set(s['maxLength']);
+      if (typeof s['showCount'] === 'boolean') this.textShowCount.set(s['showCount']);
+      if (typeof s['clearable'] === 'boolean') this.textClearable.set(s['clearable']);
+      if (typeof s['prefix'] === 'string') this.textPrefix.set(s['prefix']);
+      if (typeof s['suffix'] === 'string') this.textSuffix.set(s['suffix']);
+      if (typeof s['placeholder'] === 'string') this.textPlaceholder.set(s['placeholder']);
+      if (typeof s['autoComplete'] === 'string') this.textAutocomplete.set(s['autoComplete']);
+      if (typeof s['hint'] === 'string') this.textHint.set(s['hint']);
+      if (typeof s['warning'] === 'string') this.textWarning.set(s['warning']);
+      if (typeof s['error'] === 'string') this.textError.set(s['error']);
+      if (typeof s['required'] === 'boolean') this.textRequired.set(s['required']);
+      if (typeof s['readOnly'] === 'boolean') this.textReadOnly.set(s['readOnly']);
+      if (typeof s['disabled'] === 'boolean') this.textDisabled.set(s['disabled']);
+      if (typeof s['labelHidden'] === 'boolean') this.textLabelHidden.set(s['labelHidden']);
+      if (typeof s['hostRefuses'] === 'boolean') this.textHostRefuses.set(s['hostRefuses']);
+      if (typeof s['submittedCount'] === 'number') this.textSubmitted.set(s['submittedCount']);
+      if (typeof s['clearedCount'] === 'number') this.textCleared.set(s['clearedCount']);
+      if (typeof s['blurredCount'] === 'number') this.textBlurred.set(s['blurredCount']);
+    } else if (sel === 'emr-date-input') {
+      this.dateVal.set(typeof s['value'] === 'string' ? s['value'] : '');
     } else if (sel === 'emr-likert') {
       if ('value' in s) this.likertVal.set((s['value'] as number | null) ?? null);
       if (s['scaleMode'] === 'numeric' || s['scaleMode'] === 'text') this.likertScaleMode.set(s['scaleMode']);
@@ -7830,6 +7892,7 @@ export class PreviewAppComponent implements OnInit, OnDestroy {
       if (typeof s['iconOnly'] === 'boolean') this.copyButtonIconOnly.set(s['iconOnly']);
       if (typeof s['disabled'] === 'boolean') this.copyButtonDisabled.set(s['disabled']);
       if (typeof s['copiedCount'] === 'number') this.copyButtonCount.set(s['copiedCount']);
+      if (typeof s['copyFailedCount'] === 'number') this.copyButtonFailedCount.set(s['copyFailedCount']);
     } else if (sel === 'emr-tabs') {
       if (typeof s['active'] === 'string') this.activeTab.set(s['active']);
       if (s['variant'] === 'underline' || s['variant'] === 'pill' || s['variant'] === 'soft') {
@@ -7852,7 +7915,7 @@ export class PreviewAppComponent implements OnInit, OnDestroy {
     if (window.parent && window.parent !== window) {
       const root = document.querySelector('.preview-stage') ?? document.body;
       const selector = this.selector();
-      const compact = /^emr-(accordion|breadcrumbs|checkbox-group|date-input|datetime-input|dialog|menu|number-input|numeric-stepper|paired-input|password-input|popover|quantity-input|radio|search-input|search-select|segmented-control|select|split-button|textarea|time-input|toggle-group|tooltip|vas)$/.test(selector);
+      const compact = /^emr-(accordion|breadcrumbs|checkbox-group|date-input|datetime-input|dialog|menu|number-input|numeric-stepper|paired-input|password-input|popover|quantity-input|radio|search-input|search-select|segmented-control|select|split-button|text-input|textarea|time-input|toggle-group|tooltip|vas)$/.test(selector);
       const minimum = selector === 'emr-dialog' && this.dialogOpen() ? 300 : compact ? 44 : 220;
       const height = Math.max(minimum, Math.ceil(root.scrollHeight + 2));
       window.parent.postMessage({ type: 'emr-preview-height', selector, height }, '*');
@@ -7892,7 +7955,6 @@ export class PreviewAppComponent implements OnInit, OnDestroy {
       this.resizeObserver.observe(document.body);
     }
     if (stage && typeof MutationObserver !== 'undefined') {
-      if (typeof s['copyFailedCount'] === 'number') this.copyButtonFailedCount.set(s['copyFailedCount']);
       this.contentObserver = new MutationObserver(() => this.schedulePreviewHeight());
       this.contentObserver.observe(stage, { childList: true, subtree: true });
     }

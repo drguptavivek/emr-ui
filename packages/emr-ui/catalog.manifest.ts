@@ -88,7 +88,7 @@ export const EMR_CATALOG: readonly EmrCatalogEntry[] = [
     file: 'primitives/emr-inputs.component.ts',
     kind: 'component',
     status: 'stable',
-    summary: 'Single-line text field wrapped in the shared label/hint/error field layout, emitting valueChange and blurred events.',
+    summary: 'Single-line controlled text field with hint, warning and error, maxLength counter, Clear, prefix and suffix, emitting valueChange, cleared, focused, blurred and submitted.',
     stories: ['foundations-primitives--controls'],
     dependsOn: [],
   },

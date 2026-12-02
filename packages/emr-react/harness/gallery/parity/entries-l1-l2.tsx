@@ -60,6 +60,50 @@ import {
 import { LitElementHost } from './lit-element-host';
 import { defineParityEntry, type ParityEntry } from './types';
 
+interface TextInputParityState {
+  value: string | null;
+  type: 'text' | 'email' | 'tel' | 'url';
+  /** 0 means no limit. */
+  maxLength: number;
+  showCount: boolean;
+  clearable: boolean;
+  prefix: string;
+  suffix: string;
+  placeholder: string;
+  autoComplete: string;
+  hint: string;
+  warning: string;
+  error: string;
+  required: boolean;
+  readOnly: boolean;
+  disabled: boolean;
+  labelHidden: boolean;
+  /** Host rejects every proposed value: the control must restore the accepted one. */
+  hostRefuses: boolean;
+  submittedCount: number;
+  clearedCount: number;
+  blurredCount: number;
+}
+
+/** Props shared by the React and Lit cards (the Angular preview mirrors them from the same state). */
+function textInputFixtureProps(state: TextInputParityState) {
+  return {
+    type: state.type,
+    maxLength: state.maxLength > 0 ? state.maxLength : undefined,
+    showCount: state.showCount,
+    clearable: state.clearable,
+    prefix: state.prefix,
+    suffix: state.suffix,
+    placeholder: state.placeholder,
+    hint: state.hint,
+    warning: state.warning,
+    error: state.error,
+    required: state.required,
+    disabled: state.disabled,
+    labelHidden: state.labelHidden,
+  };
+}
+
 function ThemedText({ children }: { children: string }) {
   const t = useEmrTheme();
   return <Text style={{ color: t.text, fontSize: t.textSm, fontFamily: t.fontFamily }}>{children}</Text>;
@@ -262,18 +306,42 @@ export const PARITY_ENTRIES_L1_L2: readonly ParityEntry[] = [
     ),
   }),
 
-  defineParityEntry<{ value: string | null }>({
+  defineParityEntry<TextInputParityState>({
     selector: 'emr-text-input',
-    createInitialState: () => ({ value: 'Gradual painless blurring in right eye for 3 months' }),
+    createInitialState: () => ({
+      value: 'Gradual painless blurring in right eye for 3 months',
+      type: 'text',
+      maxLength: 120,
+      showCount: false,
+      clearable: false,
+      prefix: '',
+      suffix: '',
+      placeholder: '',
+      autoComplete: '',
+      hint: 'Free-text presenting symptom',
+      warning: '',
+      error: '',
+      required: true,
+      readOnly: false,
+      disabled: false,
+      labelHidden: false,
+      hostRefuses: false,
+      submittedCount: 0,
+      clearedCount: 0,
+      blurredCount: 0,
+    }),
     renderReact: ({ state, readOnly, update }) => (
       <EmrTextInput
         controlId="parity-text-react"
         label="Chief complaint"
-        hint="Free-text presenting symptom"
-        required
-        readOnly={readOnly}
+        {...textInputFixtureProps(state)}
+        autoComplete={state.autoComplete || undefined}
+        readOnly={readOnly || state.readOnly}
         value={state.value}
-        onValueChange={(v) => update('react', 'onValueChange', v, () => ({ value: v }))}
+        onValueChange={(v) => update('react', 'onValueChange', v, (prev) => (prev.hostRefuses ? prev : { ...prev, value: v }))}
+        onCleared={() => update('react', 'onCleared', null, (prev) => ({ ...prev, clearedCount: prev.clearedCount + 1 }))}
+        onSubmit={() => update('react', 'onSubmit', null, (prev) => ({ ...prev, submittedCount: prev.submittedCount + 1 }))}
+        onBlur={() => update('react', 'onBlur', null, (prev) => ({ ...prev, blurredCount: prev.blurredCount + 1 }))}
       />
     ),
     renderLit: ({ state, readOnly, update }) => (
@@ -282,13 +350,16 @@ export const PARITY_ENTRIES_L1_L2: readonly ParityEntry[] = [
         props={{
           controlId: 'parity-text-lit',
           label: 'Chief complaint',
-          hint: 'Free-text presenting symptom',
-          required: true,
-          readOnly,
+          ...textInputFixtureProps(state),
+          autocomplete: state.autoComplete,
+          readOnly: readOnly || state.readOnly,
           value: state.value,
         }}
         events={{
-          valueChange: (v) => update('lit', 'valueChange', v, () => ({ value: (v as string | null) ?? null })),
+          valueChange: (v) => update('lit', 'valueChange', v, (prev) => (prev.hostRefuses ? prev : { ...prev, value: (v as string | null) ?? null })),
+          cleared: () => update('lit', 'cleared', null, (prev) => ({ ...prev, clearedCount: prev.clearedCount + 1 })),
+          submitted: () => update('lit', 'submitted', null, (prev) => ({ ...prev, submittedCount: prev.submittedCount + 1 })),
+          blurred: () => update('lit', 'blurred', null, (prev) => ({ ...prev, blurredCount: prev.blurredCount + 1 })),
         }}
       />
     ),

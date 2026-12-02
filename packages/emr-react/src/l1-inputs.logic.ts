@@ -2,6 +2,7 @@
 
 import type { ClinicalFieldValue, ClinicalQuantityValue } from '@drguptavivek/emr-controller';
 import {
+  formatTextInputCount,
   formatTimeDisplay,
   isDateTimeOutOfBounds,
   isTimeOutOfBounds,
@@ -9,6 +10,7 @@ import {
   localDateTimeToUtcIso,
   parseTimeText as parseControllerTimeText,
   resolveQuantityStep,
+  resolveTextInputEdit,
   resolveTimePlaceholder,
   sanitizeTimeText as sanitizeControllerTimeText,
   splitDateTimeParts,
@@ -17,6 +19,7 @@ import {
 } from '@drguptavivek/emr-controller';
 
 export {
+  formatTextInputCount,
   formatTimeDisplay,
   isDateTimeOutOfBounds,
   isTimeOutOfBounds,
@@ -24,6 +27,7 @@ export {
   localDateTimeToUtcIso,
   parseControllerTimeText,
   resolveQuantityStep,
+  resolveTextInputEdit,
   resolveTimePlaceholder,
   sanitizeControllerTimeText,
   splitDateTimeParts,

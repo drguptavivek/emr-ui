@@ -3,6 +3,8 @@ import {
   deriveAvatarInitials,
   emptyToNull,
   formatDateTimeEmission,
+  formatTextInputCount,
+  resolveTextInputEdit,
   localDateTimeToUtcIso,
   parseDateInputDomValue,
   stepNumberValue,
@@ -95,5 +97,25 @@ describe('emr-inputs.logic', () => {
       expect(deriveAvatarInitials('   ')).toBe('?');
       expect(deriveAvatarInitials('Rukmini Devi', 'rkd')).toBe('RKD');
     });
+  });
+});
+
+describe('formatTextInputCount (mirror of the controller helper)', () => {
+  it('reads n / max and is absent without a positive maxLength', () => {
+    expect(formatTextInputCount('abc', 10)).toBe('3 / 10');
+    expect(formatTextInputCount(null, 10)).toBe('0 / 10');
+    expect(formatTextInputCount('abc', 0)).toBeNull();
+    expect(formatTextInputCount('abc')).toBeNull();
+    expect(formatTextInputCount('abc', null)).toBeNull();
+  });
+});
+
+describe('resolveTextInputEdit (mirror of the controller helper)', () => {
+  it('clips a hostile 40-character edit to maxLength 20 and keeps the rest of the contract', () => {
+    const hostile = 'x'.repeat(40);
+    expect(resolveTextInputEdit({ locked: false, accepted: '', proposed: hostile, maxLength: 20 }).next).toBe('x'.repeat(20));
+    expect(resolveTextInputEdit({ locked: false, accepted: '', proposed: hostile, maxLength: 0 }).next).toBe(hostile);
+    expect(resolveTextInputEdit({ locked: false, accepted: 'a', proposed: '' })).toEqual({ emit: true, next: null, restore: 'a' });
+    expect(resolveTextInputEdit({ locked: true, accepted: 'kept', proposed: hostile })).toEqual({ emit: false, next: 'kept', restore: 'kept' });
   });
 });

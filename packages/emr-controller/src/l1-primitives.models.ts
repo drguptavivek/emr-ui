@@ -4833,3 +4833,37 @@ export function formatEmrSegmentedBadge(
     variant: normalizeEmrBadgeVariant(badge.variant),
   };
 }
+
+// ─────────────────────────────────────────────────────────────
+// Text Input mechanics (shared by React, Lit; mirrored in emr-ui `emr-inputs.logic.ts`)
+// ─────────────────────────────────────────────────────────────
+
+/** Result of one proposed text edit: whether to ask the host, what to ask, and what the control must show if the host keeps its value. */
+export interface EmrTextInputEdit {
+  readonly emit: boolean;
+  readonly next: string | null;
+  readonly restore: string;
+}
+
+/**
+ * Gates a typed or pasted edit. A locked control (`readOnly` or `disabled`) never emits and restores the accepted value.
+ * An unlocked edit is clipped to a positive `maxLength` and an empty draft becomes `null`. Domain validation stays with the host.
+ */
+export function resolveTextInputEdit(params: {
+  readonly locked: boolean;
+  readonly accepted: string | null | undefined;
+  readonly proposed: string;
+  readonly maxLength?: number;
+}): EmrTextInputEdit {
+  const restore = params.accepted ?? '';
+  if (params.locked) return { emit: false, next: params.accepted ?? null, restore };
+  const limit = params.maxLength !== undefined && Number.isFinite(params.maxLength) && params.maxLength > 0 ? Math.floor(params.maxLength) : undefined;
+  const clipped = limit !== undefined ? params.proposed.slice(0, limit) : params.proposed;
+  return { emit: true, next: clipped === '' ? null : clipped, restore };
+}
+
+/** `n / max` counter text, or `null` when no positive `maxLength` is set. Counts UTF-16 units like the native `maxlength` attribute. */
+export function formatTextInputCount(value: string | null | undefined, maxLength?: number): string | null {
+  if (maxLength === undefined || !Number.isFinite(maxLength) || maxLength <= 0) return null;
+  return `${(value ?? '').length} / ${Math.floor(maxLength)}`;
+}

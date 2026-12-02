@@ -175,6 +175,7 @@ import {
   type EmrToastModel,
   type EmrTone,
 } from '@drguptavivek/emr-controller';
+import { formatTextInputCount, resolveTextInputEdit } from '@drguptavivek/emr-controller';
 import {
   buildLitCalendarMonthGrid,
   buildLitYearPage,
@@ -2669,8 +2670,33 @@ export class EmrButton extends EmrLitElement {
   }
 }
 
+/** Text Input states that match React and Angular: 2px inset focus ring, hover on the focus colour, dimmed disabled control. */
+const textInputStyles = css`
+  .emr-control:hover:not(:disabled):not([readonly]) {
+    border-color: var(--emr-focus);
+  }
+  .emr-control:focus-visible,
+  .emr-control[aria-invalid='true']:focus-visible {
+    border-color: var(--emr-focus);
+    outline: 2px solid var(--emr-focus);
+    outline-offset: -2px;
+  }
+  .stepper-input:focus-visible {
+    outline: 2px solid var(--emr-focus);
+    outline-offset: -2px;
+  }
+  .emr-control:disabled,
+  .stepper-wrap--disabled {
+    background: var(--emr-surface-raised);
+    opacity: 0.7;
+  }
+  .stepper-wrap--readonly {
+    border-style: dashed;
+  }
+`;
+
 export class EmrTextInputElement extends EmrLitElement {
-  static override styles = [emrShadowStyles, l1Styles];
+  static override styles = [emrShadowStyles, l1Styles, textInputStyles];
 
   private readonly fallbackId = nextL1Id('emr-text-input');
 
@@ -2697,14 +2723,44 @@ export class EmrTextInputElement extends EmrLitElement {
     return this.readOnly || this.disabled;
   }
 
+  private get inputEl(): HTMLInputElement | null {
+    return this.renderRoot.querySelector<HTMLInputElement>('input[part="control"]');
+  }
+
+  /** Controlled value: once the host has had a chance to answer, show the accepted value (a refused change restores). */
+  private reconcileAfterHost(): void {
+    requestAnimationFrame(() => {
+      const el = this.inputEl;
+      if (el && el.value !== (this.value ?? '')) el.value = this.value ?? '';
+    });
+  }
+
+  private clear(): void {
+    if (this.locked) return;
+    this.emitValueChange(null);
+    this.dispatchEvent(new CustomEvent('cleared', { bubbles: true, composed: true }));
+    // The Clear button unmounts once the value is empty; keep keyboard focus in the field.
+    this.inputEl?.focus();
+    this.reconcileAfterHost();
+  }
+
   override render() {
     const id = this.controlId || this.fallbackId;
-    const msgId = `${id}-message`;
+    const hintId = `${id}-hint`;
+    const warningId = `${id}-warning`;
+    const errorId = `${id}-error`;
+    // `labelHidden` is chromeless: the surrounding frame owns the label, hint, warning and error text (`aria-invalid` and the border stay).
+    const hint = this.labelHidden ? '' : this.hint;
+    const warning = this.labelHidden ? '' : this.warning;
+    const error = this.labelHidden ? '' : this.error;
+    const describedBy = [hint ? hintId : '', warning ? warningId : '', error ? errorId : ''].filter(Boolean).join(' ');
+    const affixed = Boolean(this.prefix || this.suffix || this.clearable);
+    const wrapClass = ['stepper-wrap', this.error ? 'stepper-wrap--invalid' : '', this.readOnly ? 'stepper-wrap--readonly' : '', this.disabled ? 'stepper-wrap--disabled' : ''].filter(Boolean).join(' ');
     const coreInput = html`<input
       id=${id}
       part="control"
-      class=${this.prefix || this.suffix || this.clearable ? 'stepper-input' : 'emr-control'}
-      style=${this.prefix || this.suffix || this.clearable ? 'text-align:left;padding:0 12px;' : nothing}
+      class=${affixed ? 'stepper-input' : 'emr-control'}
+      style=${affixed ? 'text-align:left;padding:0 12px;' : nothing}
       type=${this.type}
       .value=${this.locked ? live(this.value ?? '') : this.value ?? ''}
       placeholder=${this.placeholder}
@@ -2715,7 +2771,7 @@ export class EmrTextInputElement extends EmrLitElement {
       ?required=${this.required}
       aria-label=${this.labelHidden && this.label ? this.label : nothing}
       aria-invalid=${this.error ? 'true' : nothing}
-      aria-describedby=${!this.labelHidden && (this.error || this.warning || this.hint) ? msgId : nothing}
+      aria-describedby=${describedBy || nothing}
       @focus=${() => this.dispatchEvent(new CustomEvent('focused', { bubbles: true, composed: true }))}
       @blur=${(e: Event) => {
         (e.target as HTMLInputElement).value = this.value ?? '';
@@ -2727,55 +2783,46 @@ export class EmrTextInputElement extends EmrLitElement {
         }
       }}
       @input=${(e: Event) => {
-        const v = (e.target as HTMLInputElement).value;
-        if (this.locked) {
-          (e.target as HTMLInputElement).value = this.value ?? '';
+        const target = e.target as HTMLInputElement;
+        const edit = resolveTextInputEdit({ locked: this.locked, accepted: this.value, proposed: target.value, maxLength: this.maxLength });
+        if (!edit.emit) {
+          target.value = edit.restore;
           return;
         }
-        this.emitValueChange(v || null);
+        this.emitValueChange(edit.next);
+        this.reconcileAfterHost();
       }}
     />`;
 
-    const input =
-      this.prefix || this.suffix || this.clearable
-        ? html`<div class="stepper-wrap" style="width:100%;">
-            ${this.prefix ? html`<span class="emr-muted" style="padding:0 10px;font-size:var(--emr-text-xs);">${this.prefix}</span>` : nothing}
-            ${coreInput}
-            ${this.clearable && this.value && !this.locked
-              ? html`<button
-                  type="button"
-                  class="stepper-btn"
-                  style="border-left:1px solid var(--emr-border);border-right:0;"
-                  aria-label="Clear"
-                  @click=${() => {
-                    this.emitValueChange(null);
-                    this.dispatchEvent(new CustomEvent('cleared', { bubbles: true, composed: true }));
-                  }}
-                >
-                  ×
-                </button>`
-              : nothing}
-            ${this.suffix ? html`<span class="emr-muted" style="padding:0 10px;font-size:var(--emr-text-xs);">${this.suffix}</span>` : nothing}
-          </div>`
-        : coreInput;
+    const input = affixed
+      ? html`<div class=${wrapClass} style="width:100%;">
+          ${this.prefix ? html`<span class="emr-muted" style="padding:0 10px;font-size:var(--emr-text-xs);">${this.prefix}</span>` : nothing}
+          ${coreInput}
+          ${this.clearable && this.value && !this.locked
+            ? html`<button
+                type="button"
+                class="stepper-btn"
+                style="border-left:1px solid var(--emr-border);border-right:0;"
+                aria-label="Clear"
+                @click=${() => this.clear()}
+              >
+                ×
+              </button>`
+            : nothing}
+          ${this.suffix ? html`<span class="emr-muted" style="padding:0 10px;font-size:var(--emr-text-xs);">${this.suffix}</span>` : nothing}
+        </div>`
+      : coreInput;
 
-    if (this.labelHidden) return input;
-
+    const count = this.showCount ? formatTextInputCount(this.value, this.maxLength) : null;
     return html`<div class="emr-field" part="field">
-      ${this.label
+      ${this.label && !this.labelHidden
         ? html`<label class="emr-label" for=${id}>${this.label}${this.required ? html`<span class="emr-error" aria-hidden="true"> *</span>` : nothing}</label>`
         : nothing}
       ${input}
-      ${this.showCount && this.maxLength
-        ? html`<span class="emr-hint">${(this.value ?? '').length} / ${this.maxLength}</span>`
-        : nothing}
-      ${this.error
-        ? html`<span id=${msgId} class="emr-error" role="alert">${this.error}</span>`
-        : this.warning
-          ? html`<span id=${msgId} class="emr-warning" role="status">${this.warning}</span>`
-          : this.hint
-            ? html`<span id=${msgId} class="emr-hint">${this.hint}</span>`
-            : nothing}
+      ${count ? html`<span class="emr-hint">${count}</span>` : nothing}
+      ${hint ? html`<span id=${hintId} class="emr-hint">${hint}</span>` : nothing}
+      ${warning ? html`<span id=${warningId} class="emr-warning" role="status">${warning}</span>` : nothing}
+      ${error ? html`<span id=${errorId} class="emr-error" role="alert">${error}</span>` : nothing}
     </div>`;
   }
 }
