@@ -70,9 +70,9 @@ function NumberDemo() {
   const [sph, setSph] = useState<number | null>(-1.25);
   return (
     <EmrColumns count={3} gap={16}>
-      <EmrNumberInput label="Decimal (− / + step 0.5)" min={0} max={20} step={0.5} hint="Range 0 to 20" value={n} onValueChange={setN} />
-      <EmrNumberInput label="Dioptre (− / + step 0.25)" min={-20} max={20} step={0.25} unit="D" value={sph} onValueChange={setSph} />
-      <EmrNumberInput label="Integer (− / + step 1)" mode="integer" min={0} max={10} value={i} onValueChange={setI} />
+      <EmrNumberInput label="Decimal" min={0} max={20} step={0.5} hint="Range 0 to 20" value={n} onValueChange={setN} />
+      <EmrNumberInput label="Decimal with steppers" min={-20} max={20} step={0.25} unit="D" showSteppers value={sph} onValueChange={setSph} />
+      <EmrNumberInput label="Integer" mode="integer" min={0} max={10} value={i} onValueChange={setI} />
       <EmrNumberInput label="Read-only" readOnly value={12.5} onValueChange={() => {}} />
       <EmrNumberInput label="Error" error="Out of range." value={99} onValueChange={() => {}} />
     </EmrColumns>
@@ -209,7 +209,7 @@ function RadioDemo() {
 export const gallery: GallerySection[] = [
   { id: 'row-alignment', title: 'Row alignment (4 mixed fields in one row)', render: RowAlignmentDemo },
   { id: 'buttons-select', title: 'EmrButton & EmrSelect', render: ButtonAndSelectDemo },
-  { id: 'number-input', title: 'EmrNumberInput (− / + stepper, integer & decimal)', render: NumberDemo },
+  { id: 'number-input', title: 'EmrNumberInput (compact decimal, optional steppers)', render: NumberDemo },
   { id: 'date-input', title: 'EmrDateInput (Full date, Year-Month, Year only)', render: DateDemo },
   { id: 'time-input', title: 'EmrTimeInput (hh:mm & hh:mm:ss)', render: TimeDemo },
   { id: 'datetime-input', title: 'EmrDateTimeInput (hh:mm & hh:mm:ss)', render: DateTimeDemo },

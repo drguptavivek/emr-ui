@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, booleanAttribute, computed, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, booleanAttribute, computed, input, output, signal } from '@angular/core';
 import type {
   ClinicalAssessmentStatus,
   ClinicalAssessmentStatusOption,
@@ -107,6 +107,25 @@ let nextFieldFrameId = 0;
         </div>
       }
     </div>
+    @if (help()?.trim()) {
+      <div class="emr-field-frame__help">
+        <button
+          type="button"
+          class="emr-button emr-button--ghost emr-button--small"
+          [id]="resolvedControlId() + '-help-toggle'"
+          [attr.aria-expanded]="helpOpen()"
+          [attr.aria-controls]="resolvedControlId() + '-help'"
+          (click)="helpOpen.update(open => !open)"
+        >Help</button>
+        <div
+          [id]="resolvedControlId() + '-help'"
+          role="region"
+          [attr.aria-labelledby]="resolvedControlId() + '-help-toggle'"
+          [hidden]="!helpOpen()"
+          class="emr-field__hint"
+        >{{ help() }}</div>
+      </div>
+    }
   `,
 })
 export class EmrFieldFrameComponent {
@@ -126,12 +145,14 @@ export class EmrFieldFrameComponent {
   readonly assessmentStatus = input<ClinicalAssessmentStatus>();
   readonly assessmentStatusOptions = input<readonly ClinicalAssessmentStatusOption[]>([]);
   readonly hint = input<string>();
+  readonly help = input<string>();
   readonly info = input<string>();
   readonly warning = input<string>();
   readonly error = input<string>();
   readonly messages = input<readonly EmrValidationMessage[]>([]);
 
   readonly intent = output<FieldFrameIntent>();
+  protected readonly helpOpen = signal(false);
 
   private readonly fallbackId = `emr-field-frame-${++nextFieldFrameId}`;
   readonly resolvedControlId = computed(() => this.controlId() || this.fallbackId);

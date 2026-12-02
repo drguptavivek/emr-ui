@@ -31,7 +31,8 @@ export function reactNameForEntry(entry) {
 
 export function litNameForEntry(entry) {
   if (entry.id === 'EmrClinicalCellRendererDirective') return 'EmrClinicalCellRendererElement';
-  return `${entry.id.replace(/(?:Component|Directive)$/, '')}Element`;
+  const name = entry.id.replace(/(?:Component|Directive)$/, '');
+  return name === entry.id ? name : `${name}Element`;
 }
 
 function collectLitFileMap() {

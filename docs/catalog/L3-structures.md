@@ -867,3 +867,28 @@ export class EmrDataTableComponent {
 **Depends on** — none (L0 tokens only).
 **Used by** — none in the verified component graph.
 
+---
+
+### EmrBarChart
+**Layer** L3 · **Selector** `emr-bar-chart` · **Status** stable · **Story** `emr-analytics-and-records--bar-chart-default`
+
+**Need** — Operational dashboards need an accessible bar chart with multi-series support and a built-in data-table view.
+
+**Purpose** — Renders `EmrBarChartModel` and emits `EmrChartIntent`.
+
+**Depends on** — none.
+**Used by** — none yet.
+
+---
+
+### EmrFunnelChart
+**Layer** L3 · **Selector** `emr-funnel-chart` · **Status** stable · **Story** `emr-analytics-and-records--funnel-chart-default`
+
+**Need** — Care pathways (screening → referral → arrival → surgery) need an accessible stage-conversion funnel chart with a built-in data-table view.
+
+**Purpose** — Renders `EmrFunnelChartModel` and emits `EmrChartIntent`.
+
+**Depends on** — none.
+**Used by** — none yet.
+
+---

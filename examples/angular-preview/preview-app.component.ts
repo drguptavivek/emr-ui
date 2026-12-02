@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, OnDestroy, OnInit, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnDestroy, OnInit, ViewEncapsulation, computed, signal } from '@angular/core';
 import type {
   AddressFieldIntent,
   AddressFieldViewModel,
@@ -55,6 +55,7 @@ import type {
   EmrImageCropTransform,
   EmrImageItem,
   EmrImageViewportState,
+  EmrIconButtonAction,
   EmrLikertOption,
   EmrMacroSuggestion,
   EmrMasterDetailIntent,
@@ -172,7 +173,7 @@ import {
   EmrAvatarComponent,
   EmrBadgeComponent,
   EmrBreadcrumbsComponent,
-  EmrButtonComponent,
+  EmrButton,
   EmrCardComponent,
   EmrCheckboxComponent,
   EmrChipComponent,
@@ -196,7 +197,7 @@ import {
   EmrFieldLibraryPickerComponent,
   EmrFieldValueRowComponent,
   EmrFileTriggerComponent,
-  EmrIconButtonComponent,
+  EmrIconButton,
   EmrIdentifierEntryComponent,
   EmrImageCropperComponent,
   EmrImageFieldComponent,
@@ -208,7 +209,7 @@ import {
   EmrMacroTextFieldComponent,
   EmrMaskedInputComponent,
   EmrMedicationListComponent,
-  EmrMenuComponent,
+  EmrMenu,
   EmrNumberInputComponent,
   EmrNumericStepperComponent,
   EmrOtpInputComponent,
@@ -224,6 +225,7 @@ import {
   EmrPopoverComponent,
   EmrProgressBarComponent,
   EmrQuantityInputComponent,
+  EmrRadioComponent,
   EmrRadioGroupComponent,
   EmrRangeFieldComponent,
   EmrRangeSliderComponent,
@@ -241,7 +243,7 @@ import {
   EmrSkeletonComponent,
   EmrSliderComponent,
   EmrSpinnerComponent,
-  EmrSplitButtonComponent,
+  EmrSplitButton,
   EmrCommandPaletteComponent,
   EmrMasterDetailComponent,
   EmrSplitWorkspaceComponent,
@@ -271,12 +273,31 @@ import {
   EmrVisualAcuityFieldComponent,
 } from '../../packages/emr-ui/src/public-api';
 
+const PREVIEW_THEME_VARIABLES = [
+  '--emr-primary', '--emr-primary-hover', '--emr-primary-contrast', '--emr-primary-soft',
+  '--emr-primary-border', '--emr-background', '--emr-surface', '--emr-surface-raised',
+  '--emr-surface-accent', '--emr-surface-blue', '--emr-surface-soft', '--emr-surface-slate',
+  '--emr-border', '--emr-text', '--emr-text-muted', '--emr-focus',
+  '--emr-info', '--emr-info-soft', '--emr-success', '--emr-success-soft',
+  '--emr-warning', '--emr-warning-soft', '--emr-danger', '--emr-danger-soft',
+  '--emr-danger-hover', '--emr-danger-hover-text', '--emr-neutral-soft', '--emr-shadow',
+  '--emr-radius', '--emr-radius-sm', '--emr-radius-lg', '--emr-control-height',
+  '--emr-compact-height', '--emr-paired-control-width', '--emr-font-family', '--emr-font-mono',
+  '--emr-text-2xs', '--emr-text-xs', '--emr-text-sm', '--emr-text-md',
+  '--emr-text-lg', '--emr-text-xl', '--emr-text-2xl', '--emr-leading-tight',
+  '--emr-leading-normal', '--emr-weight-regular', '--emr-weight-medium', '--emr-weight-bold',
+  '--emr-font-features', '--emr-weight-semibold', '--emr-on-primary', '--emr-backdrop',
+];
+
 @Component({
   selector: 'emr-angular-preview',
   standalone: true,
+  host: { class: 'preview-stage', '[attr.data-emr-preview]': 'selector()' },
+  encapsulation: ViewEncapsulation.None,
+  styleUrl: '../../packages/emr-react/harness/gallery/component-preview.css',
   imports: [
     EmrAddressFieldComponent,
-    EmrButtonComponent,
+    EmrButton,
     EmrTextInputComponent,
     EmrNumberInputComponent,
     EmrDateInputComponent,
@@ -293,6 +314,7 @@ import {
     EmrToggleGroupComponent,
     EmrTreeViewComponent,
     EmrTreeSelectComponent,
+    EmrRadioComponent,
     EmrRadioGroupComponent,
     EmrSegmentedControlComponent,
     EmrSearchSelectComponent,
@@ -302,8 +324,8 @@ import {
     EmrRangeSliderComponent,
     EmrMaskedInputComponent,
     EmrOtpInputComponent,
-    EmrMenuComponent,
-    EmrSplitButtonComponent,
+    EmrMenu,
+    EmrSplitButton,
     EmrAccordionComponent,
     EmrBreadcrumbsComponent,
     EmrColorPickerComponent,
@@ -369,7 +391,7 @@ import {
     EmrTemplateComposerComponent,
     EmrTemplatePreviewComponent,
     EmrTextareaComponent,
-    EmrIconButtonComponent,
+    EmrIconButton,
     EmrSearchInputComponent,
     EmrPasswordInputComponent,
     EmrNumericStepperComponent,
@@ -393,9 +415,11 @@ import {
           [disabled]="buttonDisabled()"
           [loading]="buttonLoading()"
           [block]="buttonBlock()"
+          [shape]="buttonShape()"
+          [pressed]="buttonPressed() ?? undefined"
           (clicked)="onButtonClick()"
         >
-          Confirm action ({{ buttonClicks() }})
+          {{ buttonLabel() }}
         </emr-button>
       }
       @case ('emr-text-input') {
@@ -410,13 +434,9 @@ import {
       }
       @case ('emr-number-input') {
         <emr-number-input
-          label="Spherical equivalent"
-          hint="Step 0.25 D"
-          unit="D"
-          [showSteppers]="true"
-          [step]="0.25"
-          [min]="-20"
-          [max]="20"
+          label="Value"
+          [inputChars]="numInputChars()"
+          [showSteppers]="numShowSteppers()"
           [value]="numVal()"
           (valueChange)="numVal.set($event); emitState({ value: $event })"
         />
@@ -463,7 +483,7 @@ import {
       }
       @case ('emr-select') {
         <emr-select
-          label="Operative laterality & priority"
+          label="Priority"
           [options]="selectClinicalOptions"
           [multiple]="selectMultiple()"
           [value]="selectVal()"
@@ -497,6 +517,7 @@ import {
           [showSteppers]="qtySteppers()"
           [clearable]="qtyClearable()"
           [disabled]="qtyDisabled()"
+          [readOnly]="readOnly()"
           [value]="qtyVal()"
           [unit]="qtyUnit()"
           (valueChange)="qtyVal.set($event); emitState({ value: $event })"
@@ -561,6 +582,17 @@ import {
           (valueChange)="toggleValue.set($event); toggleVal.set($event)"
           (focused)="emitState({ focused: true })"
           (blurred)="emitState({ blurred: true })"
+        />
+      }
+      @case ('emr-radio') {
+        <emr-radio
+          controlId="preview-radio"
+          value="urgent"
+          label="Urgent"
+          [checked]="radioOptionChecked()"
+          [readOnly]="radioOptionReadOnly() || readOnly()"
+          [disabled]="radioOptionDisabled()"
+          (checkedChange)="radioOptionChecked.set($event); emitState({ checked: $event })"
         />
       }
       @case ('emr-radio-group') {
@@ -709,7 +741,7 @@ import {
       }
       @case ('emr-segmented-control') {
         <emr-segmented-control
-          label="Operative eye & verification"
+          label="Review queue view"
           [options]="segOptions()"
           [value]="segVal()"
           [size]="segSize()"
@@ -732,6 +764,10 @@ import {
           (focused)="emitState({ focused: true })"
           (blurred)="emitState({ focused: false })"
         />
+        <p class="preview-example-note">2 follow-ups today</p>
+        @if (segVal() === 'details') {
+          <p class="preview-example-note">09:00 post-operative review · 11:30 pressure check</p>
+        }
       }
       @case ('emr-badge') {
         <emr-badge
@@ -1010,7 +1046,7 @@ import {
       }
       @case ('emr-search-select') {
         <emr-search-select
-          label="Glaucoma formulary search"
+          label="Search options"
           [labelHidden]="searchLabelHidden()"
           [variant]="searchVariant()"
           [multiple]="searchMultiple()"
@@ -1213,7 +1249,13 @@ import {
       }
       @case ('emr-menu') {
         <emr-menu
-          controlId="parity-menu-angular"
+          [controlId]="menuControlId()"
+          [ariaLabel]="menuAccessibleLabel()"
+          [open]="menuOpen()"
+          [defaultOpen]="menuDefaultOpen()"
+          (openChange)="emitPreviewEvent('openChange', $event)"
+          (focused)="emitPreviewEvent('focused')"
+          (blurred)="emitPreviewEvent('blurred')"
           label="Encounter actions"
           triggerIcon="more-vertical"
           [items]="encounterMenuItems"
@@ -1227,7 +1269,13 @@ import {
       }
       @case ('emr-split-button') {
         <emr-split-button
-          controlId="parity-split-button-angular"
+          [controlId]="splitControlId()"
+          [menuLabel]="splitAccessibleLabel()"
+          [open]="splitOpen()"
+          [defaultOpen]="splitDefaultOpen()"
+          (openChange)="emitPreviewEvent('openChange', $event)"
+          (focused)="emitPreviewEvent('focused')"
+          (blurred)="emitPreviewEvent('blurred')"
           label="Sign encounter"
           [items]="signMenuItems"
           [variant]="splitVariant()"
@@ -1404,6 +1452,7 @@ import {
           [required]="true"
           hint="Ultrasonic pachymetry mean of 3 readings"
           note="Calibrated 08:30"
+          help="Use the mean of the three readings from this session."
           [warning]="!ffValue() ? 'Missing pachymetry reading' : undefined"
           [assessmentStatus]="ffStatus()"
           [assessmentStatusOptions]="ffStatusOptions"
@@ -1728,14 +1777,44 @@ import {
         />
       }
       @case ('emr-icon-button') {
-        <emr-icon-button
-          controlId="parity-iconbtn-ng"
-          ariaLabel="Favourite template"
-          [icon]="iconButtonPressed() ? '★' : '☆'"
-          [variant]="iconButtonPressed() ? 'secondary' : 'outline'"
-          [pressed]="iconButtonPressed()"
-          (clicked)="onToggleIconButton()"
-        />
+        <form data-emr-icon-button-form (submit)="$event.preventDefault()">
+          <fieldset style="border: 0; margin: 0; padding: 0; min-width: 0">
+            <input name="reference" value="initial" hidden />
+            @if (iconButtonCustomContent()) {
+              <emr-icon-button
+                controlId="parity-iconbtn-ng"
+                [action]="iconButtonAction()"
+                [variant]="iconButtonVariant()"
+                [size]="iconButtonSize()"
+                [pressed]="iconButtonPressed() ?? undefined"
+                [loading]="iconButtonLoading()"
+                [type]="iconButtonType()"
+                [ariaLabel]="iconButtonResolvedLabel()"
+                [icon]="iconButtonIcon() || undefined"
+                [disabled]="iconButtonDisabled() || readOnly()"
+                (clicked)="onIconButtonClick()"
+                (actionRequested)="onIconButtonAction($event)"
+              >
+                <span aria-hidden="true">★</span>
+              </emr-icon-button>
+            } @else {
+              <emr-icon-button
+                controlId="parity-iconbtn-ng"
+                [action]="iconButtonAction()"
+                [variant]="iconButtonVariant()"
+                [size]="iconButtonSize()"
+                [pressed]="iconButtonPressed() ?? undefined"
+                [loading]="iconButtonLoading()"
+                [type]="iconButtonType()"
+                [ariaLabel]="iconButtonResolvedLabel()"
+                [icon]="iconButtonIcon() || undefined"
+                [disabled]="iconButtonDisabled() || readOnly()"
+                (clicked)="onIconButtonClick()"
+                (actionRequested)="onIconButtonAction($event)"
+              />
+            }
+          </fieldset>
+        </form>
       }
       @case ('emr-search-input') {
         <emr-search-input
@@ -1763,7 +1842,7 @@ import {
           label="Authorised refills"
           unit="refills"
           [min]="0"
-          [max]="12"
+          [max]="6"
           [step]="1"
           [value]="stepperVal()"
           (valueChange)="stepperVal.set($event); emitState({ value: $event })"
@@ -1785,27 +1864,24 @@ import {
           <emr-button variant="outline" (clicked)="setDialogOpen(true)">Open override dialog</emr-button>
           <emr-dialog
             controlId="parity-dialog-ng"
-            title="Confirm medication override"
-            description="Patient has documented penicillin mild rash (2019). Document rationale."
+            title="Confirm allergy override"
+            description="Document clinical rationale before signing order."
             [open]="dialogOpen()"
             (closeRequested)="setDialogOpen(false)"
           >
-            <div style="font-size:14px;color:var(--emr-text);">Clinical justification will be audited on sign-off.</div>
-            <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px;">
-              <emr-button variant="outline" (clicked)="setDialogOpen(false)">Cancel</emr-button>
-              <emr-button variant="danger" (clicked)="setDialogOpen(false)">Confirm override</emr-button>
-            </div>
+            Penicillin cross-reactivity reviewed with inpatient pharmacist.
           </emr-dialog>
         </div>
       }
       @case ('emr-popover') {
         <emr-popover
           controlId="parity-popover-ng"
+          label="Reference range details"
           [open]="popoverOpen()"
           (openChange)="setPopoverOpen($event)"
         >
           <emr-button popoverTrigger variant="secondary" (clicked)="setPopoverOpen(!popoverOpen())">IOP reference</emr-button>
-          <div style="font-size:13px;color:var(--emr-text);white-space:normal;">
+          <div>
             Adult reference range: 10–21 mmHg (Goldmann applanation)
           </div>
         </emr-popover>
@@ -1862,14 +1938,21 @@ export class PreviewAppComponent implements OnInit, OnDestroy {
 
   readonly buttonClicks = signal(0);
   readonly buttonVariant = signal<'primary' | 'secondary' | 'outline' | 'ghost' | 'danger'>('primary');
-  readonly buttonSize = signal<'small' | 'medium' | 'large'>('medium');
+  readonly buttonSize = signal<'sm' | 'md' | 'lg'>('md');
   readonly buttonDisabled = signal(false);
   readonly buttonLoading = signal(false);
   readonly buttonBlock = signal(false);
+  readonly buttonShape = signal<'default' | 'pill'>('default');
+  readonly buttonPressed = signal<boolean | null>(null);
+  readonly buttonLabel = computed(() =>
+    this.buttonPressed() === null ? `Confirm action (${this.buttonClicks()})` : 'Confirm action',
+  );
   readonly textVal = signal('Gradual painless blurring in right eye for 3 months');
   readonly numVal = signal<number | null>(-1.75);
+  readonly numInputChars = signal(5);
+  readonly numShowSteppers = signal(false);
   readonly dateVal = signal('2026-10-14');
-  readonly selectVal = signal<EmrSelectValue>('OD');
+  readonly selectVal = signal<EmrSelectValue>('STAT');
   readonly selectMultiple = signal(false);
   readonly selectVariant = signal<EmrSelectVariant>('outline');
   readonly selectSize = signal<EmrSelectSize>('md');
@@ -1886,13 +1969,8 @@ export class PreviewAppComponent implements OnInit, OnDestroy {
   readonly selectWarning = signal('');
   readonly selectError = signal('');
   readonly selectClinicalOptions: readonly EmrOption[] = [
-    { value: 'OD', label: 'Right eye (OD)', group: 'Laterality', badge: 'Primary', tone: 'info' },
-    { value: 'OS', label: 'Left eye (OS)', group: 'Laterality', description: 'Contralateral eye' },
-    { value: 'OU', label: 'Both eyes (OU)', group: 'Laterality', badge: 'Bilateral', tone: 'warning' },
-    { value: 'NA', label: 'Not applicable', group: 'Laterality', readOnly: true },
-    { value: 'ARCH', label: 'Archived protocol', group: 'Laterality', disabled: true },
-    { value: 'STAT', label: 'STAT', group: 'Priority', badge: 'Urgent', tone: 'danger' },
-    { value: 'ROUTINE', label: 'Routine', group: 'Priority', tone: 'success' },
+    { value: 'STAT', label: 'STAT', badge: 'Urgent', tone: 'danger' },
+    { value: 'ROUTINE', label: 'Routine', tone: 'success' },
   ];
   readonly qtyVal = signal<number | null>(18);
   readonly qtyUnit = signal<string | null>('mmHg');
@@ -1917,7 +1995,20 @@ export class PreviewAppComponent implements OnInit, OnDestroy {
     { value: 'PCIOL', label: 'PCIOL' },
   ];
   readonly textareaVal = signal<string | null>('Gradual painless blurring of distance vision in OD over 8 months.');
-  readonly iconButtonPressed = signal(true);
+  readonly iconButtonAction = signal<EmrIconButtonAction | undefined>('edit');
+  readonly iconButtonDisabled = signal(false);
+  readonly iconButtonLoading = signal(false);
+  readonly iconButtonType = signal<'button' | 'submit' | 'reset'>('button');
+  readonly iconButtonPressed = signal<boolean | null>(null);
+  readonly iconButtonVariant = signal<'primary' | 'secondary' | 'outline' | 'ghost' | 'danger' | undefined>(undefined);
+  readonly iconButtonSize = signal<'sm' | 'md' | 'lg'>('md');
+  readonly iconButtonAriaLabel = signal('');
+  readonly iconButtonIcon = signal('');
+  readonly iconButtonCustomContent = signal(false);
+  readonly iconButtonResolvedLabel = computed(() =>
+    this.iconButtonAction() ? this.iconButtonAriaLabel() : this.iconButtonAriaLabel() || 'Custom clinical action',
+  );
+  readonly iconButtonFixtureStatus = signal({ activations: 0, lastAction: '' });
   readonly iconButtonClicks = signal(0);
   readonly searchVal = signal<string | null>(null);
   readonly passwordVal = signal<string | null>(null);
@@ -1935,14 +2026,21 @@ export class PreviewAppComponent implements OnInit, OnDestroy {
     actionLabel: 'Sync now',
   });
 
-  protected onToggleIconButton(): void {
-    const next = !this.iconButtonPressed();
-    this.iconButtonPressed.set(next);
-    this.emitState({ pressed: next });
+  protected onIconButtonClick(): void {
+    this.iconButtonFixtureStatus.update(status => ({ ...status, activations: status.activations + 1 }));
+    this.emitState({ fixtureStatus: this.iconButtonFixtureStatus() });
+  }
+
+  protected onIconButtonAction(action: EmrIconButtonAction): void {
+    const clicks = this.iconButtonClicks() + 1;
+    this.iconButtonClicks.set(clicks);
+    this.iconButtonFixtureStatus.update(status => ({ ...status, lastAction: action }));
+    this.emitState({ clicks, fixtureStatus: this.iconButtonFixtureStatus() });
   }
 
   protected setDialogOpen(open: boolean): void {
     this.dialogOpen.set(open);
+    this.schedulePreviewHeight();
     this.emitState({ open });
   }
 
@@ -1997,6 +2095,9 @@ export class PreviewAppComponent implements OnInit, OnDestroy {
   readonly toggleHint = signal('Highlights contralateral eye protection across clinical checklists');
   readonly toggleWarning = signal('');
   readonly toggleError = signal('');
+  readonly radioOptionChecked = signal(false);
+  readonly radioOptionReadOnly = signal(false);
+  readonly radioOptionDisabled = signal(false);
   readonly radioGroupOptions: readonly EmrOption[] = [
     { value: 'stat', label: 'STAT — Immediate', group: 'Acuity', description: 'Sight-threatening emergency', badge: { label: 'Urgent', tone: 'danger' }, tone: 'danger' },
     { value: 'soon', label: 'Urgent — Within 24h', group: 'Acuity', description: 'Same-day specialist review', badge: { label: 'Priority', tone: 'warning' }, tone: 'warning' },
@@ -2038,12 +2139,10 @@ export class PreviewAppComponent implements OnInit, OnDestroy {
   readonly cbgClearable = signal(true);
   readonly cbgMinSelections = signal<number | undefined>(undefined);
   readonly segOptions = signal<readonly EmrSegmentedOption[]>([
-    { value: 'OD', label: 'OD', description: 'Right eye', icon: 'eye', tone: 'info', badge: { label: 'Primary', tone: 'info' } },
-    { value: 'OS', label: 'OS', description: 'Left eye', icon: 'eye', badge: 2 },
-    { value: 'OU', label: 'OU', description: 'Both eyes', readOnly: true, badge: { label: 'Locked', tone: 'warning' } },
-    { value: 'NA', label: 'Defer', disabled: true },
+    { value: 'summary', label: 'Summary' },
+    { value: 'details', label: 'Details' },
   ]);
-  readonly segVal = signal<string | null>('OD');
+  readonly segVal = signal<string | null>('summary');
   readonly segSize = signal<EmrSegmentedSize>('md');
   readonly segVariant = signal<EmrSegmentedVariant>('default');
   readonly segShape = signal<EmrSegmentedShape>('default');
@@ -2056,7 +2155,7 @@ export class PreviewAppComponent implements OnInit, OnDestroy {
   readonly segReadOnly = signal(false);
   readonly segDisabled = signal(false);
   readonly segLabelHidden = signal(false);
-  readonly segHint = signal('Select operative eye laterality');
+  readonly segHint = signal('Choose how much information to show');
   readonly segWarning = signal('');
   readonly segError = signal('');
   readonly cbgMaxSelections = signal<number | undefined>(undefined);
@@ -2852,14 +2951,14 @@ export class PreviewAppComponent implements OnInit, OnDestroy {
   ];
   readonly searchQuery = signal('');
   readonly searchOpen = signal(false);
-  readonly searchPicked = signal<string[]>(['timolol']);
+  readonly searchPicked = signal<string[]>(['alpha']);
   readonly searchFilterMode = signal<'remote' | 'local' | 'none'>('local');
   readonly searchVariant = signal<'outline' | 'filled' | 'subtle'>('outline');
   readonly searchSize = signal<'sm' | 'md' | 'lg'>('md');
-  readonly searchMultiple = signal(true);
+  readonly searchMultiple = signal(false);
   readonly searchHighlightMatch = signal(true);
   readonly searchClearable = signal(true);
-  readonly searchAllowCustom = signal(true);
+  readonly searchAllowCustom = signal(false);
   readonly searchMaxTagCount = signal<number | undefined>(2);
   readonly searchMaxSelections = signal<number | undefined>(4);
   readonly searchLoading = signal(false);
@@ -3000,20 +3099,30 @@ export class PreviewAppComponent implements OnInit, OnDestroy {
   readonly otpWarning = signal('');
   readonly otpError = signal('');
   readonly encounterMenuItems: readonly EmrMenuItem[] = [
-    { id: 'print-rx', label: 'Print prescription', shortcut: '⌘P' },
-    { id: 'export-fhir', label: 'Export FHIR Bundle' },
-    { id: 'strike-out', label: 'Mark entered-in-error', dividerBefore: true, tone: 'danger' },
+    { id: 'print-rx', label: 'Print prescription', description: 'Print the current prescription', shortcut: '⌘P', icon: 'copy' },
+    { id: 'export-fhir', label: 'Export FHIR Bundle', icon: 'download' },
+    { id: 'strike-out', label: 'Mark entered-in-error', dividerBefore: true, tone: 'danger', icon: 'warning' },
+    { id: 'share', label: 'Send to patient portal', disabled: true },
   ];
+  readonly menuControlId = signal('parity-menu-angular');
+  readonly menuAccessibleLabel = signal<string | undefined>(undefined);
+  readonly menuOpen = signal<boolean | undefined>(undefined);
+  readonly menuDefaultOpen = signal(false);
   readonly menuVariant = signal<'outline' | 'primary' | 'secondary' | 'ghost'>('outline');
   readonly menuSize = signal<'md' | 'sm'>('md');
   readonly menuAlign = signal<'start' | 'end'>('start');
   readonly menuReadOnly = signal(false);
   readonly menuDisabled = signal(false);
   readonly signMenuItems: readonly EmrMenuItem[] = [
-    { id: 'sign-lock', label: 'Sign & lock encounter' },
+    { id: 'sign-lock', label: 'Sign & lock encounter', description: 'Prevent further edits', icon: 'lock', shortcut: '⌘⇧S' },
     { id: 'cosign', label: 'Request consultant co-sign' },
-    { id: 'draft', label: 'Save unsigned draft' },
+    { id: 'draft', label: 'Save unsigned draft', dividerBefore: true, icon: 'pen' },
+    { id: 'external-review', label: 'Send for external review', disabled: true, tone: 'danger' },
   ];
+  readonly splitControlId = signal('parity-split-button-angular');
+  readonly splitAccessibleLabel = signal<string | undefined>(undefined);
+  readonly splitOpen = signal<boolean | undefined>(undefined);
+  readonly splitDefaultOpen = signal(false);
   readonly splitVariant = signal<'primary' | 'secondary' | 'outline' | 'danger'>('primary');
   readonly splitSize = signal<'sm' | 'md' | 'lg'>('md');
   readonly splitAlign = signal<'start' | 'end'>('end');
@@ -3109,6 +3218,7 @@ export class PreviewAppComponent implements OnInit, OnDestroy {
         description: '12-column schema-driven clinical form',
         collapsible: true,
         blocks: [
+          { id: 'visitCode', label: 'Visit code', type: 'text' },
           { id: 'complaint', label: 'Chief complaint', type: 'text', required: true, span: 6 },
           {
             id: 'laterality',
@@ -3124,6 +3234,14 @@ export class PreviewAppComponent implements OnInit, OnDestroy {
           { id: 'iopOd', label: 'IOP Right (OD)', type: 'quantity', unit: 'mmHg', span: 4 },
           { id: 'iopOs', label: 'IOP Left (OS)', type: 'quantity', unit: 'mmHg', span: 4 },
           { id: 'diabetic', label: 'Known diabetes mellitus', type: 'boolean', span: 4 },
+        ],
+      },
+      {
+        id: 'assessment',
+        label: 'Assessment and advice',
+        blocks: [
+          { id: 'diagnosis', label: 'Diagnosis', type: 'text', span: 12 },
+          { id: 'advice', label: 'Advice', type: 'multiline', rows: 3 },
         ],
       },
       {
@@ -3174,6 +3292,9 @@ export class PreviewAppComponent implements OnInit, OnDestroy {
     iopOd: { value: { value: 22, unit: 'mmHg' }, warning: 'Borderline IOP' },
     iopOs: { value: { value: 18, unit: 'mmHg' } },
     diabetic: { value: true },
+    visitCode: { value: 'V-1042' },
+    diagnosis: { value: '' },
+    advice: { value: '' },
     acOd: { value: 'Deep, quiet' },
     acOs: { value: 'Deep, quiet' },
   });
@@ -3260,56 +3381,9 @@ export class PreviewAppComponent implements OnInit, OnDestroy {
     },
   ];
   readonly searchCatalog: readonly EmrOption[] = [
-    {
-      value: 'timolol',
-      label: 'Timolol 0.5% eye drops',
-      code: 'S01ED01',
-      keywords: ['beta-blocker', 'timoptic', 'iop'],
-      description: 'Topical beta-blocker · BID',
-      group: 'First-line',
-      badge: 'Formulary',
-      tone: 'success',
-    },
-    {
-      value: 'latanoprost',
-      label: 'Latanoprost 0.005% eye drops',
-      code: 'S01EE01',
-      keywords: ['prostaglandin', 'xalatan', 'qhs'],
-      description: 'Prostaglandin analogue · QHS',
-      group: 'First-line',
-      badge: 'Preferred',
-      tone: 'info',
-    },
-    {
-      value: 'brimonidine',
-      label: 'Brimonidine 0.2% eye drops',
-      code: 'S01EA05',
-      keywords: ['alpha-2', 'alphagan'],
-      description: 'Alpha-2 agonist · TID',
-      group: 'Adjunctive',
-      readOnly: true,
-      badge: 'Protocol',
-      tone: 'neutral',
-    },
-    {
-      value: 'dorzolamide',
-      label: 'Dorzolamide 2% eye drops',
-      code: 'S01EC03',
-      keywords: ['cai', 'trusopt'],
-      description: 'Carbonic anhydrase inhibitor · TID',
-      group: 'Adjunctive',
-    },
-    {
-      value: 'pilocarpine',
-      label: 'Pilocarpine 2% eye drops',
-      code: 'S01EB01',
-      keywords: ['miotic', 'cholinergic'],
-      description: 'Restricted stock · Angle closure',
-      group: 'Restricted',
-      disabled: true,
-      badge: 'Out of stock',
-      tone: 'warning',
-    },
+    { value: 'alpha', label: 'Alpha' },
+    { value: 'beta', label: 'Beta' },
+    { value: 'gamma', label: 'Gamma' },
   ];
 
   searchFilteredOptions(): readonly EmrOption[] {
@@ -6260,12 +6334,14 @@ export class PreviewAppComponent implements OnInit, OnDestroy {
   }
 
   private readonly onMessage = (event: MessageEvent) => {
+    if (event.source !== window.parent) return;
     const data = event.data as {
       type?: string;
       selector?: string;
       theme?: string;
       readOnly?: boolean;
       state?: Record<string, unknown>;
+      cssVariables?: unknown;
     } | null;
     if (!data || data.type !== 'emr-preview') return;
     if (typeof data.selector === 'string' && data.selector) {
@@ -6274,18 +6350,23 @@ export class PreviewAppComponent implements OnInit, OnDestroy {
     if (data.theme === 'dark' || data.theme === 'light') {
       this.applyTheme(data.theme);
     }
+    this.applyThemeVariables(data.cssVariables);
     if (typeof data.readOnly === 'boolean') {
       this.readOnly.set(data.readOnly);
     }
     if (data.state && typeof data.state === 'object') {
       this.applyIncomingState(data.selector ?? this.selector(), data.state);
     }
+    this.schedulePreviewHeight();
   };
 
   onButtonClick(): void {
-    const next = this.buttonClicks() + 1;
-    this.buttonClicks.set(next);
-    this.emitState({ count: next });
+    const count = this.buttonClicks() + 1;
+    const pressed = this.buttonPressed();
+    const nextPressed = pressed === null ? null : !pressed;
+    this.buttonClicks.set(count);
+    this.buttonPressed.set(nextPressed);
+    this.emitState({ count, pressed: nextPressed });
   }
 
   cycleButtonVariant(): void {
@@ -6302,6 +6383,12 @@ export class PreviewAppComponent implements OnInit, OnDestroy {
     this.emitState({ variant: next });
   }
 
+  emitPreviewEvent(event: string, payload?: unknown): void {
+    if (window.parent !== window) {
+      window.parent.postMessage({ type: 'emr-preview-event', selector: this.selector(), event, payload }, '*');
+    }
+  }
+
   emitState(patch: Record<string, unknown>): void {
     if (window.parent && window.parent !== window) {
       window.parent.postMessage({ type: 'emr-preview-state', selector: this.selector(), state: patch }, '*');
@@ -6314,13 +6401,18 @@ export class PreviewAppComponent implements OnInit, OnDestroy {
       if (typeof s['variant'] === 'string') {
         this.buttonVariant.set(s['variant'] as 'primary' | 'secondary' | 'outline' | 'ghost' | 'danger');
       }
-      if (typeof s['size'] === 'string') {
-        const map: Record<string, 'small' | 'medium' | 'large'> = { sm: 'small', md: 'medium', lg: 'large' };
-        this.buttonSize.set(map[s['size']] ?? 'medium');
-      }
+      if (s['size'] === 'sm' || s['size'] === 'md' || s['size'] === 'lg') this.buttonSize.set(s['size']);
       if (typeof s['disabled'] === 'boolean') this.buttonDisabled.set(s['disabled']);
       if (typeof s['loading'] === 'boolean') this.buttonLoading.set(s['loading']);
       if (typeof s['block'] === 'boolean') this.buttonBlock.set(s['block']);
+      const shape = s['shape'];
+      if (shape === 'default' || shape === 'pill') this.buttonShape.set(shape);
+      const pressed = s['pressed'];
+      if (pressed === null || typeof pressed === 'boolean') this.buttonPressed.set(pressed);
+    } else if (sel === 'emr-radio') {
+      if (typeof s['checked'] === 'boolean') this.radioOptionChecked.set(s['checked']);
+      if (typeof s['readOnly'] === 'boolean') this.radioOptionReadOnly.set(s['readOnly']);
+      if (typeof s['disabled'] === 'boolean') this.radioOptionDisabled.set(s['disabled']);
     } else if (sel === 'emr-radio-group') {
       if ('value' in s) this.radioVal.set((s['value'] as string | null) ?? null);
       if (s['orientation'] === 'vertical' || s['orientation'] === 'horizontal' || s['orientation'] === 'grid') {
@@ -6559,6 +6651,8 @@ export class PreviewAppComponent implements OnInit, OnDestroy {
     } else if (sel === 'emr-number-input') {
       const val = typeof s['value'] === 'number' || s['value'] === null ? (s['value'] as number | null) : null;
       this.numVal.set(val);
+      if (typeof s['inputChars'] === 'number') this.numInputChars.set(s['inputChars']);
+      if (typeof s['showSteppers'] === 'boolean') this.numShowSteppers.set(s['showSteppers']);
     } else if (sel === 'emr-quantity-input') {
       if ('value' in s) this.qtyVal.set((s['value'] as number | null) ?? null);
       if ('unit' in s) this.qtyUnit.set((s['unit'] as string | null) ?? null);
@@ -6598,8 +6692,27 @@ export class PreviewAppComponent implements OnInit, OnDestroy {
     } else if (sel === 'emr-textarea') {
       if ('value' in s) this.textareaVal.set(typeof s['value'] === 'string' ? s['value'] : null);
     } else if (sel === 'emr-icon-button') {
-      if (typeof s['pressed'] === 'boolean') this.iconButtonPressed.set(s['pressed']);
-      else if (typeof s['pinned'] === 'boolean') this.iconButtonPressed.set(s['pinned']);
+      const action = s['action'];
+      if (action === 'none') this.iconButtonAction.set(undefined);
+      else if (typeof action === 'string') this.iconButtonAction.set(action as EmrIconButtonAction);
+      if (typeof s['disabled'] === 'boolean') this.iconButtonDisabled.set(s['disabled']);
+      if (typeof s['loading'] === 'boolean') this.iconButtonLoading.set(s['loading']);
+      if (s['type'] === 'button' || s['type'] === 'submit' || s['type'] === 'reset') this.iconButtonType.set(s['type']);
+      if (s['pressed'] === null || typeof s['pressed'] === 'boolean') this.iconButtonPressed.set(s['pressed']);
+      const variant = s['variant'];
+      if (variant === 'preset') this.iconButtonVariant.set(undefined);
+      else if (variant === 'primary' || variant === 'secondary' || variant === 'outline' || variant === 'ghost' || variant === 'danger') {
+        this.iconButtonVariant.set(variant);
+      }
+      if (s['size'] === 'sm' || s['size'] === 'md' || s['size'] === 'lg') this.iconButtonSize.set(s['size']);
+      if (typeof s['ariaLabel'] === 'string') this.iconButtonAriaLabel.set(s['ariaLabel']);
+      if (typeof s['icon'] === 'string') this.iconButtonIcon.set(s['icon']);
+      if (typeof s['customContent'] === 'boolean') this.iconButtonCustomContent.set(s['customContent']);
+      if (typeof s['clicks'] === 'number') this.iconButtonClicks.set(s['clicks']);
+      const status = s['fixtureStatus'] as { activations?: unknown; lastAction?: unknown } | undefined;
+      if (typeof status?.activations === 'number' && typeof status.lastAction === 'string') {
+        this.iconButtonFixtureStatus.set({ activations: status.activations, lastAction: status.lastAction });
+      }
     } else if (sel === 'emr-search-input') {
       if ('value' in s) this.searchVal.set(typeof s['value'] === 'string' ? s['value'] : null);
     } else if (sel === 'emr-password-input') {
@@ -7658,6 +7771,10 @@ export class PreviewAppComponent implements OnInit, OnDestroy {
       if (typeof s['warning'] === 'string') this.otpWarning.set(s['warning']);
       if (typeof s['error'] === 'string') this.otpError.set(s['error']);
     } else if (sel === 'emr-menu') {
+      this.menuControlId.set(typeof s['controlId'] === 'string' ? s['controlId'] : 'parity-menu-angular');
+      this.menuAccessibleLabel.set(typeof s['ariaLabel'] === 'string' ? s['ariaLabel'] : undefined);
+      this.menuOpen.set(typeof s['open'] === 'boolean' ? s['open'] : undefined);
+      this.menuDefaultOpen.set(s['defaultOpen'] === true);
       if (s['variant'] === 'outline' || s['variant'] === 'primary' || s['variant'] === 'secondary' || s['variant'] === 'ghost') {
         this.menuVariant.set(s['variant']);
       }
@@ -7666,6 +7783,10 @@ export class PreviewAppComponent implements OnInit, OnDestroy {
       if (typeof s['readOnly'] === 'boolean') this.menuReadOnly.set(s['readOnly']);
       if (typeof s['disabled'] === 'boolean') this.menuDisabled.set(s['disabled']);
     } else if (sel === 'emr-split-button') {
+      this.splitControlId.set(typeof s['controlId'] === 'string' ? s['controlId'] : 'parity-split-button-angular');
+      this.splitAccessibleLabel.set(typeof s['menuLabel'] === 'string' ? s['menuLabel'] : undefined);
+      this.splitOpen.set(typeof s['open'] === 'boolean' ? s['open'] : undefined);
+      this.splitDefaultOpen.set(s['defaultOpen'] === true);
       if (s['variant'] === 'primary' || s['variant'] === 'secondary' || s['variant'] === 'outline' || s['variant'] === 'danger') {
         this.splitVariant.set(s['variant']);
       }
@@ -7722,13 +7843,17 @@ export class PreviewAppComponent implements OnInit, OnDestroy {
   }
 
   private resizeObserver?: ResizeObserver;
+  private contentObserver?: MutationObserver;
   private heightRafId = 0;
 
   private postPreviewHeight(): void {
     if (window.parent && window.parent !== window) {
       const root = document.querySelector('.preview-stage') ?? document.body;
-      const height = Math.max(160, Math.ceil(root.scrollHeight + 16));
-      window.parent.postMessage({ type: 'emr-preview-height', height }, '*');
+      const selector = this.selector();
+      const compact = /^emr-(accordion|breadcrumbs|checkbox-group|date-input|datetime-input|dialog|menu|number-input|numeric-stepper|paired-input|password-input|popover|quantity-input|radio|search-input|search-select|segmented-control|select|split-button|textarea|time-input|toggle-group|tooltip|vas)$/.test(selector);
+      const minimum = selector === 'emr-dialog' && this.dialogOpen() ? 300 : compact ? 44 : 220;
+      const height = Math.max(minimum, Math.ceil(root.scrollHeight + 2));
+      window.parent.postMessage({ type: 'emr-preview-height', selector, height }, '*');
     }
   }
 
@@ -7741,6 +7866,7 @@ export class PreviewAppComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
+    if (window.parent !== window) document.body.style.padding = '0';
     const params = new URLSearchParams(window.location.search);
     const sel = params.get('selector');
     const theme = params.get('theme');
@@ -7757,11 +7883,15 @@ export class PreviewAppComponent implements OnInit, OnDestroy {
       this.applyIncomingState(sel || this.selector(), urlState);
     }
     window.addEventListener('message', this.onMessage);
+    const stage = document.querySelector('.preview-stage');
     if (typeof ResizeObserver !== 'undefined') {
       this.resizeObserver = new ResizeObserver(() => this.schedulePreviewHeight());
-      const stage = document.querySelector('.preview-stage');
       if (stage) this.resizeObserver.observe(stage);
       this.resizeObserver.observe(document.body);
+    }
+    if (stage && typeof MutationObserver !== 'undefined') {
+      this.contentObserver = new MutationObserver(() => this.schedulePreviewHeight());
+      this.contentObserver.observe(stage, { childList: true, subtree: true });
     }
     requestAnimationFrame(() => this.postPreviewHeight());
   }
@@ -7769,6 +7899,18 @@ export class PreviewAppComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     window.removeEventListener('message', this.onMessage);
     this.resizeObserver?.disconnect();
+    this.contentObserver?.disconnect();
+    if (this.heightRafId) cancelAnimationFrame(this.heightRafId);
+  }
+
+  private applyThemeVariables(value: unknown): void {
+    const variables = value && typeof value === 'object' ? value as Record<string, unknown> : {};
+    const style = document.documentElement.style;
+    for (const key of PREVIEW_THEME_VARIABLES) {
+      const token = variables[key];
+      if (typeof token === 'string' && token.length <= 256) style.setProperty(key, token);
+      else style.removeProperty(key);
+    }
   }
 
   private applyTheme(theme: 'light' | 'dark'): void {

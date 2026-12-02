@@ -1,7 +1,10 @@
 export * from './foundations.js';
 export * from './icons.js';
 export * from './l1-primitives.js';
+export * from './radio.js';
+import { registerRadioElement } from './radio.js';
 import type { EmrBadgeElement, EmrCardElement, EmrCheckboxElement, EmrChipElement, EmrColumnsElement, EmrDateTimeInputElement, EmrLikertElement, EmrSearchSelectElement, EmrSeparatorElement, EmrStageStepperElement, EmrStatTileElement, EmrStateMessageElement, EmrTabsElement, EmrTimeInputElement, EmrToggleElement, EmrVasElement } from './l1-primitives.js';
+import type { EmrRadioElement } from './radio.js';
 export * from './l1-primitives-extra.js';
 export * from './l1-primitives-wave2.js';
 export * from './l2-fields.js';
@@ -103,11 +106,11 @@ import type {
   EmrImageUploadElement,
   EmrImageViewerElement,
   EmrMaskedInputElement,
-  EmrMenuElement,
+  EmrMenu,
   EmrOtpInputElement,
   EmrRangeSliderElement,
   EmrSliderElement,
-  EmrSplitButtonElement,
+  EmrSplitButton,
   EmrTagInputElement,
   EmrToggleGroupElement,
   EmrTreeSelectElement,
@@ -215,6 +218,7 @@ declare global {
     'emr-badge': EmrBadgeElement;
     'emr-card': EmrCardElement;
     'emr-checkbox': EmrCheckboxElement;
+    'emr-radio': EmrRadioElement;
     'emr-chip': EmrChipElement;
     'emr-columns': EmrColumnsElement;
     'emr-likert': EmrLikertElement;
@@ -241,8 +245,8 @@ declare global {
     'emr-range-slider': EmrRangeSliderElement;
     'emr-masked-input': EmrMaskedInputElement;
     'emr-otp-input': EmrOtpInputElement;
-    'emr-menu': EmrMenuElement;
-    'emr-split-button': EmrSplitButtonElement;
+    'emr-menu': EmrMenu;
+    'emr-split-button': EmrSplitButton;
     'emr-accordion': EmrAccordionElement;
     'emr-breadcrumbs': EmrBreadcrumbsElement;
     'emr-color-picker': EmrColorPickerElement;
@@ -324,6 +328,7 @@ declare global {
 }
 
 export function registerAllEmrElements(): void {
+  registerRadioElement();
   registerL6Elements();
 }
 

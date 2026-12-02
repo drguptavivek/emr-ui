@@ -1,6 +1,6 @@
 import { Meta, StoryObj, moduleMetadata } from '@storybook/angular';
 import type { PatientBannerViewModel } from '@drguptavivek/emr-controller';
-import { EmrButtonComponent } from '../primitives/emr-button.component';
+import { EmrButton } from '../primitives/emr-button.component';
 import { EmrAppShellComponent } from '../domain/emr-app-shell.component';
 import { EmrLeftNavComponent } from '../domain/emr-left-nav.component';
 import { EmrRightFlyoutComponent } from '../domain/emr-right-flyout.component';
@@ -13,7 +13,7 @@ import { navItems, patientBanner, patientList, clinicalItems, emptyClinicalItems
 
 const meta: Meta = {
   title: 'EMR / Patient and Navigation',
-  decorators: [moduleMetadata({ imports: [EmrButtonComponent, EmrAppShellComponent, EmrLeftNavComponent, EmrRightFlyoutComponent, EmrPatientBannerComponent, EmrPatientListComponent, EmrClinicalListComponent, EmrAllergyListComponent, EmrChronicDiseaseListComponent, EmrMedicationListComponent, EmrPersonalHistoryListComponent, EmrFavouritesPanelComponent] })]
+  decorators: [moduleMetadata({ imports: [EmrButton, EmrAppShellComponent, EmrLeftNavComponent, EmrRightFlyoutComponent, EmrPatientBannerComponent, EmrPatientListComponent, EmrClinicalListComponent, EmrAllergyListComponent, EmrChronicDiseaseListComponent, EmrMedicationListComponent, EmrPersonalHistoryListComponent, EmrFavouritesPanelComponent] })]
 };
 export default meta;
 type Story = StoryObj;

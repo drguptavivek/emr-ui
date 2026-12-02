@@ -9,6 +9,7 @@ export * from './lib/primitives/emr-action-controls.component';
 export * from './lib/primitives/emr-specialized-inputs.component';
 export * from './lib/primitives/emr-search-select.component';
 export * from './lib/primitives/emr-choice.component';
+export * from './lib/primitives/emr-radio.component';
 export * from './lib/primitives/emr-feedback.component';
 export * from './lib/primitives/emr-tabs.component';
 export * from './lib/primitives/emr-pagination.component';

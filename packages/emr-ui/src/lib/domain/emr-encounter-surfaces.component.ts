@@ -13,7 +13,7 @@ import type {
   SpecialtyExamMatrixViewModel,
 } from '@drguptavivek/emr-controller';
 import { EmrBadgeComponent } from '../primitives/emr-feedback.component';
-import { EmrButtonComponent } from '../primitives/emr-button.component';
+import { EmrButton } from '../primitives/emr-button.component';
 
 export const PACS_WINDOW_PRESETS: readonly EmrPacsStudyEntry['windowPreset'][] = [
   'Retina/OCT',
@@ -609,7 +609,7 @@ export class EmrInpatientMarComponent {
 @Component({
   selector: 'emr-encounter-summary-print',
   standalone: true,
-  imports: [EmrButtonComponent],
+  imports: [EmrButton],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="emr-print-doc" [attr.aria-label]="headingId() ? null : (model().facilityName + ' — ' + model().facilityDepartment)" [attr.aria-labelledby]="headingId() ?? null">

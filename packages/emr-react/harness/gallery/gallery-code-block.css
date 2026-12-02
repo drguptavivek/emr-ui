@@ -1,0 +1,100 @@
+.emr-gallery-code {
+  min-width: 0;
+  background: var(--emr-surface-soft);
+  border: 1px solid var(--emr-border);
+  border-radius: var(--emr-radius);
+}
+
+.emr-gallery-code-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  min-width: 0;
+  gap: 6px;
+  padding-inline: 8px 2px;
+  border-bottom: 1px solid var(--emr-border);
+}
+
+.emr-gallery-code-toolbar button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--emr-radius);
+  background: transparent;
+  color: var(--emr-text-muted);
+  cursor: pointer;
+}
+
+.emr-gallery-code-toolbar button:hover {
+  background: var(--emr-primary-soft);
+  color: var(--emr-text);
+}
+
+.emr-gallery-code :is(pre, button):focus-visible {
+  outline: 2px solid var(--emr-focus);
+  outline-offset: -2px;
+}
+
+.emr-gallery-code-status {
+  color: var(--emr-text-muted);
+  font: var(--emr-weight-medium) var(--emr-text-xs)/1.4 var(--emr-font-family);
+}
+
+.emr-gallery-code pre {
+  max-height: 440px;
+  min-width: 0;
+  margin: 0;
+  padding: 12px;
+  overflow: auto;
+  color: var(--emr-text);
+  border-radius: 0 0 var(--emr-radius) var(--emr-radius);
+  font: var(--emr-weight-regular) var(--emr-text-xs)/1.5 var(--emr-font-mono);
+  tab-size: 2;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.emr-gallery-code pre code { font: inherit; }
+
+.emr-gallery-code--compact {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+}
+
+.emr-gallery-code--compact .emr-gallery-code-toolbar {
+  grid-column: 2;
+  grid-row: 1;
+  position: relative;
+  border-bottom: 0;
+}
+
+.emr-gallery-code--compact .emr-gallery-code-status:not(:empty) {
+  position: absolute;
+  z-index: 1;
+  inset-inline-end: 100%;
+  width: max-content;
+  padding: 3px 6px;
+  border: 1px solid var(--emr-border);
+  border-radius: var(--emr-radius-sm);
+  background: var(--emr-surface);
+  pointer-events: none;
+}
+
+.emr-gallery-code--compact pre {
+  grid-column: 1;
+  grid-row: 1;
+  border-radius: var(--emr-radius) 0 0 var(--emr-radius);
+}
+
+.emr-gallery-code .hljs-comment { color: var(--emr-text-muted); }
+.emr-gallery-code :is(.hljs-keyword, .hljs-name, .hljs-selector-tag) {
+  color: var(--emr-info);
+  font-weight: var(--emr-weight-bold);
+}
+.emr-gallery-code :is(.hljs-string, .hljs-attr, .hljs-regexp) { color: var(--emr-success); }
+.emr-gallery-code :is(.hljs-number, .hljs-literal, .hljs-variable, .hljs-built_in) { color: var(--emr-warning); }
+.emr-gallery-code :is(.hljs-title, .hljs-type, .hljs-meta) { color: var(--emr-danger); }

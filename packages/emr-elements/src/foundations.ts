@@ -336,6 +336,8 @@ export const emrShadowStyles = css`
     box-sizing: border-box;
     color: var(--emr-text, #263847);
     font-family: var(--emr-font-family, 'Inter Variable', Inter, system-ui, sans-serif);
+    font-size: var(--emr-text-md, 0.875rem);
+    font-weight: var(--emr-weight-regular, 400);
     font-feature-settings: var(--emr-font-features, "cv05" 1, "cv08" 1, "ss03" 1);
     font-variant-numeric: tabular-nums;
     line-height: var(--emr-leading-normal, 1.45);
@@ -473,12 +475,14 @@ export const emrShadowStyles = css`
     white-space: nowrap;
   }
 
-  .emr-btn:hover:not(:disabled) {
+  .emr-btn:hover:not(:disabled),
+  .emr-btn:active:not(:disabled),
+  .emr-btn--pressed {
     background: var(--emr-primary-hover, #d4e0e6);
   }
 
   .emr-btn:disabled {
-    opacity: 0.45;
+    opacity: 0.52;
     cursor: not-allowed;
   }
 
@@ -488,10 +492,22 @@ export const emrShadowStyles = css`
     border-color: var(--emr-border, #c7d3da);
   }
 
+  .emr-btn--secondary:hover:not(:disabled),
+  .emr-btn--secondary:active:not(:disabled),
+  .emr-btn--secondary.emr-btn--pressed {
+    background: var(--emr-surface-raised, #eff3f5);
+  }
+
   .emr-btn--outline {
     background: var(--emr-surface, #fffefa);
     color: var(--emr-primary, #475f70);
     border-color: var(--emr-primary-border, #b2c4ce);
+  }
+
+  .emr-btn--outline:hover:not(:disabled),
+  .emr-btn--outline:active:not(:disabled),
+  .emr-btn--outline.emr-btn--pressed {
+    background: var(--emr-surface-soft, #f1f4f5);
   }
 
   .emr-btn--ghost {
@@ -500,16 +516,20 @@ export const emrShadowStyles = css`
     border-color: transparent;
   }
 
-  .emr-btn--ghost:hover:not(:disabled) {
+  .emr-btn--ghost:hover:not(:disabled),
+  .emr-btn--ghost:active:not(:disabled),
+  .emr-btn--ghost.emr-btn--pressed {
     background: var(--emr-surface-soft, #f1f4f5);
   }
 
   .emr-btn--danger {
     background: var(--emr-danger-soft, #fcecec);
     color: var(--emr-danger, #a44949);
-    border-color: color-mix(in srgb, var(--emr-danger, #a44949) 45%, var(--emr-border, #c7d3da));
+    border-color: var(--emr-danger, #a44949);
   }
-  .emr-btn--danger:hover:not(:disabled) {
+  .emr-btn--danger:hover:not(:disabled),
+  .emr-btn--danger:active:not(:disabled),
+  .emr-btn--danger.emr-btn--pressed {
     background: var(--emr-danger-hover, #8f3434);
     color: var(--emr-danger-hover-text, #ffffff);
     border-color: var(--emr-danger-hover, #8f3434);
@@ -536,6 +556,43 @@ export const emrShadowStyles = css`
   }
   .emr-btn--pill {
     border-radius: 999px;
+  }
+
+  .emr-btn--primitive {
+    position: relative;
+    box-sizing: border-box;
+    height: auto;
+    max-width: 100%;
+    padding-block: 6px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-align: center;
+    font-weight: var(--emr-weight-bold, 700);
+  }
+  .emr-btn--primitive .emr-btn__label { min-width: 0; }
+  .emr-btn--primitive:focus {
+    outline: 2px solid var(--emr-focus, #5f7f92);
+    outline-offset: -2px;
+  }
+  .emr-btn__label {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: inherit;
+  }
+  .emr-btn[aria-busy="true"] .emr-btn__label { opacity: 0; }
+  .emr-btn__spinner {
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    width: 16px;
+    height: 16px;
+    pointer-events: none;
+    animation: emr-button-spin 750ms linear infinite;
+  }
+  @keyframes emr-button-spin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) {
+    .emr-btn__spinner { animation: none; }
   }
 
   .emr-badge {
@@ -612,7 +669,7 @@ export const emrShadowStyles = css`
 
   .emr-label {
     font-size: var(--emr-text-sm, 0.8125rem);
-    font-weight: var(--emr-weight-semibold, 600);
+    font-weight: var(--emr-weight-medium, 550);
     color: var(--emr-text, #263847);
   }
 

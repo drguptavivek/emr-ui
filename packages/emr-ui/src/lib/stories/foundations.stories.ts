@@ -1,5 +1,5 @@
 import { Meta, StoryObj, moduleMetadata } from '@storybook/angular';
-import { EmrButtonComponent } from '../primitives/emr-button.component';
+import { EmrButton } from '../primitives/emr-button.component';
 import { EmrCheckboxComponent, EmrRadioGroupComponent, EmrToggleComponent } from '../primitives/emr-choice.component';
 import { EmrAlertComponent, EmrBadgeComponent, EmrChipComponent, EmrStateMessageComponent } from '../primitives/emr-feedback.component';
 import { EmrDateInputComponent, EmrNumberInputComponent, EmrPairedInputComponent, EmrQuantityInputComponent, EmrSelectComponent, EmrTextInputComponent } from '../primitives/emr-inputs.component';
@@ -9,7 +9,7 @@ import { EmrTabsComponent } from '../primitives/emr-tabs.component';
 const meta: Meta = {
   title: 'Foundations / Primitives',
   decorators: [moduleMetadata({ imports: [
-    EmrButtonComponent, EmrCheckboxComponent, EmrRadioGroupComponent, EmrToggleComponent,
+    EmrButton, EmrCheckboxComponent, EmrRadioGroupComponent, EmrToggleComponent,
     EmrAlertComponent, EmrBadgeComponent, EmrChipComponent, EmrStateMessageComponent,
     EmrDateInputComponent, EmrNumberInputComponent, EmrPairedInputComponent, EmrQuantityInputComponent,
     EmrSelectComponent, EmrTextInputComponent, EmrSearchSelectComponent, EmrTabsComponent

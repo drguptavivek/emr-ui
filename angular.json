@@ -78,6 +78,9 @@
             ]
           },
           "configurations": {
+            "production": {
+              "sourceMap": false
+            },
             "development": {
               "optimization": false,
               "extractLicenses": false,

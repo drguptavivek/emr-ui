@@ -1,5 +1,5 @@
 import { Meta, StoryObj, moduleMetadata } from '@storybook/angular';
-import { EmrButtonComponent } from '../primitives/emr-button.component';
+import { EmrButton } from '../primitives/emr-button.component';
 import { EmrFavouritesPanelComponent } from '../domain/emr-favourites-panel.component';
 import { EmrHierarchyOrderPickerComponent } from '../domain/emr-hierarchy-order-picker.component';
 import { EmrOrderDetailsComponent } from '../domain/emr-order-details.component';
@@ -8,7 +8,7 @@ import { favouritesErrorState, favouritesLoadingState, favouritesState, labOrder
 
 const meta: Meta = {
   title: 'EMR / Orders and favourites',
-  decorators: [moduleMetadata({ imports: [EmrButtonComponent, EmrFavouritesPanelComponent, EmrHierarchyOrderPickerComponent, EmrOrderDetailsComponent, EmrRightFlyoutComponent] })],
+  decorators: [moduleMetadata({ imports: [EmrButton, EmrFavouritesPanelComponent, EmrHierarchyOrderPickerComponent, EmrOrderDetailsComponent, EmrRightFlyoutComponent] })],
   parameters: { docs: { description: { component: 'Order catalogues and favourites are controlled by a controller. Stories use static synthetic view models only.' } } }
 };
 export default meta;

@@ -27,6 +27,7 @@ import type {
   RepeatableGroupDefinition,
   RepeatableItemState,
 } from '@drguptavivek/emr-controller';
+import { clinicalFormFieldSpan } from './clinical-form.logic';
 import { SvgIcon } from './icons';
 import { ThemedInput } from './inputs-core';
 import { clampedTarget } from './l1-interactive.logic';
@@ -180,7 +181,7 @@ export function EmrRepeatableGroup({
     return (
       <View
         key={field.id}
-        style={[styles.repeatCell, { width: repeatableFieldSpanPercent(field.span, stacked) }]}
+        style={[styles.repeatCell, { width: repeatableFieldSpanPercent(clinicalFormFieldSpan(field), stacked) }]}
       >
         <EmrTypedField
           definition={field}

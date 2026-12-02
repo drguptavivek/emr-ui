@@ -3,15 +3,16 @@ import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output } from 
 import type {
   MedicationReconciliationIntent, MedicationReconciliationViewModel, ReconMedication, ReconRow
 } from '@drguptavivek/emr-controller';
-import { EmrButtonComponent } from '../primitives/emr-button.component';
+import { EmrButton } from '../primitives/emr-button.component';
 import { EmrBadgeComponent, EmrStateMessageComponent } from '../primitives/emr-feedback.component';
+import { EmrSelectComponent } from '../primitives/emr-inputs.component';
 
 let nextReconId = 0;
 
 @Component({
   selector: 'emr-medication-reconciliation',
   standalone: true,
-  imports: [NgTemplateOutlet, EmrBadgeComponent, EmrButtonComponent, EmrStateMessageComponent],
+  imports: [NgTemplateOutlet, EmrBadgeComponent, EmrButton, EmrStateMessageComponent, EmrSelectComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="emr-recon" [attr.aria-labelledby]="titleId()" [attr.aria-busy]="model.loading ? 'true' : null">
@@ -100,16 +101,17 @@ let nextReconId = 0;
     </ng-template>
 
     <ng-template #decision let-row let-key="key" let-bare="bare">
-      <div class="emr-recon__decision" [class.emr-recon__decision--bare]="bare">
-        <label class="emr-field" [for]="key + '-decision'">
-          <span class="emr-field__label emr-recon__decision-label">Decision for {{ rowName(row) }}</span>
-          <select class="emr-select" [id]="key + '-decision'" [attr.aria-readonly]="locked(row) ? 'true' : null" (change)="onDecision(row, $event)">
-            <option value="" [selected]="!row.decision">Not decided</option>
-            @for (option of row.decisionOptions; track option.value) {
-              <option [value]="option.value" [selected]="option.value === row.decision" [disabled]="option.disabled">{{ option.label }}</option>
-            }
-          </select>
-        </label>
+      <div class="emr-recon__decision">
+        <emr-select
+          [controlId]="key + '-decision'"
+          [label]="'Decision for ' + rowName(row)"
+          [labelHidden]="bare"
+          [options]="row.decisionOptions"
+          [value]="row.decision ?? null"
+          placeholder="Not decided"
+          [readOnly]="locked(row)"
+          (valueChange)="onDecision(row, $event)"
+        />
         @if (row.reasonRequired) {
           <label class="emr-field emr-recon__reason" [for]="key + '-reason'">
             <span class="emr-field__label">Reason for {{ rowName(row) }} <span class="emr-field__required" aria-hidden="true">*</span></span>
@@ -158,7 +160,6 @@ let nextReconId = 0;
     .emr-recon__dose{display:block;font-size:var(--emr-text-md)}
     .emr-recon__meta{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin-top:4px}
     .emr-recon__decision{display:grid;gap:8px;min-width:0}
-    .emr-recon__decision--bare .emr-recon__decision-label{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
     .emr-recon__reason{gap:4px}
     .emr-recon__reason .emr-field__label{font-size:var(--emr-text-sm)}
     .emr-recon__textarea{resize:vertical;min-height:calc(var(--emr-control-height) * 1.6)}
@@ -224,11 +225,9 @@ export class EmrMedicationReconciliationComponent {
     if (!this.isSelected(row)) this.intent.emit({ type: 'rowSelected', rowId: row.id });
   }
 
-  /** A native select has no readonly: keep it focusable and announced, but revert any change. Choosing "Not decided" is not an intent. */
-  onDecision(row: ReconRow, event: Event): void {
-    const select = event.target as HTMLSelectElement;
-    if (this.locked(row) || !select.value) { select.value = row.decision ?? ''; return; }
-    this.intent.emit({ type: 'decisionChangeRequested', path: row.path, decision: select.value });
+  onDecision(row: ReconRow, value: unknown): void {
+    if (this.locked(row) || typeof value !== 'string' || !value) return;
+    this.intent.emit({ type: 'decisionChangeRequested', path: row.path, decision: value });
   }
 
   onReason(row: ReconRow, event: Event): void {

@@ -32,9 +32,9 @@ export const EMR_COMPONENT_API: Readonly<Record<string, ComponentApiDoc>> = {
       },
       {
         "name": "size",
-        "type": "EmrButtonSize",
+        "type": "EmrButtonSize | LegacyButtonSize",
         "required": false,
-        "defaultValue": "'medium'"
+        "defaultValue": "'md'"
       },
       {
         "name": "shape",
@@ -44,6 +44,11 @@ export const EMR_COMPONENT_API: Readonly<Record<string, ComponentApiDoc>> = {
       },
       {
         "name": "pressed",
+        "type": "boolean",
+        "required": false
+      },
+      {
+        "name": "expanded",
         "type": "boolean",
         "required": false
       },
@@ -308,6 +313,12 @@ export const EMR_COMPONENT_API: Readonly<Record<string, ComponentApiDoc>> = {
         "defaultValue": "0.01"
       },
       {
+        "name": "inputChars",
+        "type": "unknown",
+        "required": false,
+        "defaultValue": "5"
+      },
+      {
         "name": "showSteppers",
         "type": "boolean",
         "required": false,
@@ -436,7 +447,7 @@ export const EMR_COMPONENT_API: Readonly<Record<string, ComponentApiDoc>> = {
         "name": "fullWidth",
         "type": "boolean",
         "required": false,
-        "defaultValue": "false"
+        "defaultValue": "true"
       },
       {
         "name": "clearable",
@@ -1366,6 +1377,72 @@ export const EMR_COMPONENT_API: Readonly<Record<string, ComponentApiDoc>> = {
       {
         "name": "blurred",
         "type": "void"
+      }
+    ]
+  },
+  "emr-radio": {
+    "inputs": [
+      {
+        "name": "controlId",
+        "type": "string",
+        "required": false,
+        "defaultValue": "''"
+      },
+      {
+        "name": "name",
+        "type": "string",
+        "required": false,
+        "defaultValue": "''"
+      },
+      {
+        "name": "value",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "ariaLabel",
+        "type": "string",
+        "required": false,
+        "defaultValue": "''"
+      },
+      {
+        "name": "checked",
+        "type": "boolean",
+        "required": false,
+        "defaultValue": "false"
+      },
+      {
+        "name": "required",
+        "type": "boolean",
+        "required": false,
+        "defaultValue": "false"
+      },
+      {
+        "name": "readOnly",
+        "type": "boolean",
+        "required": false,
+        "defaultValue": "false"
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "required": false,
+        "defaultValue": "false"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "checkedChange",
+        "type": "boolean"
+      },
+      {
+        "name": "valueChange",
+        "type": "string"
       }
     ]
   },
@@ -2921,6 +2998,11 @@ export const EMR_COMPONENT_API: Readonly<Record<string, ComponentApiDoc>> = {
       },
       {
         "name": "hint",
+        "type": "string",
+        "required": false
+      },
+      {
+        "name": "help",
         "type": "string",
         "required": false
       },
@@ -4621,7 +4703,7 @@ export const EMR_COMPONENT_API: Readonly<Record<string, ComponentApiDoc>> = {
         "name": "fullWidth",
         "type": "boolean",
         "required": false,
-        "defaultValue": "false"
+        "defaultValue": "true"
       },
       {
         "name": "value",
@@ -6343,9 +6425,14 @@ export const EMR_COMPONENT_API: Readonly<Record<string, ComponentApiDoc>> = {
         "required": false
       },
       {
+        "name": "action",
+        "type": "EmrIconButtonAction",
+        "required": false
+      },
+      {
         "name": "ariaLabel",
         "type": "string",
-        "required": true
+        "required": false
       },
       {
         "name": "icon",
@@ -6355,8 +6442,7 @@ export const EMR_COMPONENT_API: Readonly<Record<string, ComponentApiDoc>> = {
       {
         "name": "variant",
         "type": "'ghost' | 'outline' | 'secondary' | 'primary' | 'danger'",
-        "required": false,
-        "defaultValue": "'ghost'"
+        "required": false
       },
       {
         "name": "size",
@@ -6393,6 +6479,10 @@ export const EMR_COMPONENT_API: Readonly<Record<string, ComponentApiDoc>> = {
       {
         "name": "clicked",
         "type": "void"
+      },
+      {
+        "name": "actionRequested",
+        "type": "EmrIconButtonAction"
       }
     ]
   },
@@ -10772,9 +10862,15 @@ export const EMR_COMPONENT_API: Readonly<Record<string, ComponentApiDoc>> = {
       },
       {
         "name": "label",
-        "type": "string",
+        "type": "string | undefined",
         "required": false,
-        "defaultValue": "'Actions'"
+        "defaultValue": "undefined"
+      },
+      {
+        "name": "triggerLabel",
+        "type": "string | undefined",
+        "required": false,
+        "defaultValue": "undefined"
       },
       {
         "name": "ariaLabel",
@@ -10796,9 +10892,15 @@ export const EMR_COMPONENT_API: Readonly<Record<string, ComponentApiDoc>> = {
       },
       {
         "name": "variant",
-        "type": "'primary' | 'secondary' | 'outline' | 'ghost'",
+        "type": "'primary' | 'secondary' | 'outline' | 'ghost' | undefined",
         "required": false,
-        "defaultValue": "'outline'"
+        "defaultValue": "undefined"
+      },
+      {
+        "name": "triggerVariant",
+        "type": "'primary' | 'secondary' | 'outline' | 'ghost' | undefined",
+        "required": false,
+        "defaultValue": "undefined"
       },
       {
         "name": "size",

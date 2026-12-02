@@ -146,9 +146,10 @@ const CHIEF_COMPLAINT_OPTIONS = [
 ] as const;
 
 const ENCOUNTER_MENU_ITEMS: readonly EmrMenuItem[] = [
-  { id: 'print-rx', label: 'Print prescription', shortcut: '⌘P' },
-  { id: 'export-fhir', label: 'Export FHIR Bundle' },
-  { id: 'strike-out', label: 'Mark entered-in-error', dividerBefore: true, tone: 'danger' },
+  { id: 'print-rx', label: 'Print prescription', description: 'Print the current prescription', shortcut: '⌘P', icon: 'copy' },
+  { id: 'export-fhir', label: 'Export FHIR Bundle', icon: 'download' },
+  { id: 'strike-out', label: 'Mark entered-in-error', dividerBefore: true, tone: 'danger', icon: 'warning' },
+  { id: 'share', label: 'Send to patient portal', disabled: true },
 ];
 
 const SLIDER_MARKS: readonly EmrSliderMark[] = [
@@ -165,9 +166,10 @@ const RANGE_SLIDER_MARKS: readonly EmrSliderMark[] = [
 ];
 
 const SIGN_MENU_ITEMS: readonly EmrMenuItem[] = [
-  { id: 'sign-lock', label: 'Sign & lock encounter' },
+  { id: 'sign-lock', label: 'Sign & lock encounter', description: 'Prevent further edits', icon: 'lock', shortcut: '⌘⇧S' },
   { id: 'cosign', label: 'Request consultant co-sign' },
-  { id: 'draft', label: 'Save unsigned draft' },
+  { id: 'draft', label: 'Save unsigned draft', dividerBefore: true, icon: 'pen' },
+  { id: 'external-review', label: 'Send for external review', disabled: true, tone: 'danger' },
 ];
 
 const POSTOP_ACCORDION_ITEMS: readonly EmrAccordionItem[] = [
@@ -1555,6 +1557,9 @@ export const PARITY_ENTRIES_L1_L2_WAVE2: readonly ParityEntry[] = [
         align={state.align}
         readOnly={readOnly || state.readOnly}
         disabled={state.disabled}
+        onOpenChange={(open) => update('react', 'openChange', open)}
+        onFocused={() => update('react', 'focused', undefined)}
+        onBlurred={() => update('react', 'blurred', undefined)}
         onItemSelected={(item) =>
           update('react', 'onItemSelected', item, (prev) => ({ ...prev, lastAction: item.id }))
         }
@@ -1575,6 +1580,9 @@ export const PARITY_ENTRIES_L1_L2_WAVE2: readonly ParityEntry[] = [
           disabled: state.disabled,
         }}
         events={{
+          openChange: (open) => update('lit', 'openChange', open),
+          focused: () => update('lit', 'focused', undefined),
+          blurred: () => update('lit', 'blurred', undefined),
           itemSelected: (item) =>
             update('lit', 'itemSelected', item, (prev) => ({
               ...prev,
@@ -1618,6 +1626,9 @@ export const PARITY_ENTRIES_L1_L2_WAVE2: readonly ParityEntry[] = [
         loading={state.loading}
         readOnly={readOnly || state.readOnly}
         disabled={state.disabled}
+        onOpenChange={(open) => update('react', 'openChange', open)}
+        onFocused={() => update('react', 'focused', undefined)}
+        onBlurred={() => update('react', 'blurred', undefined)}
         onClicked={() =>
           update('react', 'onClicked', 'sign-primary', (prev) => ({ ...prev, lastCommit: 'sign-primary' }))
         }
@@ -1641,6 +1652,9 @@ export const PARITY_ENTRIES_L1_L2_WAVE2: readonly ParityEntry[] = [
           disabled: state.disabled,
         }}
         events={{
+          openChange: (open) => update('lit', 'openChange', open),
+          focused: () => update('lit', 'focused', undefined),
+          blurred: () => update('lit', 'blurred', undefined),
           clicked: () =>
             update('lit', 'clicked', 'sign-primary', (prev) => ({ ...prev, lastCommit: 'sign-primary' })),
           itemSelected: (item) =>

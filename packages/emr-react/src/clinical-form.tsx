@@ -28,6 +28,7 @@ import type {
 } from '@drguptavivek/emr-controller';
 import {
   clinicalFormFieldSpanPercent,
+  clinicalFormFieldSpan,
   isClinicalFormStacked,
   isClinicalMatrixRowRequired,
   isFieldShown,
@@ -353,7 +354,8 @@ export function EmrClinicalForm({
   const domId = (value: string) => resolveClinicalFormDomId(value, idPrefix);
   const controlId = (field: ClinicalFieldDefinition, itemId?: string) =>
     resolveClinicalFormControlId(schemaId, field.id, idPrefix, itemId);
-  const span = (field: { span?: number }) => clinicalFormFieldSpanPercent(field.span, stacked);
+  const span = (field: ClinicalFieldDefinition) =>
+    clinicalFormFieldSpanPercent(clinicalFormFieldSpan(field), stacked);
   const visibleSections = model.schema.sections.filter(section => isSectionShown(section, model.fields));
 
   const handleFocusIn = () => {

@@ -118,6 +118,8 @@ interface EmrTextInputProps extends EmrFieldProps {
 
 **Purpose** — Renders a `type="number"` control with `inputmode`/`step` derived from `mode`. It performs no clinical range validation (min/max are advisory HTML attributes only, not enforced business rules) and no unit conversion.
 
+**Width and steppers** — The text entry is sized for five characters by default. Set `inputChars` to show more characters. Longer values remain editable. Enable the EMR increment and decrement buttons with `showSteppers`; the default is a plain numeric entry.
+
 **API**
 ```ts
 interface EmrNumberInputProps extends EmrFieldProps {
@@ -644,61 +646,10 @@ interface EmrToggleProps {
 
 ---
 
-### EmrRadioGroup
-**Layer** L1 · **Selector** `emr-radio-group` · **Status** stable · **Story** `foundations-primitives--controls`
+### EmrRadio
+**Layer** L1 · **Selector** `emr-radio` · **Status** stable · **Story** `foundations-building-blocks--radio-option`
 
-**Need** — Mutually-exclusive single-choice sets (urgency: routine/urgent/STAT) need a native `<fieldset>`/radio group with correct grouping semantics.
-
-**Purpose** — Renders a `<fieldset>` with a `<legend>` and one radio per `EmrOption`. It does not support option-level custom rendering beyond `label`.
-
-**API**
-```ts
-interface EmrRadioGroupProps {
-  controlId?: string;
-  name?: string;
-  label: string;
-  ariaLabel?: string;
-  labelHidden?: boolean;
-  value: string | null; // default null
-  options: readonly EmrOption[]; // supports description, disabled, readOnly, badge, tone, group
-  orientation?: 'vertical' | 'horizontal' | 'grid'; // default 'vertical'
-  columns?: number; // default 2 (when orientation='grid')
-  variant?: 'tile' | 'inline' | 'card' | 'pill' | 'segmented'; // default 'tile'
-  size?: 'md' | 'sm'; // default 'md'
-  labelPlacement?: 'end' | 'start' | 'space-between'; // default 'end'
-  clearable?: boolean; // default false
-  clearLabel?: string; // default 'Clear'
-  allowDeselect?: boolean; // default false
-  required?: boolean;
-  readOnly?: boolean;
-  disabled?: boolean;
-  invalid?: boolean;
-  hint?: string;
-  warning?: string;
-  error?: string;
-}
-// Outputs: valueChange, cleared, focused, blurred
-```
-
-**Attributes**
-
-| name | type | default | notes |
-|---|---|---|---|
-| value | `string \| null` | `null` | `null` when unselected or cleared |
-| options | `readonly EmrOption[]` | `[]` | supports `description`, `disabled`, `readOnly`, `badge`, `tone`, `group` |
-| orientation / columns | `'vertical' \| 'horizontal' \| 'grid'` / `number` | `'vertical'` / `2` | grid collapses to 1 col on mobile |
-| variant / size | `'tile' \| 'inline' \| 'card' \| 'pill' \| 'segmented'` / `'md' \| 'sm'` | `'tile'` / `'md'` | `>=44px` hit target on all options |
-| clearable / allowDeselect | `boolean` | `false` | optional reset to `null` |
-| valueChange / cleared / focused / blurred | outputs | — | |
-
-**Example**
-```html
-<emr-radio-group controlId="triage" label="Referral triage priority" [value]="priority" [options]="priorityOptions"
-  (valueChange)="priority = $event" />
-```
-
-**Depends on** — L0 tokens only
-**Used by** — not consumed internally
+**Purpose** — Renders one keyboard-accessible radio option with a visible label and a controlled checked state. Selecting it reports `checkedChange` and the option's `valueChange`. The host supplies the selected state. Use an L2 Radio Group to coordinate several options that answer one question.
 
 ---
 
@@ -1423,6 +1374,8 @@ export class EmrStatTileComponent {
 
 **Purpose** — Renders a square accessible `<button>` with `icon`, required `label`, `variant`, `size`, `pressed` (`aria-pressed`), `disabled`, and `loading`, emitting `clicked`.
 
+**Standard actions** — Supply an `action` preset for `edit`, `add`, `view`, `delete`, `copy`, `move-up`, `move-down`, `hide`, `unhide`, `play`, or `pause`. The preset supplies the icon, accessible label, and variant. Use `ariaLabel` to name the affected record or row when multiple buttons share an action. Activation reports the action via `actionRequested` in Angular and Lit or `onActionRequested` in React. Existing click handlers remain available. The host handles the request and any confirmation or permission checks.
+
 **Depends on** — L0 tokens only
 **Used by** — toolbars, overlays, and action rows
 
@@ -1601,7 +1554,7 @@ export class EmrStatTileComponent {
 
 **Need** — Settings panels, consent preferences, communication channels, and device sync controls group multiple `role="switch"` toggles with optional single/multi mode, master `Enable all`, exclusive options, selection caps, and per-option read-only locks.
 
-**Purpose** — Renders a `role="group"` container of accessible `role="switch"` controls across Angular, React Web/Expo, and Lit. Supports `variant: 'tile' | 'inline' | 'card'` (normalizing `'standard'` -> `'tile'`), `size: 'md' | 'sm'`, `orientation: 'vertical' | 'horizontal' | 'grid'` (1-col collapse at `<=480px`), `labelPlacement` (default `'space-between'`), `multiple`/`allowEmpty`, `showSelectAll` (`role="checkbox"` tri-state master toggle), `exclusiveValues`, `minSelections`/`maxSelections`, `showSelectionCount`, `clearable` (preserving locked `readOnly` options), `showStateLabels`/`onLabel`/`offLabel`, grouped sections, monochrome SVG icons/badges/tones, validation (`invalid`/`warning`/`error` with `role="status"`/`role="alert"`), and coalesced `focused`/`blurred` outputs.
+**Purpose** — Renders a `role="group"` container of accessible `role="switch"` controls across Angular, React Web/Expo, and Lit. Supports `variant: 'tile' | 'inline' | 'card'` (normalizing `'standard'` -> `'tile'`), `size: 'md' | 'sm'`, `orientation: 'vertical' | 'horizontal' | 'grid'` (grid tracks use the available container width), `labelPlacement` (default `'space-between'`), `multiple`/`allowEmpty`, `showSelectAll` (`role="checkbox"` tri-state master toggle), `exclusiveValues`, `minSelections`/`maxSelections`, `showSelectionCount`, `clearable` (preserving locked `readOnly` options), `showStateLabels`/`onLabel`/`offLabel`, grouped sections, monochrome SVG icons/badges/tones, validation (`invalid`/`warning`/`error` with `role="status"`/`role="alert"`), and coalesced `focused`/`blurred` outputs.
 
 **Keyboard** — `Tab` moves across switches; `Space` and `Enter` toggle focused switch (preventing scroll and rolling back when `readOnly`).
 
@@ -1809,3 +1762,16 @@ export class EmrStatTileComponent {
 
 **Depends on** — L0 tokens and `@drguptavivek/emr-controller` copy helpers
 
+---
+
+### EmrSheet
+**Layer** L1 · **Selector** `emr-sheet` · **Status** stable · **Story** `emr-shell-and-auth--sheet-open`
+
+**Need** — Secondary workflows need a modal sheet/side panel with header back/close buttons, focus trapping, Escape dismissal, and projected content.
+
+**Purpose** — Emits `EmrSheetIntent` (`closeRequested`, `backRequested`) while trapping keyboard focus inside the open dialog panel.
+
+**Depends on** — none.
+**Used by** — none yet.
+
+---

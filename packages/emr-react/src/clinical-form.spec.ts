@@ -11,6 +11,7 @@ import type { ClinicalFormIntent, ClinicalFormViewModel } from '@drguptavivek/em
 import { EmrClinicalForm } from './clinical-form';
 import {
   clinicalFormFieldSpanPercent,
+  clinicalFormFieldSpan,
   isClinicalFormStacked,
   isClinicalMatrixRowRequired,
   visibleClinicalMatrixRows,
@@ -141,6 +142,33 @@ describe('EmrClinicalForm (React)', () => {
     >;
     expect(visibleClinicalMatrixRows(matrixBlock, BASE_MODEL.fields)).toHaveLength(1);
     expect(isClinicalMatrixRowRequired(matrixBlock.rows[0], BASE_MODEL.fields)).toBe(true);
+  });
+
+  it('renders semantic default spans and preserves explicit field spans', () => {
+    const fields = [
+      { id: 'name', label: 'Name', type: 'text' as const },
+      { id: 'search', label: 'Search', type: 'text' as const, widget: 'search' as const },
+      { id: 'diagnosis', label: 'Diagnosis', type: 'text' as const, fieldDefinition: {
+        schemaVersion: '1.0' as const,
+        contract: { linkId: 'diagnosis', valueType: 'coded' as const, cardinality: { min: 0, max: 1 }, terminology: [], validation: [] },
+        presentation: { label: 'Diagnosis', widget: 'search' as const },
+      } },
+      { id: 'advice', label: 'Advice', type: 'multiline' as const },
+      { id: 'custom', label: 'Custom width', type: 'text' as const, span: 4 as const },
+    ];
+    expect(fields.map(clinicalFormFieldSpan)).toEqual([3, 9, 12, 12, 4]);
+    const html = renderToStaticMarkup(createElement(EmrClinicalForm, {
+      model: {
+        schema: { id: 'defaults', label: 'Defaults', sections: [{ id: 's', label: 'Section', blocks: fields }] },
+        fields: { name: { value: null }, search: { value: null }, diagnosis: { value: null }, advice: { value: null }, custom: { value: null } },
+        repeatableGroups: {},
+      },
+      onIntent: () => {},
+    }));
+    expect(html).toContain('width:25%');
+    expect(html).toContain('width:75%');
+    expect(html).toContain('width:100%');
+    expect(html).toContain('width:33.33333333333333%');
   });
 
   it('stacks 3+ matrix columns vertically on 390px viewport and keeps correction clickable in readOnly', () => {

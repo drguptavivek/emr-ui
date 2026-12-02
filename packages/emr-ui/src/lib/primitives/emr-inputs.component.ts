@@ -303,9 +303,11 @@ export class EmrTextInputComponent extends EmrSignalFieldBase {
         }
       </label>
       @if (showSteppers()) {
-        <div class="emr-number-stepper-row">
+        <div class="emr-number-stepper-row" [style.width]="'fit-content'">
           <div
             class="emr-input-affix emr-input-affix--compact"
+            [style.width]="stepperWidth()"
+            [style.max-width]="'100%'"
             [attr.data-invalid]="!!error() || null"
             [attr.data-readonly]="readOnly() || null"
           >
@@ -319,7 +321,7 @@ export class EmrTextInputComponent extends EmrSignalFieldBase {
               −
             </button>
             <input
-              class="emr-input-affix__field emr-input-affix__field--centered"
+              class="emr-input-affix__field emr-input-affix__field--centered emr-number-input__control"
               [id]="resolvedId()"
               type="number"
               [attr.inputmode]="mode() === 'integer' ? 'numeric' : 'decimal'"
@@ -354,7 +356,9 @@ export class EmrTextInputComponent extends EmrSignalFieldBase {
         </div>
       } @else {
         <input
-          class="emr-control"
+          class="emr-control emr-number-input__control"
+          [style.width]="inputWidth()"
+          [style.max-width]="'100%'"
           [id]="resolvedId()"
           type="number"
           [attr.inputmode]="mode() === 'integer' ? 'numeric' : 'decimal'"
@@ -383,7 +387,6 @@ export class EmrTextInputComponent extends EmrSignalFieldBase {
     </div>
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  encapsulation: ViewEncapsulation.None,
 })
 export class EmrNumberInputComponent extends EmrSignalFieldBase {
   readonly mode = input<'integer' | 'decimal'>('decimal');
@@ -391,10 +394,18 @@ export class EmrNumberInputComponent extends EmrSignalFieldBase {
   readonly min = input<number>();
   readonly max = input<number>();
   readonly step = input(0.01);
+  readonly inputChars = input(5);
   readonly showSteppers = input(false, { transform: booleanAttribute });
   readonly unit = input('');
   readonly valueChange = output<number | null>();
   readonly blurred = output<void>();
+
+  protected readonly resolvedInputChars = computed(() => {
+    const chars = Number(this.inputChars());
+    return Number.isFinite(chars) ? Math.max(1, Math.floor(chars)) : 5;
+  });
+  protected readonly inputWidth = computed(() => `calc(${this.resolvedInputChars()}ch + 26px)`);
+  protected readonly stepperWidth = computed(() => `calc(${this.resolvedInputChars()}ch + 114px)`);
 
   protected readonly effectiveStep = computed(() =>
     this.mode() === 'integer' ? Math.max(1, Math.round(this.step() >= 1 ? this.step() : 1)) : this.step(),
@@ -647,7 +658,7 @@ export class EmrDateInputComponent extends EmrSignalFieldBase {
   readonly precision = input<'day' | 'month' | 'year'>('day');
   readonly displayFormat = input<EmrDateTimeDisplayFormat>('dd-mm-yyyy');
   readonly size = input<'sm' | 'md' | 'lg'>('md');
-  readonly fullWidth = input<boolean, unknown>(false, { transform: booleanAttribute });
+  readonly fullWidth = input<boolean, unknown>(true, { transform: booleanAttribute });
   readonly clearable = input<boolean, unknown>(false, { transform: booleanAttribute });
   readonly invalid = input<boolean, unknown>(false, { transform: booleanAttribute });
   readonly warning = input<string>('');
@@ -1030,7 +1041,7 @@ export class EmrTimeInputComponent extends EmrSignalFieldBase {
 
   readonly ariaLabel = input<string | undefined>(undefined);
   readonly ariaDescribedBy = input<string | undefined>(undefined);
-  readonly fullWidth = input<boolean, unknown>(false, { transform: booleanAttribute });
+  readonly fullWidth = input<boolean, unknown>(true, { transform: booleanAttribute });
   readonly value = input<string | null>(null);
   readonly precision = input<EmrTimePrecision>('minute');
   readonly hourCycle = input<EmrTimeHourCycle>('24');
@@ -1263,7 +1274,7 @@ export class EmrTimeInputComponent extends EmrSignalFieldBase {
         }
       </span>
       <div class="emr-datetime-input__row">
-        <div class="emr-temporal-anchor" style="flex:1 1 156px;max-width:196px;">
+        <div class="emr-temporal-anchor" style="flex:1 1 156px;min-width:0;">
           <div class="emr-time-input__wrap emr-datetime-input__date-box">
             <input
               #dateInput
@@ -1379,8 +1390,8 @@ export class EmrTimeInputComponent extends EmrSignalFieldBase {
           }
         </div>
 
-        <div class="emr-temporal-anchor" [style.max-width.px]="timeBoxMaxWidth()" style="flex:1 1 140px;">
-          <div class="emr-time-input__wrap emr-datetime-input__time-box" [style.max-width.px]="timeBoxMaxWidth()">
+        <div class="emr-temporal-anchor" style="flex:1 1 140px;min-width:0;">
+          <div class="emr-time-input__wrap emr-datetime-input__time-box">
             <input
               #timeInput
               class="emr-time-input__field"
@@ -1601,9 +1612,6 @@ export class EmrDateTimeInputComponent extends EmrSignalFieldBase {
   );
   protected readonly resolvedTimePlaceholder = computed(() =>
     resolveTimePlaceholder(this.effectivePrecision(), this.hourCycle()),
-  );
-  protected readonly timeBoxMaxWidth = computed(() =>
-    this.effectivePrecision() === 'second' || this.hourCycle() === '12' ? 200 : 168,
   );
   protected readonly showClear = computed(() =>
     Boolean(this.clearable() && this.value() && !this.readOnly() && !this.disabled()),
@@ -2480,6 +2488,7 @@ export class EmrSelectComponent extends EmrSignalFieldBase {
 @Component({
   selector: 'emr-quantity-input',
   standalone: true,
+  imports: [EmrSelectComponent],
   template: `
     <div class="emr-field">
       <label
@@ -2497,6 +2506,8 @@ export class EmrSelectComponent extends EmrSignalFieldBase {
         class="emr-quantity"
         [class.emr-quantity--sm]="size() === 'sm'"
         [class.emr-quantity--lg]="size() === 'lg'"
+        (focusin)="onControlFocus()"
+        (focusout)="onControlBlur($event)"
       >
         @if (showSteppers()) {
           <div
@@ -2590,52 +2601,23 @@ export class EmrSelectComponent extends EmrSignalFieldBase {
           />
         }
 
-        <select
-          class="emr-select emr-quantity__unit"
-          [id]="resolvedId() + '-unit'"
+        <emr-select
+          class="emr-quantity__unit-select"
+          [controlId]="resolvedId() + '-unit'"
+          [label]="(label() || 'Quantity') + ' ' + (unitLabel() || 'Unit')"
+          [labelHidden]="true"
+          [options]="selectableUnitOptions()"
           [value]="unit() ?? ''"
+          [placeholder]="unitPlaceholder() || 'Unit'"
+          [size]="size()"
           [required]="unitRequired() ?? required()"
           [disabled]="disabled()"
-          [attr.aria-readonly]="readOnly() || unitReadOnly() ? 'true' : null"
-          [attr.aria-invalid]="unitInvalid() ? 'true' : null"
-          [attr.data-warning]="unitWarningActive() ? 'true' : null"
-          [attr.aria-label]="(label() || 'Quantity') + ' ' + (unitLabel() || 'Unit')"
-          [attr.aria-describedby]="quantityDescribedBy()"
-          (mousedown)="guardReadOnlySelect($event)"
-          (keydown)="guardReadOnlySelectKey($event)"
-          (change)="emitUnit($event)"
-          (focus)="onControlFocus()"
-          (blur)="onUnitBlur($event)"
-        >
-          @if (!unit() || (clearable() && !(unitRequired() ?? required()))) {
-            <option value="" [selected]="!unit()">{{ unitPlaceholder() || 'Unit' }}</option>
-          }
-          @for (grp of unitGroups(); track grp.label ?? '__ungrouped') {
-            @if (grp.label) {
-              <optgroup [label]="grp.label">
-                @for (option of grp.options; track option.value) {
-                  <option
-                    [value]="option.value"
-                    [selected]="option.value === unit()"
-                    [disabled]="option.disabled"
-                  >
-                    {{ option.label }}
-                  </option>
-                }
-              </optgroup>
-            } @else {
-              @for (option of grp.options; track option.value) {
-                <option
-                  [value]="option.value"
-                  [selected]="option.value === unit()"
-                  [disabled]="option.disabled"
-                >
-                  {{ option.label }}
-                </option>
-              }
-            }
-          }
-        </select>
+          [readOnly]="readOnly() || unitReadOnly()"
+          [invalid]="unitInvalid()"
+          [hasWarning]="unitWarningActive()"
+          [ariaDescribedBy]="quantityDescribedBy()"
+          (valueChange)="emitUnitValue($event)"
+        />
 
         @if (showClearButton()) {
           <button
@@ -2718,7 +2700,12 @@ export class EmrQuantityInputComponent extends EmrSignalFieldBase {
     resolveQuantityStep({ mode: this.mode(), precision: this.precision(), step: this.step() }),
   );
 
-  protected readonly unitGroups = computed(() => groupOptions(this.units()));
+  protected readonly selectableUnitOptions = computed<readonly EmrOption[]>(() => {
+    const units = this.units();
+    const canClearUnit = !this.unit() || (this.clearable() && !(this.unitRequired() ?? this.required()));
+    if (!canClearUnit || units.some((option) => option.value === '')) return units;
+    return [{ value: '', label: this.unitPlaceholder() || 'Unit' }, ...units];
+  });
 
   protected readonly numericInvalid = computed(() => Boolean(this.error() || this.valueError()));
   protected readonly unitInvalid = computed(() => Boolean(this.error() || this.unitError()));
@@ -2843,32 +2830,10 @@ export class EmrQuantityInputComponent extends EmrSignalFieldBase {
     this.onControlBlur(event);
   }
 
-  protected guardReadOnlySelect(event: MouseEvent): void {
-    if (this.readOnly() || this.unitReadOnly() || this.disabled()) {
-      event.preventDefault();
-    }
-  }
-
-  protected guardReadOnlySelectKey(event: KeyboardEvent): void {
-    if ((this.readOnly() || this.unitReadOnly() || this.disabled()) && event.key !== 'Tab') {
-      event.preventDefault();
-    }
-  }
-
-  protected emitUnit(event: Event): void {
-    const target = event.target as HTMLSelectElement;
-    if (this.readOnly() || this.unitReadOnly() || this.disabled()) {
-      this.syncElementNow(target, this.unit() ?? '');
-      return;
-    }
-    const next = emptyToNull(target.value);
-    this.scheduleDomSync(target, () => this.unit() ?? '');
-    this.unitChange.emit(next);
-  }
-
-  protected onUnitBlur(event: FocusEvent): void {
-    this.syncElementNow(event.target as HTMLSelectElement, this.unit() ?? '');
-    this.onControlBlur(event);
+  protected emitUnitValue(value: EmrSelectValue): void {
+    if (this.readOnly() || this.unitReadOnly() || this.disabled()) return;
+    if (value !== null && typeof value !== 'string') return;
+    this.unitChange.emit(emptyToNull(value ?? ''));
   }
 
   protected onClear(): void {

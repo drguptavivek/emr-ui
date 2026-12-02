@@ -61,6 +61,9 @@ interface ConstantToken { name: string; light: string; dark: string; description
 
 const constants: readonly ConstantToken[] = [
   { name: '--emr-shadow', light: '0 8px 24px rgb(15 23 42 / 0.09)', dark: '0 10px 28px rgb(0 0 0 / 0.35)', description: 'Raised surface elevation' },
+  { name: '--emr-radius', light: '8px', dark: '8px', description: 'Default control corner radius' },
+  { name: '--emr-radius-sm', light: '5px', dark: '5px', description: 'Compact corner radius' },
+  { name: '--emr-radius-lg', light: '12px', dark: '12px', description: 'Large surface corner radius' },
   { name: '--emr-control-height', light: '44px', dark: '44px', description: 'Minimum interactive target (WCAG 2.2 AA)' },
   { name: '--emr-compact-height', light: '32px', dark: '32px', description: 'Dense control height inside tables and matrices' },
   { name: '--emr-paired-control-width', light: '132px', dark: '132px', description: 'Each half of a paired input' }

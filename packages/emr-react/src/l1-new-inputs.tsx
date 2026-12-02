@@ -18,6 +18,7 @@ import type {
   EmrCheckboxGroupOrientation,
   EmrCheckboxGroupSize,
   EmrCheckboxGroupVariant,
+  EmrIconButtonAction,
   EmrFileSelectionItem,
   EmrOption,
   EmrSegmentedOption,
@@ -32,6 +33,7 @@ import type {
   EmrTone,
 } from '@drguptavivek/emr-controller';
 import { NumberInput, ThemedInput } from './inputs-core';
+import { resolveEmrIconButtonActionPreset } from './l1-controller.logic';
 import { isEmrIconName, SvgIcon, type IconName } from './icons';
 import { FieldChrome } from './l1-field-chrome';
 import { computePrecisionStep } from './l1-inputs.logic';
@@ -67,6 +69,9 @@ import {
   toggleSelectAllValues,
 } from './l1-wave2.logic';
 import { useEmrLabels } from './labels';
+import { ButtonLoadingIndicator } from './l1-button-loading-indicator';
+import { ButtonSurface } from './l1-button-surface';
+import { resolveIconButtonGlyph } from './l1-icon-glyphs';
 import { EmrOptionChip, EmrRow, EmrSelect, resolveButtonPalette, type EmrButtonSize, type EmrButtonVariant } from './primitives';
 import { focusRing, fontFamily, fontWeight, useEmrTheme, type EmrTheme } from './theme';
 
@@ -74,6 +79,30 @@ export type { EmrFileSelectionItem, EmrSegmentedOption };
 
 type PressState = PressableStateCallbackType & { focused?: boolean; hovered?: boolean };
 type FocusRef = ({ focus(): void } | null)[];
+
+type EmrIconButtonBaseProps = {
+  controlId?: string;
+  icon?: IconName | string;
+  children?: ReactNode;
+  variant?: EmrButtonVariant;
+  size?: EmrButtonSize;
+  pressed?: boolean;
+  loading?: boolean;
+  disabled?: boolean;
+  /** HTML form behavior on web. Expo emits onPress for the host to handle the action. */
+  type?: 'button' | 'submit' | 'reset';
+};
+
+type EmrIconButtonProps = EmrIconButtonBaseProps & (
+  | (
+      { action: EmrIconButtonAction; ariaLabel?: string } &
+      (
+        | { onPress: () => void; onActionRequested?: (action: EmrIconButtonAction) => void }
+        | { onPress?: undefined; onActionRequested: (action: EmrIconButtonAction) => void }
+      )
+    )
+  | { action?: undefined; ariaLabel: string; onPress: () => void; onActionRequested?: never }
+);
 
 function withAlpha(color: string, alpha: number): string {
   const m = /^#([0-9a-f]{6})$/i.exec(color.trim());
@@ -181,7 +210,10 @@ export function EmrTextarea({
           onBlur={() => onBlur?.()}
           onContentSizeChange={autoResize ? handleContentSize : undefined}
           onChangeText={next => onValueChange(next === '' ? null : next)}
-          style={autoResize ? { minHeight: Math.max(minHeight, measuredHeight) } : { minHeight }}
+          style={[
+            { minHeight: autoResize ? Math.max(minHeight, measuredHeight) : minHeight },
+            Platform.OS === 'web' ? ({ resize: 'both', maxWidth: '100%' } as never) : null,
+          ]}
         />
         {maxLength !== undefined ? (
           <Text
@@ -208,45 +240,48 @@ export function EmrTextarea({
 
 export function EmrIconButton({
   controlId,
+  action,
   ariaLabel,
   icon,
   children,
-  variant = 'ghost',
+  variant,
   size = 'md',
   pressed: toggledPressed,
   loading,
   disabled,
+  type = 'button',
   onPress,
-}: {
-  controlId?: string;
-  ariaLabel: string;
-  icon?: IconName | string;
-  children?: ReactNode;
-  variant?: EmrButtonVariant;
-  size?: EmrButtonSize;
-  pressed?: boolean;
-  loading?: boolean;
-  disabled?: boolean;
-  onPress: () => void;
-}) {
+  onActionRequested,
+}: EmrIconButtonProps) {
+  const actionPreset = resolveEmrIconButtonActionPreset(action);
+  const resolvedIcon = icon ?? actionPreset?.icon;
+  const glyph = resolveIconButtonGlyph(resolvedIcon);
+  const resolvedLabel = ariaLabel?.trim() || actionPreset?.label;
+  const resolvedVariant = variant ?? actionPreset?.variant ?? 'ghost';
   const t = useEmrTheme();
   const dim = Math.max(44, size === 'lg' ? 48 : t.controlHeight);
   const iconPx = size === 'sm' ? 16 : size === 'lg' ? 22 : 18;
   const inert = Boolean(disabled || loading);
 
   return (
-    <Pressable
-      id={controlId}
-      role="button"
-      aria-label={ariaLabel}
-      aria-pressed={toggledPressed}
-      aria-busy={loading || undefined}
-      aria-disabled={inert || undefined}
-      disabled={disabled}
-      onPress={inert ? undefined : onPress}
-      style={({ pressed, focused }: PressState) => {
-        const activePress = Boolean((pressed || toggledPressed) && !inert);
-        const palette = resolveButtonPalette(t, variant, activePress);
+    <ButtonSurface
+      controlId={controlId}
+      ariaLabel={resolvedLabel}
+      pressed={toggledPressed}
+      busy={loading || undefined}
+      disabled={inert}
+      type={type}
+      onPress={
+        inert
+          ? undefined
+          : () => {
+              onPress?.();
+              if (action && actionPreset) onActionRequested?.(action);
+            }
+      }
+      style={({ pressed, hovered, focused }: PressState & { hovered?: boolean }) => {
+        const activePress = Boolean((pressed || hovered || toggledPressed) && !inert);
+        const palette = resolveButtonPalette(t, resolvedVariant, activePress);
         return [
           styles.iconButton,
           focusRing(t, focused),
@@ -254,41 +289,60 @@ export function EmrIconButton({
             width: dim,
             minWidth: dim,
             minHeight: dim,
+            borderRadius: t.radius,
             alignSelf: 'flex-start',
-            backgroundColor: toggledPressed && variant === 'ghost' ? t.primarySoft : palette.backgroundColor,
+            backgroundColor: toggledPressed && resolvedVariant === 'ghost' ? t.primarySoft : palette.backgroundColor,
             borderColor: toggledPressed ? t.primary : palette.borderColor,
-            opacity: disabled ? 0.6 : 1,
+            opacity: inert ? 0.52 : 1,
           },
         ];
       }}
     >
-      {({ pressed }: PressState) => {
-        const activePress = Boolean((pressed || toggledPressed) && !inert);
-        const palette = resolveButtonPalette(t, variant, activePress);
-        const fg = toggledPressed && variant === 'ghost' ? t.primary : palette.textColor;
-        if (loading) return <ActivityIndicator size="small" color={fg} />;
+      {({ pressed, hovered }: PressState & { hovered?: boolean }) => {
+        const activePress = Boolean((pressed || hovered || toggledPressed) && !inert);
+        const palette = resolveButtonPalette(t, resolvedVariant, activePress);
+        const fg = toggledPressed && resolvedVariant === 'ghost' ? t.primary : palette.textColor;
+        if (loading) return <ButtonLoadingIndicator color={fg} />;
         if (children !== undefined && children !== null) {
           return typeof children === 'string' || typeof children === 'number' ? (
-            <Text aria-hidden style={{ color: fg, fontSize: t.textMd, fontWeight: fontWeight(t.weightBold), fontFamily: fontFamily(t) }}>
+            <Text aria-hidden allowFontScaling={false} style={{ color: fg, fontSize: t.textMd, fontWeight: fontWeight(t.weightBold), fontFamily: fontFamily(t) }}>
               {children}
             </Text>
           ) : (
             <>{children}</>
           );
         }
-        if (icon && isEmrIconName(icon)) {
-          return <SvgIcon name={icon} size={iconPx} color={fg} />;
+        if (glyph && isEmrIconName(glyph.name)) {
+          return <SvgIcon name={glyph.name} size={iconPx} color={fg} />;
         }
-        if (icon) {
+        if (glyph && Platform.OS === 'web') {
+          return createElement(
+            'svg',
+            {
+              width: iconPx,
+              height: iconPx,
+              viewBox: '0 0 24 24',
+              fill: 'none',
+              stroke: fg,
+              strokeWidth: 1.75,
+              strokeLinecap: 'round',
+              strokeLinejoin: 'round',
+              'aria-hidden': true,
+              focusable: 'false',
+            },
+            glyph.paths.map((d, index) => createElement('path', { key: index, d })),
+          );
+        }
+        if (resolvedIcon) {
           return (
-            <Text aria-hidden style={{ color: fg, fontSize: t.textMd, fontWeight: fontWeight(t.weightBold), fontFamily: fontFamily(t) }}>
-              {icon}
+            <Text aria-hidden allowFontScaling={false} numberOfLines={1} style={{ color: fg, fontSize: t.textMd, fontWeight: fontWeight(t.weightBold), fontFamily: fontFamily(t), maxWidth: '100%' }}>
+              {glyph?.name === 'file' ? '▤' : glyph?.name === 'user' ? '◉' : resolvedIcon}
             </Text>
           );
         }
         return null;
       }}
-    </Pressable>
+    </ButtonSurface>
   );
 }
 
@@ -712,6 +766,66 @@ export function EmrSegmentedControl({
 /**
  * L1 multi-select or single-select toggle button group (`role="group"`, `aria-pressed` per button).
  */
+function SelectionGroupActions({
+  count,
+  clearLabel,
+  selectionLabel,
+  clearable,
+  onClear,
+  onFocus,
+  onBlur,
+}: {
+  count?: string;
+  clearLabel: string;
+  selectionLabel: string;
+  clearable: boolean;
+  onClear?: () => void;
+  onFocus: () => void;
+  onBlur: () => void;
+}) {
+  const t = useEmrTheme();
+  const caption = {
+    color: t.textMuted,
+    fontSize: t.textXs,
+    fontFamily: fontFamily(t),
+    fontWeight: fontWeight(t.weightMedium),
+  };
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
+      {count ? <Text style={[caption, { fontVariant: ['tabular-nums'] }]}>{count}</Text> : null}
+      {clearable ? (
+        <Pressable
+          role="button"
+          aria-label={[clearLabel, selectionLabel].join(' ')}
+          disabled={!onClear}
+          onPress={onClear}
+          onFocus={onFocus}
+          onBlur={onBlur}
+          style={({ focused, hovered, pressed }: PressState) => [
+            {
+              flexDirection: 'row',
+              alignItems: 'center',
+              gap: 6,
+              minHeight: 44,
+              minWidth: 44,
+              paddingHorizontal: 10,
+              borderRadius: t.radius,
+              borderWidth: 1,
+              borderColor: t.border,
+              backgroundColor: onClear && (hovered || pressed) ? t.primarySoft : t.surfaceSoft,
+              opacity: onClear ? 1 : 0.52,
+            },
+            focusRing(t, focused),
+          ]}
+        >
+          <SvgIcon name="close" size={14} color={t.textMuted} />
+          <Text style={caption}>{clearLabel}</Text>
+        </Pressable>
+      ) : null}
+    </View>
+  );
+}
+
 export function EmrToggleGroup({
   controlId,
   label,
@@ -817,15 +931,19 @@ export function EmrToggleGroup({
   const hasWarning = Boolean(!isInvalid && warning);
   const hasMessage = Boolean(!labelHidden && (hint || warning || error));
   const isNarrow = windowWidth > 0 && windowWidth <= 480;
+  const gridColumns = Math.max(1, columns ?? 2);
   const resolvedColumns =
-    normalizedOrientation === 'grid' ? (isNarrow ? 1 : Math.max(1, columns ?? 2)) : columns;
+    normalizedOrientation === 'grid' ? (isNarrow ? 1 : gridColumns) : columns;
 
+  const isWeb = Platform.OS === 'web';
+  const onStateLabel = resolveEmrToggleStateLabel(true, onLabel, offLabel);
+  const offStateLabel = resolveEmrToggleStateLabel(false, onLabel, offLabel);
   const optionGroups = groupOptions(options);
   const selectAllState = computeSelectAllState(selectedList, options, exclusiveValues);
   const hasClearableSelection = options.some(
     o => selectedSet.has(o.value) && !isCheckboxOptionLocked(o)
   );
-  const showClear = Boolean(clearable && !readOnly && !disabled && hasClearableSelection);
+  const canClear = Boolean(clearable && !readOnly && !disabled && hasClearableSelection);
 
   const focusActiveRef = useRef(false);
   const blurTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -885,7 +1003,7 @@ export function EmrToggleGroup({
   };
 
   const handleClear = () => {
-    if (disabled || readOnly) return;
+    if (!canClear) return;
     const next = clearEmrToggleGroupValues(selectedList, options);
     emitSelection(next);
     onCleared?.();
@@ -918,9 +1036,11 @@ export function EmrToggleGroup({
     const interactive = !optDisabled && !optReadOnly;
     const toneColor = resolveToneColor(t, opt.tone);
     const badge = formatEmrSegmentedBadge(opt.badge, opt.tone);
-    const stateText = resolveEmrToggleStateLabel(active, onLabel, offLabel);
+    const stateLabels = isWeb ? [onStateLabel, offStateLabel] : [active ? onStateLabel : offStateLabel];
     const isCard = normalizedVariant === 'card';
     const isInline = normalizedVariant === 'inline';
+    const isCompact = isInline && normalizedPlacement !== 'space-between';
+    const isHorizontal = normalizedOrientation === 'horizontal';
 
     const rowBg = isInline
       ? 'transparent'
@@ -941,7 +1061,7 @@ export function EmrToggleGroup({
             : t.border;
 
     const trackNode = (
-      <View style={styles.toggleCluster}>
+      <View aria-hidden style={styles.toggleCluster}>
         <View
           aria-hidden
           style={[
@@ -957,34 +1077,49 @@ export function EmrToggleGroup({
           <View style={[styles.toggleThumb, thumbStyle, thumbShadow, { backgroundColor: t.surface }]} />
         </View>
         {showStateLabels ? (
-          <Text
-            style={{
-              color: active ? t.primary : t.textMuted,
-              fontSize: t.textXs,
-              fontWeight: fontWeight(t.weightBold),
-              fontFamily: fontFamily(t),
-            }}
-          >
-            {stateText}
-          </Text>
+          <View style={isWeb ? ({ display: 'grid', minWidth: 0 } as Record<string, unknown>) : undefined}>
+            {stateLabels.map((label, index) => (
+              <Text
+                key={index}
+                style={[
+                  {
+                    color: active ? t.primary : t.textMuted,
+                    fontSize: t.textXs,
+                    fontWeight: fontWeight(t.weightBold),
+                    fontFamily: fontFamily(t),
+                  },
+                  isWeb && ({
+                    gridArea: '1 / 1',
+                    visibility: active === (index === 0) ? 'visible' : 'hidden',
+                    overflowWrap: 'anywhere',
+                  } as Record<string, unknown>),
+                ]}
+              >
+                {label}
+              </Text>
+            ))}
+          </View>
         ) : null}
       </View>
     );
 
     const copyNode = (
-      <View style={[styles.toggleCopy, isInline && normalizedPlacement !== 'space-between' && { flexGrow: 0, flexShrink: 1 }]}>
+      <View style={[styles.toggleCopy, isCompact && { flexGrow: 0 }]}>
         <View style={styles.toggleTitleRow}>
           {opt.icon && isEmrIconName(opt.icon) ? (
             <SvgIcon name={opt.icon} size={15} color={active ? t.primary : t.textMuted} />
           ) : null}
           <Text
-            style={{
-              color: t.text,
-              fontSize: isSm ? t.textSm : t.textMd,
-              fontWeight: fontWeight(active ? t.weightBold : t.weightMedium),
-              fontFamily: fontFamily(t),
-              flexShrink: 1,
-            }}
+            style={[
+              {
+                color: t.text,
+                fontSize: isSm ? t.textSm : t.textMd,
+                fontWeight: fontWeight(t.weightMedium),
+                fontFamily: fontFamily(t),
+                flexShrink: 1,
+              },
+              isWeb && ({ overflowWrap: 'anywhere' } as Record<string, unknown>),
+            ]}
           >
             {opt.label}
           </Text>
@@ -1015,11 +1150,10 @@ export function EmrToggleGroup({
         </View>
         {opt.description ? (
           <Text
-            style={{
-              color: t.textMuted,
-              fontSize: t.textXs,
-              fontFamily: fontFamily(t),
-            }}
+            style={[
+              { color: t.textMuted, fontSize: t.textXs, fontFamily: fontFamily(t) },
+              isWeb && ({ overflowWrap: 'anywhere' } as Record<string, unknown>),
+            ]}
           >
             {opt.description}
           </Text>
@@ -1030,7 +1164,9 @@ export function EmrToggleGroup({
     const flexDirection =
       normalizedPlacement === 'end' ? 'row' : 'row-reverse';
     const justifyContent =
-      normalizedPlacement === 'space-between' ? 'space-between' : 'flex-start';
+      normalizedPlacement === 'space-between'
+        ? 'space-between'
+        : normalizedPlacement === 'start' ? 'flex-end' : 'flex-start';
 
     return (
       <Pressable
@@ -1074,13 +1210,13 @@ export function EmrToggleGroup({
                   ? t.surfaceRaised
                   : rowBg,
             opacity: optDisabled && !disabled ? 0.5 : 1,
-            width:
-              normalizedOrientation === 'vertical' ||
-              normalizedOrientation === 'grid' ||
-              (isInline && normalizedPlacement === 'space-between')
-                ? '100%'
-                : undefined,
+            width: !isCompact && (!isHorizontal || normalizedPlacement === 'space-between') ? '100%' : undefined,
+            alignSelf: isCompact ? 'flex-start' : undefined,
           },
+          isWeb && isCompact && ({
+            width: 'fit-content',
+            justifySelf: 'start',
+          } as Record<string, unknown>),
         ]}
       >
         {trackNode}
@@ -1088,6 +1224,18 @@ export function EmrToggleGroup({
       </Pressable>
     );
   };
+
+  const actions = !labelHidden && (showSelectionCount || clearable) ? (
+    <SelectionGroupActions
+      count={showSelectionCount ? formatCheckboxSelectionCount(selectedList, maxSelections) : undefined}
+      clearLabel={clearLabel}
+      selectionLabel={label || ariaLabel || 'selection'}
+      clearable={Boolean(clearable)}
+      onClear={canClear ? handleClear : undefined}
+      onFocus={handleChildFocus}
+      onBlur={handleChildBlur}
+    />
+  ) : null;
 
   const groupNode = (
     <View
@@ -1102,46 +1250,7 @@ export function EmrToggleGroup({
       aria-invalid={isInvalid ? true : undefined}
       style={[styles.checkboxGroupStack, { opacity: disabled ? 0.6 : 1 }]}
     >
-      {!labelHidden && (showSelectionCount || showClear) ? (
-        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
-          {showSelectionCount ? (
-            <Text style={{ color: t.textMuted, fontSize: t.textXs, fontFamily: fontFamily(t) }}>
-              {formatCheckboxSelectionCount(selectedList, maxSelections)}
-            </Text>
-          ) : (
-            <View />
-          )}
-          {showClear ? (
-            <Pressable
-              role="button"
-              aria-label={`${clearLabel} ${label || ariaLabel || 'selection'}`}
-              onPress={handleClear}
-              onFocus={handleChildFocus}
-              onBlur={handleChildBlur}
-              style={({ focused }: PressState) => [
-                focusRing(t, focused),
-                {
-                  minHeight: 44,
-                  minWidth: 44,
-                  paddingHorizontal: 10,
-                  paddingVertical: 4,
-                  borderRadius: 7,
-                  borderWidth: 1,
-                  borderColor: t.border,
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  gap: 6,
-                },
-              ]}
-            >
-              <SvgIcon name="close" size={14} color={t.textMuted} />
-              <Text style={{ color: t.textMuted, fontSize: t.textXs, fontWeight: fontWeight(t.weightMedium), fontFamily: fontFamily(t) }}>
-                {clearLabel}
-              </Text>
-            </Pressable>
-          ) : null}
-        </View>
-      ) : null}
+      {!label ? actions : null}
 
       {showSelectAll && isMulti ? (
         <Pressable
@@ -1221,14 +1330,12 @@ export function EmrToggleGroup({
               {grp.label}
             </Text>
           ) : null}
-          {normalizedOrientation === 'grid' && Platform.OS === 'web' ? (
+          {normalizedOrientation === 'grid' && isWeb ? (
             <View
               style={
                 {
                   display: 'grid',
-                  gridTemplateColumns: isNarrow
-                    ? 'minmax(0, 1fr)'
-                    : `repeat(${Math.max(1, columns ?? 2)}, minmax(0, 1fr))`,
+                  gridTemplateColumns: `repeat(auto-fill, minmax(min(100%, max(240px, calc((100% - ${8 * (gridColumns - 1)}px) / ${gridColumns}))), 1fr))`,
                   gap: 8,
                   width: '100%',
                   minWidth: 0,
@@ -1238,6 +1345,8 @@ export function EmrToggleGroup({
             >
               {grp.options.map(renderSwitchRow)}
             </View>
+          ) : isWeb && normalizedOrientation === 'horizontal' ? (
+            <View style={styles.toggleHorizontalList}>{grp.options.map(renderSwitchRow)}</View>
           ) : (
             <EmrRow
               single={normalizedOrientation === 'vertical' || (normalizedOrientation === 'grid' && isNarrow)}
@@ -1257,6 +1366,7 @@ export function EmrToggleGroup({
       controlId={id}
       label={label}
       labelHidden={!label || labelHidden}
+      labelActions={actions}
       required={required}
       hint={labelHidden ? undefined : hint}
       warning={labelHidden ? undefined : warning}
@@ -1330,7 +1440,7 @@ export function EmrSearchInput({
         role="searchbox"
         aria-label={label ?? placeholder ?? 'Search'}
         aria-invalid={error ? true : undefined}
-        aria-readonly={readOnly}
+        aria-readonly={readOnly || undefined}
         value={textValue}
         placeholder={placeholder ?? 'Search…'}
         placeholderTextColor={t.textMuted}
@@ -1345,6 +1455,7 @@ export function EmrSearchInput({
         onSubmitEditing={() => onSubmit?.(textValue === '' ? null : textValue)}
         style={[
           styles.innerInput,
+          Platform.OS === 'web' ? ({ outlineStyle: 'none', fontFeatureSettings: 'var(--emr-font-features, normal)' } as object) : null,
           {
             minHeight,
             color: t.text,
@@ -1451,7 +1562,7 @@ export function EmrPasswordInput({
         aria-label={required ? `${resolvedLabel}, ${labels.required}` : resolvedLabel}
         aria-invalid={error ? true : undefined}
         aria-required={required}
-        aria-readonly={readOnly}
+        aria-readonly={readOnly || undefined}
         secureTextEntry={!revealed}
         value={value ?? ''}
         placeholder={placeholder}
@@ -1471,6 +1582,7 @@ export function EmrPasswordInput({
         style={[
           styles.innerInput,
           styles.passwordPadding,
+          Platform.OS === 'web' ? ({ outlineStyle: 'none' } as never) : null,
           {
             minHeight,
             color: t.text,
@@ -1498,7 +1610,7 @@ export function EmrPasswordInput({
       >
         <Text
           style={{
-            color: t.primary,
+            color: t.textMuted,
             fontSize: t.textXs,
             fontWeight: fontWeight(t.weightBold),
             fontFamily: fontFamily(t),
@@ -1580,6 +1692,7 @@ export function EmrNumericStepper({
       max={max}
       step={resolvedStep}
       unit={unit}
+      maxWidth={unit ? 230 : 186}
       invalid={Boolean(error)}
       readOnly={Boolean(readOnly)}
       editable={!disabled && !readOnly}
@@ -1685,7 +1798,7 @@ export function EmrCheckboxGroup({
   const hasClearableSelection = options.some(
     o => selectedSet.has(o.value) && !isCheckboxOptionLocked(o)
   );
-  const showClear = Boolean(clearable && !readOnly && !disabled && hasClearableSelection);
+  const canClear = Boolean(clearable && !readOnly && !disabled && hasClearableSelection);
   const focusActiveRef = useRef(false);
   const blurTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -1730,16 +1843,29 @@ export function EmrCheckboxGroup({
   };
 
   const handleClear = () => {
-    if (readOnly || disabled) return;
+    if (!canClear) return;
     onValueChange(clearCheckboxGroupValue(value, options));
     onCleared?.();
   };
+
+  const actions = !labelHidden && (showSelectionCount || clearable) ? (
+    <SelectionGroupActions
+      count={showSelectionCount ? formatCheckboxSelectionCount(value, maxSelections) : undefined}
+      clearLabel={clearLabel}
+      selectionLabel={label || 'selection'}
+      clearable={Boolean(clearable)}
+      onClear={canClear ? handleClear : undefined}
+      onFocus={handleChildFocus}
+      onBlur={handleChildBlur}
+    />
+  ) : null;
 
   return (
     <FieldChrome
       controlId={id}
       label={label}
       labelHidden={!label || labelHidden}
+      labelActions={actions}
       required={required}
       hint={labelHidden ? undefined : hint}
       warning={labelHidden ? undefined : warning}
@@ -1757,46 +1883,8 @@ export function EmrCheckboxGroup({
         aria-invalid={isInvalid ? true : undefined}
         style={styles.checkboxGroupStack}
       >
-        {!labelHidden && (showSelectionCount || showClear) ? (
-          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
-            {showSelectionCount ? (
-              <Text style={{ color: t.textMuted, fontSize: t.textXs, fontFamily: fontFamily(t) }}>
-                {formatCheckboxSelectionCount(value, maxSelections)}
-              </Text>
-            ) : (
-              <View />
-            )}
-            {showClear ? (
-              <Pressable
-                role="button"
-                aria-label={`${clearLabel} ${label || 'selection'}`}
-                onPress={handleClear}
-                onFocus={handleChildFocus}
-                onBlur={handleChildBlur}
-                style={({ focused }: PressState) => [
-                  focusRing(t, focused),
-                  {
-                    minHeight: 44,
-                    minWidth: 44,
-                    paddingHorizontal: 10,
-                    paddingVertical: 4,
-                    borderRadius: 7,
-                    borderWidth: 1,
-                    borderColor: t.border,
-                    flexDirection: 'row',
-                    alignItems: 'center',
-                    gap: 6,
-                  },
-                ]}
-              >
-                <SvgIcon name="close" size={14} color={t.textMuted} />
-                <Text style={{ color: t.textMuted, fontSize: t.textXs, fontWeight: fontWeight(t.weightMedium), fontFamily: fontFamily(t) }}>
-                  {clearLabel}
-                </Text>
-              </Pressable>
-            ) : null}
-          </View>
-        ) : null}
+        {!label ? actions : null}
+
         {showSelectAll ? (
           <Pressable
             role="checkbox"
@@ -2323,13 +2411,21 @@ const styles = StyleSheet.create({
     paddingHorizontal: 6,
     paddingVertical: 1,
   },
+  toggleHorizontalList: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+  },
   toggleGroupRow: {
     gap: 10,
+    flexShrink: 1,
+    maxWidth: '100%',
   },
   toggleCluster: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
+    maxWidth: '50%',
     flexShrink: 0,
   },
   toggleTrack: {
@@ -2339,7 +2435,9 @@ const styles = StyleSheet.create({
   },
   toggleThumb: {},
   toggleCopy: {
-    flex: 1,
+    flexGrow: 1,
+    flexShrink: 1,
+    flexBasis: 'auto',
     minWidth: 0,
     gap: 2,
   },
@@ -2356,7 +2454,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    paddingHorizontal: 2,
+    paddingHorizontal: 8,
     borderWidth: 0,
     borderRadius: 8,
     alignSelf: 'flex-start',
@@ -2378,7 +2476,7 @@ const styles = StyleSheet.create({
   },
   leadingIcon: {
     paddingLeft: 12,
-    paddingRight: 6,
+    paddingRight: 12,
     alignItems: 'center',
     justifyContent: 'center',
   },

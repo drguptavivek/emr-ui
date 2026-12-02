@@ -66,7 +66,10 @@ import {
 
 type PressState = PressableStateCallbackType & { focused?: boolean };
 
-export type ThemedInputProps = React.ComponentProps<typeof TextInput> & { invalid?: boolean };
+export type ThemedInputProps = React.ComponentProps<typeof TextInput> & {
+  invalid?: boolean;
+  'aria-readonly'?: boolean;
+};
 
 /** L1 text input: token styling, single crisp focus ring, invalid border. Read-only stays focusable. */
 export function ThemedInput({ invalid, ...props }: ThemedInputProps) {
@@ -75,9 +78,11 @@ export function ThemedInput({ invalid, ...props }: ThemedInputProps) {
   const [hovered, setHovered] = useState(false);
   const canHover = Platform.OS === 'web' && props.editable !== false && !props.readOnly;
   const lines = props.numberOfLines ?? 1;
+  // React Native Web makes the DOM input read-only whenever aria-readonly is present.
   return (
     <TextInput
       {...props}
+      aria-readonly={props['aria-readonly'] === true || undefined}
       {...(invalid ? ({ 'aria-invalid': true } as object) : null)}
       {...(Platform.OS === 'web'
         ? ({
@@ -101,6 +106,7 @@ export function ThemedInput({ invalid, ...props }: ThemedInputProps) {
           minHeight: props.multiline ? Math.max(88, lines * t.textMd * t.leadingNormal + 18) : t.controlHeight,
           borderColor: focused ? t.focus : invalid ? t.danger : hovered && canHover ? t.focus : t.border,
           borderWidth: 1,
+          borderRadius: t.radius,
           backgroundColor:
             props.editable === false && !props.readOnly
               ? t.surfaceRaised
@@ -129,6 +135,7 @@ export function NumberInput({
   step,
   precision,
   showSteppers = true,
+  inputChars,
   size = 'md',
   warning,
   maxWidth,
@@ -145,6 +152,7 @@ export function NumberInput({
   step?: number;
   precision?: number;
   showSteppers?: boolean;
+  inputChars?: number;
   size?: EmrQuantitySize;
   warning?: boolean;
   maxWidth?: number | 'none';
@@ -209,7 +217,11 @@ export function NumberInput({
     onNumber(next);
   };
 
-  const resolvedMaxWidth = maxWidth === 'none' ? undefined : (maxWidth ?? (unit ? 284 : 224));
+  const charCount = inputChars === undefined ? undefined : Number.isFinite(inputChars) ? Math.max(1, Math.floor(inputChars)) : 5;
+  const compactInputWidth = charCount === undefined ? undefined : Math.ceil(charCount * t.textMd * 0.6 + 26);
+  const compactControlWidth = compactInputWidth === undefined ? undefined : compactInputWidth + (showSteppers ? targetSize * 2 : 0);
+  const resolvedMaxWidth = maxWidth === 'none' || inputChars !== undefined ? undefined : (maxWidth ?? (unit ? 284 : 224));
+  const compactRowStyle = compactControlWidth !== undefined ? { width: compactControlWidth, maxWidth: '100%' as const } : null;
   const resolvedBorderColor = props.invalid ? t.danger : warning ? t.warning : t.border;
   const resolvedBg =
     props.editable === false && !props.readOnly
@@ -220,7 +232,7 @@ export function NumberInput({
 
   if (!showSteppers) {
     return (
-      <View style={[styles.numberRow, resolvedMaxWidth !== undefined ? { maxWidth: resolvedMaxWidth } : { width: '100%' }]}>
+      <View style={[styles.numberRow, compactRowStyle, resolvedMaxWidth !== undefined ? { maxWidth: resolvedMaxWidth } : inputChars === undefined ? { width: '100%' } : null]}>
         <View style={{ flex: 1, minWidth: 0 }}>
           <ThemedInput
             {...props}
@@ -266,7 +278,7 @@ export function NumberInput({
   }
 
   return (
-    <View style={[styles.numberRow, resolvedMaxWidth !== undefined ? { maxWidth: resolvedMaxWidth } : { width: '100%' }]}>
+    <View style={[styles.numberRow, compactRowStyle, resolvedMaxWidth !== undefined ? { maxWidth: resolvedMaxWidth } : inputChars === undefined ? { width: '100%' } : null]}>
       <View
         style={[
           styles.stepperGroup,
@@ -1133,7 +1145,7 @@ function EmrTimePickerModal({
 /**
  * Typed text bound to an ISO / HH:mm(:ss) value. Emits only on empty or a real in-bounds date/time; an incomplete
  * draft stays on screen while editable and is flagged invalid once the field loses focus.
- * Date modes open the EMR Calendar Popover; Time modes open native `<input type="time">` on web and `EmrTimePickerModal` on Expo / RN.
+ * Date modes open the EMR Calendar Popover; time modes open the EMR time picker on web and Expo / RN.
  */
 export function EmrTypedText({
   value,
@@ -1188,7 +1200,6 @@ export function EmrTypedText({
   const [timeOpen, setTimeOpen] = useState(false);
   const [calAnchor, setCalAnchor] = useState<{ x: number; y: number; width: number; height: number } | null>(null);
   const groupWrapRef = useRef<ComponentRef<typeof View>>(null);
-  const nativeTimePickerRef = useRef<{ showPicker?: () => void; click?: () => void; focus?: () => void } | null>(null);
 
   useEffect(() => {
     if (!canEdit) {
@@ -1228,8 +1239,6 @@ export function EmrTypedText({
     (isTime ? isTimeOutOfBounds(parsedDraft.value, min, max) : isIsoDateOutOfBounds(parsedDraft.value, min, max, datePrecision));
   const isInvalid = invalid || (canEdit && left && (parsedDraft.status === 'draft' || outOfBounds));
   const targetSize = size === 'lg' ? 48 : Math.max(44, t.controlHeight);
-  const baseTimeWidth = mode === 'time-seconds' || hourCycle === '12' ? 210 : 176;
-  const maxWidth = isYearOnly ? 148 : isMonthOnly ? 184 : isTime ? (clearable ? baseTimeWidth + 36 : baseTimeWidth) : 232;
   const pickerOpen = calOpen || timeOpen;
 
   const openPicker = () => {
@@ -1255,7 +1264,8 @@ export function EmrTypedText({
       style={[
         styles.temporalGroup,
         {
-          maxWidth,
+          width: '100%',
+          minWidth: 0,
           minHeight: targetSize,
           borderStyle: props.readOnly ? 'dashed' : 'solid',
           borderColor: pickerOpen ? t.primary : isInvalid ? t.danger : warning ? t.warning : t.border,
@@ -1274,7 +1284,11 @@ export function EmrTypedText({
         keyboardType="numbers-and-punctuation"
         inputMode="numeric"
         invalid={isInvalid}
-        style={styles.temporalInput}
+        style={[
+          styles.temporalInput,
+          { fontVariant: ['tabular-nums'], lineHeight: t.textMd * t.leadingNormal },
+          Platform.OS === 'web' ? ({ fontFeatureSettings: 'var(--emr-font-features, normal)' } as object) : null,
+        ]}
         onFocus={e => {
           setFocused(true);
           props.onFocus?.(e);
@@ -1557,8 +1571,8 @@ export function EmrDateTimeText({
   const timePlaceholder = resolveTimePlaceholder(timePrecision, hourCycle);
   const targetSize = size === 'lg' ? 48 : Math.max(44, t.controlHeight);
   return (
-    <View role="group" aria-label={label} style={styles.pair}>
-      <View style={{ flexGrow: 1, flexShrink: 1, flexBasis: 156, minWidth: 140, maxWidth: 184 }}>
+    <View role="group" aria-label={label} style={[styles.pair, { width: '100%', minWidth: 0 }]}>
+      <View style={{ flexGrow: 1, flexShrink: 1, flexBasis: 156, minWidth: 0 }}>
         <EmrTypedText
           key={format}
           {...common}
@@ -1570,7 +1584,7 @@ export function EmrDateTimeText({
           onValueChange={date => change({ date, time: displayedParts.time })}
         />
       </View>
-      <View style={{ flexGrow: 1, flexShrink: 1, flexBasis: 140, minWidth: 120, maxWidth: timeMode === 'time-seconds' || hourCycle === '12' ? 200 : 168 }}>
+      <View style={{ flexGrow: 1, flexShrink: 1, flexBasis: 140, minWidth: 0 }}>
         <EmrTypedText
           key={`${timeMode}-${hourCycle}`}
           {...common}

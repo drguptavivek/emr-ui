@@ -5,6 +5,7 @@ export * from './labels';
 export * from './use-controller';
 export * from './l1-field-chrome';
 export * from './primitives';
+export * from './radio';
 export * from './inputs-core';
 export * from './l1-inputs';
 export * from './l1-display';

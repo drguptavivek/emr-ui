@@ -50,6 +50,36 @@ afterEach(() => {
 });
 
 describe('Lit structures', () => {
+  it('renders semantic ClinicalForm spans and preserves explicit overrides', async () => {
+    registerL3Elements();
+    const model: ClinicalFormViewModel = {
+      schema: {
+        id: 'span-form',
+        label: 'Span form',
+        sections: [{
+          id: 'fields',
+          label: 'Fields',
+          blocks: [
+            { id: 'name', label: 'Name', type: 'text' },
+            { id: 'search', label: 'Search', type: 'text', widget: 'search' },
+            { id: 'diagnosis', label: 'Diagnosis', type: 'text', fieldDefinition: {
+              schemaVersion: '1.0',
+              contract: { linkId: 'diagnosis', valueType: 'coded', cardinality: { min: 0, max: 1 }, terminology: [], validation: [] },
+              presentation: { label: 'Diagnosis', widget: 'search' },
+            } },
+            { id: 'advice', label: 'Advice', type: 'multiline' },
+            { id: 'custom', label: 'Custom width', type: 'text', span: 4 },
+          ],
+        }],
+      },
+      fields: { name: { value: null }, search: { value: null }, diagnosis: { value: null }, advice: { value: null }, custom: { value: null } },
+      repeatableGroups: {},
+    };
+    const form = await mount<EmrClinicalFormElement>('emr-clinical-form', { model });
+    const wrappers = [...form.shadowRoot!.querySelectorAll<HTMLElement>('.clinical-form-field')];
+    expect(wrappers.map(wrapper => wrapper.style.gridColumn)).toEqual(['span 3', 'span 9', 'span 12', 'span 12', 'span 4']);
+  });
+
   it('renders the shared form snapshot and forwards each control edit exactly once', async () => {
     registerL3Elements();
     const model: ClinicalFormViewModel = {

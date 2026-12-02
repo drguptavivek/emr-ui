@@ -22,6 +22,7 @@ import type {
 } from '@drguptavivek/emr-controller';
 import { EmrCustomFieldContext, EmrTypedFieldComponent } from '../fields/emr-typed-field.component';
 import {
+  clinicalFieldSpan,
   isClinicalFormFieldShown,
   isClinicalFormSectionShown,
   isMatrixRowRequired,
@@ -141,7 +142,7 @@ import { EmrSectionCardComponent } from './emr-section-card.component';
                   </div>
                 }
               } @else if (shown(model().fields[block.id])) {
-                <div class="emr-clinical-form__field" [style.grid-column]="'span ' + (block.span ?? 6)">
+                <div class="emr-clinical-form__field" [style.grid-column]="'span ' + fieldSpan(block)">
                   <emr-typed-field
                     [definition]="block"
                     [model]="model().fields[block.id]"
@@ -177,6 +178,10 @@ export class EmrClinicalFormComponent {
 
   private readonly hostRef = inject<ElementRef<HTMLElement>>(ElementRef);
   private isFocusWithin = false;
+
+  protected fieldSpan(field: ClinicalFieldDefinition): number {
+    return clinicalFieldSpan(field);
+  }
 
   protected readonly resolvedHeadingId = computed(() => this.headingId()?.trim() || null);
   protected readonly visibleSections = computed(() =>

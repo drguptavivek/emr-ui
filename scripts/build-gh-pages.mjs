@@ -898,7 +898,8 @@ writeFileSync(join(nextPublicLitDir, 'emr-print.css'), readFileSync(emrPrintCssP
 const registryIndex = JSON.parse(readFileSync(join(registryDir, 'index.json'), 'utf8'));
 writeFileSync(join(nextPublicLitDir, 'index.html'), buildLitIndexHtml(registryIndex));
 
-// 3. Build Next.js static export
+// 3. Build the current Angular preview before Next.js copies public assets.
+run('pnpm exec ng build emr-angular-preview --base-href ./');
 run('pnpm --filter @drguptavivek/emr-react harness:build', {
   EMR_GH_PAGES_BASE_PATH: basePath,
 });

@@ -7,6 +7,7 @@ import type {
 import { isFieldShown } from '@drguptavivek/emr-controller';
 
 export {
+  clinicalFormFieldSpan,
   isFieldShown,
   isSectionShown,
   normalizeSectionCardHeadingLevel,

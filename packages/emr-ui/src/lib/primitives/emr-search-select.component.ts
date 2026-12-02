@@ -254,7 +254,7 @@ function optionalBooleanAttribute(value: unknown): boolean | undefined {
                           @if (seg.matched) {
                             <mark class="emr-match-highlight">{{ seg.text }}</mark>
                           } @else {
-                            {{ seg.text }}
+                            <ng-container>{{ seg.text }}</ng-container>
                           }
                         }
                       </span>
@@ -264,7 +264,7 @@ function optionalBooleanAttribute(value: unknown): boolean | undefined {
                             @if (seg.matched) {
                               <mark class="emr-match-highlight">{{ seg.text }}</mark>
                             } @else {
-                              {{ seg.text }}
+                              <ng-container>{{ seg.text }}</ng-container>
                             }
                           }
                         </span>
@@ -279,7 +279,7 @@ function optionalBooleanAttribute(value: unknown): boolean | undefined {
                           @if (seg.matched) {
                             <mark class="emr-match-highlight">{{ seg.text }}</mark>
                           } @else {
-                            {{ seg.text }}
+                            <ng-container>{{ seg.text }}</ng-container>
                           }
                         }
                       </span>

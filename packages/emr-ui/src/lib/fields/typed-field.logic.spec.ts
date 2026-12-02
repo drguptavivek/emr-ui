@@ -69,6 +69,32 @@ describe('typed-field.logic', () => {
     expect(normContract.anchors?.maxLabel).toBe('Worst imaginable');
   });
 
+  it('keeps a quantity unit code for values while showing its authored display label', () => {
+    const normalized = normalizeTypedFieldDefinition({
+      schemaVersion: '1.0',
+      contract: { linkId: 'weight', valueType: 'quantity', cardinality: { min: 0, max: 1 }, terminology: [], validation: [], unit: { system: 'http://unitsofmeasure.org', code: 'kg' } },
+      presentation: { label: 'Weight', unitDisplay: 'kilograms' },
+    });
+    expect(normalized.unit).toBe('kilograms');
+    expect(normalized.unitValue).toBe('kg');
+  });
+
+  it('keeps canonical answer-set bindings distinct from a supplied coding system', () => {
+    const normalized = normalizeTypedFieldDefinition({
+      schemaVersion: '1.0',
+      contract: {
+        linkId: 'diagnosis',
+        valueType: 'coded',
+        cardinality: { min: 0, max: 1 },
+        terminology: [{ role: 'answer-value-set', valueSetCanonical: 'http://example.test/ValueSet/diagnoses' }],
+        validation: [],
+      },
+      presentation: { label: 'Diagnosis', widget: 'select', options: [{ value: 'x', label: 'Example' }] },
+    });
+    expect(normalized.codedBound).toBe(true);
+    expect(normalized.codedSystem).toBeUndefined();
+  });
+
   it('normalizes both ClinicalFieldState and EmrFieldState including messages and enabled state', () => {
     const legacyState: ClinicalFieldState = {
       value: 'blur',

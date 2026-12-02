@@ -29,6 +29,7 @@ import {
   canToggleTemplateFavourite,
   canTriggerDataTableBulkAction,
   canTriggerToolbarIntent,
+  clinicalFormFieldSpan,
   formatMatrixCellValue,
   groupMatrixColumns,
   isClinicalListItemSelectable,
@@ -1617,7 +1618,7 @@ export class EmrRepeatableGroupElement extends EmrLitElement {
                         status: (status) => this.emitIntent<ClinicalFormIntent>({ type: 'repeatItemStatusEditRequested', ...path, status }),
                         focus: () => this.emitIntent<ClinicalFormIntent>({ type: 'fieldFocused', fieldId: `${group.id}.${item.id}.${field.id}` }),
                       });
-                  return html`<div class="repeatable-field" style=${`grid-column: span ${field.span ?? 6}`}>${content}</div>`;
+                  return html`<div class="repeatable-field" style=${`grid-column: span ${clinicalFormFieldSpan(field)}`}>${content}</div>`;
                 })}
               </div>
             </article>`;
@@ -1781,7 +1782,7 @@ export class EmrClinicalFormElement extends EmrLitElement {
               }}
             ></emr-repeatable-group></div>`;
             return fieldIsShown(m.fields[block.id])
-              ? html`<div class="clinical-form-field" style=${`grid-column: span ${block.span ?? 6}`}>${this.field(m, block)}</div>`
+              ? html`<div class="clinical-form-field" style=${`grid-column: span ${clinicalFormFieldSpan(block)}`}>${this.field(m, block)}</div>`
               : nothing;
           })}
         </div>

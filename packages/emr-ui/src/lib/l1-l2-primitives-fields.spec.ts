@@ -87,7 +87,7 @@ describe('L1 primitives and L2 clinical fields contracts', () => {
   it('implements all 16 new L1 primitive components and exports them from public-api.ts', () => {
     const allNewL1 = [
       ['primitives/emr-textarea.component.ts', 'emr-textarea', 'EmrTextareaComponent'],
-      ['primitives/emr-action-controls.component.ts', 'emr-icon-button', 'EmrIconButtonComponent'],
+      ['primitives/emr-action-controls.component.ts', 'emr-icon-button', 'EmrIconButton'],
       ['primitives/emr-action-controls.component.ts', 'emr-segmented-control', 'EmrSegmentedControlComponent'],
       ['primitives/emr-action-controls.component.ts', 'emr-checkbox-group', 'EmrCheckboxGroupComponent'],
       ['primitives/emr-specialized-inputs.component.ts', 'emr-search-input', 'EmrSearchInputComponent'],

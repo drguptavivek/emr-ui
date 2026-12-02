@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import ts from 'typescript';
 import { describe, expect, it } from 'vitest';
+import { clinicalFormFieldSpan } from '@drguptavivek/emr-controller';
 import type {
   ClinicalFieldDefinition,
   ClinicalFormIntent,
@@ -172,6 +173,34 @@ const BASE_MODEL: ClinicalFormViewModel = {
 };
 
 describe('EmrClinicalFormComponent (Angular)', () => {
+  it('uses semantic field spans while honoring legacy and canonical span overrides', () => {
+    expect(clinicalFormLogic.clinicalFieldSpan({ id: 'name', label: 'Name', type: 'text' })).toBe(3);
+    expect(clinicalFormLogic.clinicalFieldSpan({ id: 'advice', label: 'Advice', type: 'multiline' })).toBe(12);
+    expect(clinicalFormLogic.clinicalFieldSpan({ id: 'diagnosis', label: 'Diagnosis', type: 'text', fieldDefinition: {
+      schemaVersion: '1.0',
+      contract: { linkId: 'diagnosis', valueType: 'coded', cardinality: { min: 0, max: 1 }, terminology: [], validation: [] },
+      presentation: { label: 'Diagnosis', widget: 'search' },
+    } })).toBe(12);
+    expect(clinicalFormLogic.clinicalFieldSpan({ id: 'name', label: 'Name', type: 'text', span: 8 })).toBe(8);
+    expect(clinicalFormLogic.clinicalFieldSpan({ id: 'name', label: 'Name', type: 'text', fieldDefinition: {
+      schemaVersion: '1.0',
+      contract: { linkId: 'name', valueType: 'text', cardinality: { min: 0, max: 1 }, terminology: [], validation: [] },
+      presentation: { label: 'Name', span: 4 },
+    } })).toBe(4);
+  });
+
+  it('keeps Angular span defaults aligned with the controller', () => {
+    const fields = [
+      { id: 'short', label: 'Visit code', type: 'text' },
+      { id: 'quantity', label: 'Pressure', type: 'quantity' },
+      { id: 'choice', label: 'Priority', type: 'select' },
+      { id: 'search', label: 'Medication', type: 'select', widget: 'search' },
+      { id: 'advice', label: 'Advice', type: 'multiline' },
+      { id: 'diagnosis', label: 'Diagnosis', type: 'text', span: 12 },
+    ] satisfies readonly ClinicalFieldDefinition[];
+    expect(fields.map(clinicalFormLogic.clinicalFieldSpan)).toEqual(fields.map(clinicalFormFieldSpan));
+  });
+
   it('resolves signal headingId, normalized idPrefix, and repeatablePrefix', () => {
     const { EmrClinicalFormComponent } = loadClinicalFormClass();
     const cmp = new EmrClinicalFormComponent() as unknown as FormInstance;

@@ -520,84 +520,42 @@ export function EmrClinicalList({
 
 export type DomainListProps = Omit<ClinicalListProps, 'title'> & { readonly title?: string };
 
-/** L4 domain wrapper over EmrClinicalList. Fixed default title and headingId, otherwise forwards all props and intents. */
-export function EmrMedicationList({
-  model,
-  title,
-  labels,
-  strings,
-  headingId = 'emr-medication-list-title',
-  ...rest
-}: DomainListProps) {
-  const resolvedTitle = model.title ?? title ?? labels?.title ?? strings?.medicationsTitle ?? DEFAULTS.medicationsTitle;
+const DOMAIN_CLINICAL_LIST_PRESETS = {
+  medication: { headingId: 'emr-medication-list-title', titleString: 'medicationsTitle' },
+  allergy: { headingId: 'emr-allergy-list-title', titleString: 'allergiesTitle' },
+  chronicDisease: { headingId: 'emr-chronic-list-title', titleString: 'chronicDiseasesTitle' },
+  personalHistory: { headingId: 'emr-history-list-title', titleString: 'personalHistoryTitle' },
+} as const;
+
+type DomainClinicalListPreset = (typeof DOMAIN_CLINICAL_LIST_PRESETS)[keyof typeof DOMAIN_CLINICAL_LIST_PRESETS];
+
+/** Shared L4 preset adapter; the L3 list retains all rendering and intent behavior. */
+function renderDomainClinicalList(preset: DomainClinicalListPreset, props: DomainListProps) {
+  const { model, title, labels, strings, headingId, ...rest } = props;
+  const resolvedTitle = model.title ?? title ?? labels?.title ?? strings?.[preset.titleString] ?? DEFAULTS[preset.titleString];
   return (
     <EmrClinicalList
       {...rest}
       model={{ ...model, title: resolvedTitle }}
-      headingId={resolveClinicalListHeadingId(headingId, 'emr-medication-list-title')}
+      headingId={resolveClinicalListHeadingId(headingId ?? preset.headingId, preset.headingId)}
       labels={labels}
       strings={strings}
     />
   );
 }
-export function EmrAllergyList({
-  model,
-  title,
-  labels,
-  strings,
-  headingId = 'emr-allergy-list-title',
-  ...rest
-}: DomainListProps) {
-  const resolvedTitle = model.title ?? title ?? labels?.title ?? strings?.allergiesTitle ?? DEFAULTS.allergiesTitle;
-  return (
-    <EmrClinicalList
-      {...rest}
-      model={{ ...model, title: resolvedTitle }}
-      headingId={resolveClinicalListHeadingId(headingId, 'emr-allergy-list-title')}
-      labels={labels}
-      strings={strings}
-    />
-  );
+
+/** L4 domain preset over EmrClinicalList. */
+export function EmrMedicationList(props: DomainListProps) {
+  return renderDomainClinicalList(DOMAIN_CLINICAL_LIST_PRESETS.medication, props);
 }
-export function EmrChronicDiseaseList({
-  model,
-  title,
-  labels,
-  strings,
-  headingId = 'emr-chronic-list-title',
-  ...rest
-}: DomainListProps) {
-  const resolvedTitle =
-    model.title ?? title ?? labels?.title ?? strings?.chronicDiseasesTitle ?? DEFAULTS.chronicDiseasesTitle;
-  return (
-    <EmrClinicalList
-      {...rest}
-      model={{ ...model, title: resolvedTitle }}
-      headingId={resolveClinicalListHeadingId(headingId, 'emr-chronic-list-title')}
-      labels={labels}
-      strings={strings}
-    />
-  );
+export function EmrAllergyList(props: DomainListProps) {
+  return renderDomainClinicalList(DOMAIN_CLINICAL_LIST_PRESETS.allergy, props);
 }
-export function EmrPersonalHistoryList({
-  model,
-  title,
-  labels,
-  strings,
-  headingId = 'emr-history-list-title',
-  ...rest
-}: DomainListProps) {
-  const resolvedTitle =
-    model.title ?? title ?? labels?.title ?? strings?.personalHistoryTitle ?? DEFAULTS.personalHistoryTitle;
-  return (
-    <EmrClinicalList
-      {...rest}
-      model={{ ...model, title: resolvedTitle }}
-      headingId={resolveClinicalListHeadingId(headingId, 'emr-history-list-title')}
-      labels={labels}
-      strings={strings}
-    />
-  );
+export function EmrChronicDiseaseList(props: DomainListProps) {
+  return renderDomainClinicalList(DOMAIN_CLINICAL_LIST_PRESETS.chronicDisease, props);
+}
+export function EmrPersonalHistoryList(props: DomainListProps) {
+  return renderDomainClinicalList(DOMAIN_CLINICAL_LIST_PRESETS.personalHistory, props);
 }
 
 // ---------------------------------------------------------------------------

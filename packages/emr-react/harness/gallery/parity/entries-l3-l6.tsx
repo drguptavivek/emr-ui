@@ -240,6 +240,7 @@ const FORM_MODEL_SEED: ClinicalFormViewModel = {
         description: '12-column schema-driven clinical form',
         collapsible: true,
         blocks: [
+          { id: 'visitCode', label: 'Visit code', type: 'text' },
           { id: 'complaint', label: 'Chief complaint', type: 'text', required: true, span: 6 },
           {
             id: 'laterality',
@@ -255,6 +256,14 @@ const FORM_MODEL_SEED: ClinicalFormViewModel = {
           { id: 'iopOd', label: 'IOP Right (OD)', type: 'quantity', unit: 'mmHg', span: 4 },
           { id: 'iopOs', label: 'IOP Left (OS)', type: 'quantity', unit: 'mmHg', span: 4 },
           { id: 'diabetic', label: 'Known diabetes mellitus', type: 'boolean', span: 4 },
+        ],
+      },
+      {
+        id: 'assessment',
+        label: 'Assessment and advice',
+        blocks: [
+          { id: 'diagnosis', label: 'Diagnosis', type: 'text', span: 12 },
+          { id: 'advice', label: 'Advice', type: 'multiline', rows: 3 },
         ],
       },
       {
@@ -301,6 +310,9 @@ const FORM_MODEL_SEED: ClinicalFormViewModel = {
     iopOd: { value: { value: 22, unit: 'mmHg' }, warning: 'Borderline IOP' },
     iopOs: { value: { value: 18, unit: 'mmHg' } },
     diabetic: { value: true },
+    visitCode: { value: 'V-1042' },
+    diagnosis: { value: '' },
+    advice: { value: '' },
     acOd: { value: 'Deep, quiet' },
     acOs: { value: 'Deep, quiet' },
   },

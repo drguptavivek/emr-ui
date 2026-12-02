@@ -107,7 +107,14 @@ export function EmrTypedField({
   const [searchOpen, setSearchOpen] = useState(false);
 
   const f = normalizeTypedField(definition, model, readOnly, DROPDOWN_ABOVE);
-  const hasMessage = Boolean(f.error || f.warning || f.info || f.hint || f.messages.length > 0);
+  const codedBindingError = f.valueType === 'coded' && f.codedBound && !f.codedSystem
+    ? 'This coded field needs a coding system or terminology search source before selections can be saved.'
+    : undefined;
+  const displayedError = f.error ?? codedBindingError;
+  const fieldMessages = codedBindingError && !f.error
+    ? [...f.messages, { path: [f.id], severity: 'error' as const, message: codedBindingError }]
+    : f.messages;
+  const hasMessage = Boolean(displayedError || f.warning || f.info || f.hint || fieldMessages.length > 0);
   const handleStatus = (next: ClinicalAssessmentStatus | undefined) => {
     onStatusChange?.(next);
   };
@@ -116,9 +123,9 @@ export function EmrTypedField({
     id: controlId,
     'aria-labelledby': labelHidden ? undefined : `${controlId}-label`,
     'aria-describedby': hasMessage ? `${controlId}-message` : undefined,
-    invalid: Boolean(f.error),
+    invalid: Boolean(displayedError),
     accessibilityLabel: f.required ? `${f.label}, ${labels.required}` : f.label,
-    accessibilityHint: f.error ?? f.warning ?? f.hint,
+    accessibilityHint: displayedError ?? f.warning ?? f.hint,
     // Read-only never becomes disabled: a disabled control leaves the tab order and is unannounceable.
     readOnly: f.readOnly,
     editable: !f.disabled && !f.readOnly,
@@ -173,7 +180,7 @@ export function EmrTypedField({
     }
 
     case 'number-input': {
-      const currentUnit = f.valueType === 'quantity' ? (isQuantity(f.value) ? f.value.unit : f.unit ?? '') : undefined;
+      const currentUnit = f.valueType === 'quantity' ? (f.contractDefinition?.contract.unit?.code ?? (isQuantity(f.value) ? f.value.unit : f.unitValue ?? '')) : undefined;
       control = (
         <NumberInput
           {...inputProps}
@@ -193,7 +200,7 @@ export function EmrTypedField({
 
     case 'numeric-stepper': {
       const numericVal = typeof f.value === 'number' ? f.value : isQuantity(f.value) ? f.value.value : null;
-      const currentUnit = f.valueType === 'quantity' ? (isQuantity(f.value) ? f.value.unit : f.unit ?? '') : undefined;
+      const currentUnit = f.valueType === 'quantity' ? (f.contractDefinition?.contract.unit?.code ?? (isQuantity(f.value) ? f.value.unit : f.unitValue ?? '')) : undefined;
       control = (
         <EmrNumericStepper
           controlId={controlId}
@@ -481,7 +488,7 @@ export function EmrTypedField({
           options={f.options}
           value={typeof f.value === 'string' ? f.value : null}
           readOnly={f.readOnly}
-          disabled={f.disabled}
+          disabled={f.disabled || Boolean(codedBindingError)}
           onValueChange={v => {
             onFocus?.();
             onValueChange(v);
@@ -604,9 +611,7 @@ export function EmrTypedField({
     }
 
     case 'coded-choice': {
-      const system =
-        f.contractDefinition?.contract.terminology.find(b => b.role === 'answer-value-set')?.valueSetCanonical ??
-        'urn:emr:local';
+      const system = f.codedSystem ?? (f.codedBound ? undefined : 'urn:emr:local');
       const codedList = coerceCodedValues(f.value);
       const currentCode = codedList[0]?.code ?? (typeof f.value === 'string' ? f.value : null);
       const pickCode = (code: string | null) => {
@@ -615,6 +620,7 @@ export function EmrTypedField({
           onValueChange(null);
           return;
         }
+        if (!system) return;
         const opt = f.options.find(o => o.value === code);
         const concept: EmrCodedValue = { system, code, display: opt?.label ?? code };
         onValueChange(concept);
@@ -627,7 +633,7 @@ export function EmrTypedField({
             options={f.options}
             value={currentCode}
             readOnly={f.readOnly}
-            disabled={f.disabled}
+            disabled={f.disabled || Boolean(codedBindingError)}
             onValueChange={pickCode}
           />
         );
@@ -638,9 +644,9 @@ export function EmrTypedField({
             labelHidden
             options={f.options}
             value={currentCode}
-            invalid={Boolean(f.error)}
+            invalid={Boolean(displayedError)}
             readOnly={f.readOnly}
-            disabled={f.disabled}
+            disabled={f.disabled || Boolean(codedBindingError)}
             onChange={pickCode}
           />
         );
@@ -654,7 +660,7 @@ export function EmrTypedField({
                   label={opt.label}
                   selected={currentCode === opt.value}
                   readOnly={f.readOnly}
-                  disabled={f.disabled || opt.disabled}
+                  disabled={f.disabled || Boolean(codedBindingError) || opt.disabled}
                   onPress={() => pickCode(currentCode === opt.value ? null : opt.value)}
                 />
               ))}
@@ -686,11 +692,12 @@ export function EmrTypedField({
       };
       const isMultiple = codedDef.contract.cardinality.max === null || codedDef.contract.cardinality.max > 1;
       const concepts = coerceCodedValues(f.value);
-      const system =
-        codedDef.contract.terminology.find(b => b.role === 'answer-value-set')?.valueSetCanonical ?? 'urn:emr:local';
+      const binding = codedDef.contract.terminology.find(b => b.role === 'answer-value-set');
+      const system = binding?.concept?.system ?? (binding ? undefined : 'urn:emr:local');
       const candidateConcepts: EmrCodedValue[] = f.options
+        .filter(() => Boolean(system))
         .filter(o => !searchQuery.trim() || o.label.toLowerCase().includes(searchQuery.trim().toLowerCase()))
-        .map(o => ({ system, code: o.value, display: o.label }));
+        .map(o => ({ system: system!, code: o.value, display: o.label }));
 
       control = (
         <EmrCodedInput
@@ -703,8 +710,8 @@ export function EmrTypedField({
             loading: false,
             open: searchOpen,
             emptyMessage: 'No matching concepts',
-            messages: f.messages,
-            readOnly: f.readOnly || f.disabled,
+            messages: fieldMessages,
+            readOnly: f.readOnly || f.disabled || Boolean(codedBindingError),
           }}
           onIntent={intent => {
             onFocus?.();
@@ -856,7 +863,7 @@ export function EmrTypedField({
           messages={f.messages}
           required={f.required}
           readOnly={f.readOnly}
-          disabled={f.disabled}
+          disabled={f.disabled || Boolean(codedBindingError)}
           onValueChange={next => {
             onFocus?.();
             onValueChange(next);
@@ -998,7 +1005,7 @@ export function EmrTypedField({
     case 'slider': {
       selfFramed = true;
       const numericVal = typeof f.value === 'number' ? f.value : isQuantity(f.value) ? f.value.value : null;
-      const currentUnit = f.valueType === 'quantity' ? (isQuantity(f.value) ? f.value.unit : f.unit ?? '') : undefined;
+      const currentUnit = f.valueType === 'quantity' ? (f.contractDefinition?.contract.unit?.code ?? (isQuantity(f.value) ? f.value.unit : f.unitValue ?? '')) : undefined;
       control = (
         <EmrSlider
           controlId={controlId}
@@ -1143,10 +1150,11 @@ export function EmrTypedField({
         assessmentStatus={handlesOwnStatus ? undefined : f.status}
         assessmentStatusOptions={handlesOwnStatus ? undefined : f.statusOptions}
         hint={f.hint}
+        note={f.instructions}
         info={f.info}
         warning={f.warning}
-        error={f.error}
-        messages={f.messages}
+        error={displayedError}
+        messages={fieldMessages}
         onIntent={(intent) => {
           if (intent.type === 'statusChangeRequested') {
             handleStatus(intent.status);

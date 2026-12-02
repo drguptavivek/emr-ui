@@ -27,6 +27,10 @@ export interface NormalizedTypedFieldDefinition {
   readonly readOnly: boolean;
   readonly defaultValue?: ClinicalFieldValue;
   readonly unit?: string;
+  /** Value contract unit (UCUM code for canonical definitions; legacy unit otherwise). */
+  readonly unitValue?: string;
+  readonly codedSystem?: string;
+  readonly codedBound: boolean;
   readonly precision?: number;
   readonly min?: number;
   readonly max?: number;
@@ -130,6 +134,9 @@ function toLegacyFieldType(valueType: EmrValueType): ClinicalFieldType {
 export function normalizeTypedFieldDefinition(
   definition: ClinicalFieldDefinition | EmrFieldDefinition,
 ): NormalizedTypedFieldDefinition {
+  if (!isEmrFieldDefinition(definition) && definition.fieldDefinition) {
+    return normalizeTypedFieldDefinition(definition.fieldDefinition);
+  }
   if (isEmrFieldDefinition(definition)) {
     const { contract, presentation } = definition;
     const required = contract.cardinality.min >= 1;
@@ -166,6 +173,9 @@ export function normalizeTypedFieldDefinition(
       readOnly: Boolean(contract.readOnly),
       defaultValue: contract.defaultValue,
       unit,
+      unitValue: contract.unit?.code,
+      codedSystem: (contract.terminology ?? []).find((b) => b.role === 'answer-value-set')?.concept?.system,
+      codedBound: (contract.terminology ?? []).some((b) => b.role === 'answer-value-set'),
       precision: presentation.precision,
       min: presentation.min,
       max: presentation.max,
@@ -192,6 +202,9 @@ export function normalizeTypedFieldDefinition(
     required: Boolean(definition.required),
     readOnly: false,
     unit: definition.unit,
+    unitValue: definition.unit,
+    codedSystem: undefined,
+    codedBound: false,
     precision: definition.precision,
     min: definition.min,
     max: definition.max,

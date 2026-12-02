@@ -1,191 +1,18 @@
 'use client';
 
+import Link from 'next/link';
 import { createElement, useEffect, useMemo, useState } from 'react';
 import { Linking, Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
-import { EmrBadgeView, EmrThemeProvider, SvgIcon, useEmrTheme, type EmrColorScheme, type EmrTokens } from '../../src';
+import { EmrBadgeView, EmrThemeProvider, useEmrTheme, type EmrColorScheme } from '../../src';
+import { GalleryThemeStudio, RADIUS_OPTIONS, useGalleryTheme, type CustomThemeState } from './theme-studio';
 import { HarnessForm } from '../harness-form';
 import { galleryGroups } from './index';
 import { resolveSitePublicUrl } from './parity/lit-element-host';
 import { ParityWorkbench } from './parity/parity-workbench';
 import { EMR_REGISTRY_MANIFEST } from './registry-manifest';
 
-type SiteTab = 'showcase' | 'parity' | 'lit' | 'registry' | 'form';
+type SiteTab = 'showcase' | 'parity' | 'lit' | 'registry' | 'form' | 'theme';
 type FrameworkTab = 'react' | 'angular' | 'expo' | 'lit';
-type PalettePresetId = 'clinical-slate' | 'surgical-teal' | 'royal-blue' | 'forest-emerald' | 'ophthal-dark-room';
-type FontStackId = 'inter' | 'ibm-plex' | 'atkinson' | 'system';
-type DensityId = 'compact' | 'standard' | 'touch';
-type RadiusId = 'sharp' | 'crisp' | 'standard' | 'soft';
-type FontScaleId = '0.9' | '1' | '1.1' | '1.2';
-
-interface CustomThemeState {
-  palette: PalettePresetId;
-  fontStack: FontStackId;
-  density: DensityId;
-  radius: RadiusId;
-  fontScale: FontScaleId;
-  customBrandHex: string;
-}
-
-const PALETTE_PRESETS: Record<
-  PalettePresetId,
-  {
-    label: string;
-    swatch: string;
-    light: Partial<EmrTokens>;
-    dark: Partial<EmrTokens>;
-  }
-> = {
-  'clinical-slate': {
-    label: 'Clinical Slate',
-    swatch: '#475f70',
-    light: {
-      primary: '#475f70',
-      primaryHover: '#d4e0e6',
-      primaryContrast: '#344b5a',
-      primarySoft: '#e3ebef',
-      primaryBorder: '#b2c4ce',
-      focus: '#5f7f92',
-    },
-    dark: {
-      primary: '#c5d5df',
-      primaryHover: '#435966',
-      primaryContrast: '#e8eff3',
-      primarySoft: '#334755',
-      primaryBorder: '#708998',
-      focus: '#8fb0c2',
-    },
-  },
-  'surgical-teal': {
-    label: 'Surgical Teal',
-    swatch: '#0f766e',
-    light: {
-      primary: '#0f766e',
-      primaryHover: '#ccfbf1',
-      primaryContrast: '#115e59',
-      primarySoft: '#e6fffa',
-      primaryBorder: '#5eead4',
-      focus: '#0d9488',
-    },
-    dark: {
-      primary: '#5eead4',
-      primaryHover: '#115e59',
-      primaryContrast: '#ccfbf1',
-      primarySoft: '#134e4a',
-      primaryBorder: '#2dd4bf',
-      focus: '#2dd4bf',
-    },
-  },
-  'royal-blue': {
-    label: 'Hospital Blue',
-    swatch: '#1d4ed8',
-    light: {
-      primary: '#1d4ed8',
-      primaryHover: '#dbeafe',
-      primaryContrast: '#1e3a8a',
-      primarySoft: '#eff6ff',
-      primaryBorder: '#93c5fd',
-      focus: '#2563eb',
-    },
-    dark: {
-      primary: '#93c5fd',
-      primaryHover: '#1e3a8a',
-      primaryContrast: '#dbeafe',
-      primarySoft: '#172554',
-      primaryBorder: '#60a5fa',
-      focus: '#60a5fa',
-    },
-  },
-  'forest-emerald': {
-    label: 'Clinical Emerald',
-    swatch: '#15803d',
-    light: {
-      primary: '#15803d',
-      primaryHover: '#dcfce7',
-      primaryContrast: '#14532d',
-      primarySoft: '#f0fdf4',
-      primaryBorder: '#86efac',
-      focus: '#16a34a',
-    },
-    dark: {
-      primary: '#86efac',
-      primaryHover: '#14532d',
-      primaryContrast: '#dcfce7',
-      primarySoft: '#052e16',
-      primaryBorder: '#4ade80',
-      focus: '#4ade80',
-    },
-  },
-  'ophthal-dark-room': {
-    label: 'Ophthal Dark-Room',
-    swatch: '#0b1120',
-    light: {
-      primary: '#7dd3fc',
-      primaryHover: '#1e293b',
-      primaryContrast: '#e0f2fe',
-      primarySoft: '#0f172a',
-      primaryBorder: '#38bdf8',
-      focus: '#38bdf8',
-      background: '#050811',
-      surface: '#0b1120',
-      surfaceSoft: '#111827',
-      surfaceRaised: '#1e293b',
-      border: '#334155',
-      text: '#e2e8f0',
-      textMuted: '#94a3b8',
-    },
-    dark: {
-      primary: '#7dd3fc',
-      primaryHover: '#1e293b',
-      primaryContrast: '#e0f2fe',
-      primarySoft: '#0f172a',
-      primaryBorder: '#38bdf8',
-      focus: '#38bdf8',
-      background: '#050811',
-      surface: '#0b1120',
-      surfaceSoft: '#111827',
-      surfaceRaised: '#1e293b',
-      border: '#334155',
-      text: '#e2e8f0',
-      textMuted: '#94a3b8',
-    },
-  },
-};
-
-const FONT_STACKS: Record<FontStackId, { label: string; sans: string; mono: string }> = {
-  inter: {
-    label: 'Inter Clinical (I/l + Tabular)',
-    sans: "'Inter Variable', Inter, ui-sans-serif, system-ui, -apple-system, sans-serif",
-    mono: "'JetBrains Mono', 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace",
-  },
-  'ibm-plex': {
-    label: 'IBM Plex Sans + Mono',
-    sans: "'IBM Plex Sans', 'Inter Variable', Inter, ui-sans-serif, system-ui, sans-serif",
-    mono: "'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace",
-  },
-  atkinson: {
-    label: 'Atkinson Hyperlegible',
-    sans: "'Atkinson Hyperlegible', 'Inter Variable', Inter, ui-sans-serif, system-ui, sans-serif",
-    mono: "'JetBrains Mono', 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace",
-  },
-  system: {
-    label: 'System UI Native',
-    sans: "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
-    mono: 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace',
-  },
-};
-
-const DENSITY_OPTIONS: Record<DensityId, { label: string; controlHeight: number; compactHeight: number }> = {
-  compact: { label: 'Compact (36px)', controlHeight: 36, compactHeight: 28 },
-  standard: { label: 'Standard (44px)', controlHeight: 44, compactHeight: 32 },
-  touch: { label: 'Touch (48px)', controlHeight: 48, compactHeight: 36 },
-};
-
-const RADIUS_OPTIONS: Record<RadiusId, { label: string; px: number }> = {
-  sharp: { label: 'Sharp (0px)', px: 0 },
-  crisp: { label: 'Crisp (6px)', px: 6 },
-  standard: { label: 'Standard (8px)', px: 8 },
-  soft: { label: 'Soft (12px)', px: 12 },
-};
 
 function Section({
   id,
@@ -408,7 +235,7 @@ function Surface({
   scheme: EmrColorScheme;
   onScheme: (s: EmrColorScheme) => void;
   customTheme: CustomThemeState;
-  onCustomTheme: (next: CustomThemeState) => void;
+  onCustomTheme: (next: CustomThemeState | ((current: CustomThemeState) => CustomThemeState)) => void;
 }) {
   const t = useEmrTheme();
   const [tab, setTab] = useState<SiteTab>('showcase');
@@ -427,17 +254,17 @@ function Surface({
       urlTab === 'showcase' ||
       urlTab === 'lit' ||
       urlTab === 'registry' ||
-      urlTab === 'form'
+      urlTab === 'form' ||
+      urlTab === 'theme'
     ) {
       setTab(urlTab);
-      if (urlTab === 'parity') {
-        setCustomizerOpen(false);
-      }
+      setCustomizerOpen(urlTab !== 'parity' && urlTab !== 'registry');
     }
   }, []);
 
   const selectTab = (next: SiteTab) => {
     setTab(next);
+    setCustomizerOpen(next === 'theme' || (next !== 'parity' && next !== 'registry' && customizerOpen));
     if (Platform.OS === 'web' && typeof window !== 'undefined') {
       const url = new URL(window.location.href);
       url.searchParams.set('tab', next);
@@ -521,11 +348,11 @@ function Surface({
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12, maxWidth: tab === 'parity' ? undefined : 1400, width: '100%', alignSelf: 'center' }}>
           <View style={{ gap: 2 }}>
             <Text role="heading" aria-level={1} style={{ color: t.text, fontSize: t.textXl, fontWeight: '700', fontFamily: t.fontFamily }}>
-              EMR Component System · L0–L6 Catalog
+              Developer tools
             </Text>
-            <Text style={{ color: t.textMuted, fontSize: t.textSm, fontFamily: t.fontFamily }}>
-              {EMR_REGISTRY_MANIFEST.totalItems - 1} installable components synchronized across Lit Web Components (`@drguptavivek/emr-elements`), Angular (`@drguptavivek/emr-ui`), React Web & Expo (`@drguptavivek/emr-react`)
-            </Text>
+            <Link href="/" style={{ color: t.primaryContrast, fontSize: t.textSm, fontFamily: t.fontFamily }}>
+              Back to component gallery
+            </Link>
           </View>
 
           <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
@@ -534,6 +361,7 @@ function Surface({
             {pillButton('tab-lit', 'Lit Web Components (<emr-*>)', tab === 'lit', () => selectTab('lit'))}
             {pillButton('tab-registry', `Shadcn Registry (${EMR_REGISTRY_MANIFEST.totalItems} items)`, tab === 'registry', () => selectTab('registry'))}
             {pillButton('tab-form', 'OPD Clinical Form Demo', tab === 'form', () => selectTab('form'))}
+            {pillButton('tab-theme', 'Theme & Typography Studio', tab === 'theme', () => selectTab('theme'))}
             {pillButton(
               'btn-customizer',
               customizerOpen ? 'Hide Theme & Typography Studio' : 'Customize Design & Typography',
@@ -541,10 +369,10 @@ function Surface({
               () => setCustomizerOpen((v) => !v),
             )}
             {pillButton('link-lit', 'Standalone Lit App ↗', false, () => {
-              void Linking.openURL('./lit/index.html');
+              void Linking.openURL(resolveSitePublicUrl('lit/index.html'));
             })}
             {pillButton('link-storybook', 'Angular Storybook ↗', false, () => {
-              void Linking.openURL('./storybook/index.html');
+              void Linking.openURL(process.env.NODE_ENV === 'development' ? 'http://localhost:6006/' : resolveSitePublicUrl('storybook/index.html'));
             })}
             <Pressable
               role="button"
@@ -566,242 +394,13 @@ function Surface({
           </View>
         </View>
 
-        {/* Live End-User Design & Typography Customizer Bar */}
-        {customizerOpen ? (
-          <View
-            style={{
-              maxWidth: tab === 'parity' ? undefined : 1400,
-              width: '100%',
-              alignSelf: 'center',
-              padding: 14,
-              borderRadius: Math.max(0, radiusPx + 2),
-              borderWidth: 1,
-              borderColor: t.primaryBorder,
-              backgroundColor: t.surfaceSoft,
-              gap: 12,
-            }}
-          >
-            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                <SvgIcon name="sliders" size={16} color={t.primaryContrast} />
-                <Text style={{ color: t.text, fontSize: t.textSm, fontWeight: '700', fontFamily: t.fontFamily }}>
-                  End-User Design & Clinical Typography Studio (Live CSS Variables + Token Context)
-                </Text>
-              </View>
-              <Pressable
-                role="button"
-                onPress={() =>
-                  onCustomTheme({
-                    palette: 'clinical-slate',
-                    fontStack: 'inter',
-                    density: 'standard',
-                    radius: 'standard',
-                    fontScale: '1',
-                    customBrandHex: '',
-                  })
-                }
-                style={{
-                  minHeight: 30,
-                  paddingHorizontal: 10,
-                  justifyContent: 'center',
-                  borderRadius: radiusPx,
-                  borderWidth: 1,
-                  borderColor: t.border,
-                  backgroundColor: t.surface,
-                }}
-              >
-                <Text style={{ color: t.textMuted, fontSize: t.textXs, fontWeight: '600', fontFamily: t.fontFamily }}>
-                  Reset Defaults
-                </Text>
-              </Pressable>
-            </View>
-
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 16, alignItems: 'flex-start' }}>
-              {/* Brand Palette */}
-              <View style={{ gap: 6, flex: 1, minWidth: 280 }}>
-                <Text style={{ color: t.textMuted, fontSize: t.textXs, fontWeight: '700', fontFamily: t.fontFamily }}>
-                  BRAND PALETTE & DARK-ROOM PRESET
-                </Text>
-                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
-                  {(Object.keys(PALETTE_PRESETS) as PalettePresetId[]).map((pid) => {
-                    const p = PALETTE_PRESETS[pid];
-                    const active = customTheme.palette === pid && !customTheme.customBrandHex;
-                    return (
-                      <Pressable
-                        key={pid}
-                        role="button"
-                        aria-pressed={active}
-                        onPress={() => onCustomTheme({ ...customTheme, palette: pid, customBrandHex: '' })}
-                        style={{
-                          minHeight: 32,
-                          paddingHorizontal: 10,
-                          flexDirection: 'row',
-                          alignItems: 'center',
-                          gap: 6,
-                          borderRadius: radiusPx,
-                          borderWidth: 1,
-                          borderColor: active ? t.primary : t.border,
-                          backgroundColor: active ? t.primarySoft : t.surface,
-                        }}
-                      >
-                        <View
-                          style={{
-                            width: 10,
-                            height: 10,
-                            borderRadius: 999,
-                            backgroundColor: p.swatch,
-                            borderWidth: 1,
-                            borderColor: t.border,
-                          }}
-                        />
-                        <Text style={{ color: active ? t.primaryContrast : t.text, fontSize: t.textXs, fontWeight: '600', fontFamily: t.fontFamily }}>
-                          {p.label}
-                        </Text>
-                      </Pressable>
-                    );
-                  })}
-                  <TextInput
-                    value={customTheme.customBrandHex}
-                    onChangeText={(txt) => onCustomTheme({ ...customTheme, customBrandHex: txt })}
-                    placeholder="#Hex Brand"
-                    placeholderTextColor={t.textMuted}
-                    aria-label="Custom Brand Hex Color"
-                    style={{
-                      width: 96,
-                      minHeight: 32,
-                      paddingHorizontal: 8,
-                      borderRadius: radiusPx,
-                      borderWidth: 1,
-                      borderColor: t.border,
-                      backgroundColor: t.surface,
-                      color: t.text,
-                      fontSize: t.textXs,
-                      fontFamily: t.fontMono,
-                    }}
-                  />
-                </View>
-              </View>
-
-              {/* Clinical Typography */}
-              <View style={{ gap: 6, flex: 1, minWidth: 280 }}>
-                <Text style={{ color: t.textMuted, fontSize: t.textXs, fontWeight: '700', fontFamily: t.fontFamily }}>
-                  CLINICAL FONT FAMILY (DISAMBIGUATED I/l/1 & TABULAR NUMS)
-                </Text>
-                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
-                  {(Object.keys(FONT_STACKS) as FontStackId[]).map((fid) => {
-                    const active = customTheme.fontStack === fid;
-                    return (
-                      <Pressable
-                        key={fid}
-                        role="button"
-                        aria-pressed={active}
-                        onPress={() => onCustomTheme({ ...customTheme, fontStack: fid })}
-                        style={{
-                          minHeight: 32,
-                          paddingHorizontal: 10,
-                          justifyContent: 'center',
-                          borderRadius: radiusPx,
-                          borderWidth: 1,
-                          borderColor: active ? t.primary : t.border,
-                          backgroundColor: active ? t.primarySoft : t.surface,
-                        }}
-                      >
-                        <Text style={{ color: active ? t.primaryContrast : t.text, fontSize: t.textXs, fontWeight: '600', fontFamily: FONT_STACKS[fid].sans }}>
-                          {FONT_STACKS[fid].label}
-                        </Text>
-                      </Pressable>
-                    );
-                  })}
-                </View>
-              </View>
-
-              {/* Corner Radius, Density & Scale */}
-              <View style={{ gap: 6, minWidth: 280 }}>
-                <Text style={{ color: t.textMuted, fontSize: t.textXs, fontWeight: '700', fontFamily: t.fontFamily }}>
-                  CORNER SHAPE · CONTROL DENSITY · FONT SCALE
-                </Text>
-                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
-                  {(Object.keys(RADIUS_OPTIONS) as RadiusId[]).map((rid) => {
-                    const active = customTheme.radius === rid;
-                    return (
-                      <Pressable
-                        key={rid}
-                        role="button"
-                        aria-pressed={active}
-                        onPress={() => onCustomTheme({ ...customTheme, radius: rid })}
-                        style={{
-                          minHeight: 32,
-                          paddingHorizontal: 8,
-                          justifyContent: 'center',
-                          borderRadius: radiusPx,
-                          borderWidth: 1,
-                          borderColor: active ? t.primary : t.border,
-                          backgroundColor: active ? t.primarySoft : t.surface,
-                        }}
-                      >
-                        <Text style={{ color: active ? t.primaryContrast : t.text, fontSize: t.textXs, fontWeight: '600', fontFamily: t.fontFamily }}>
-                          {RADIUS_OPTIONS[rid].label}
-                        </Text>
-                      </Pressable>
-                    );
-                  })}
-                </View>
-                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
-                  {(Object.keys(DENSITY_OPTIONS) as DensityId[]).map((did) => {
-                    const active = customTheme.density === did;
-                    return (
-                      <Pressable
-                        key={did}
-                        role="button"
-                        aria-pressed={active}
-                        onPress={() => onCustomTheme({ ...customTheme, density: did })}
-                        style={{
-                          minHeight: 32,
-                          paddingHorizontal: 8,
-                          justifyContent: 'center',
-                          borderRadius: radiusPx,
-                          borderWidth: 1,
-                          borderColor: active ? t.primary : t.border,
-                          backgroundColor: active ? t.primarySoft : t.surface,
-                        }}
-                      >
-                        <Text style={{ color: active ? t.primaryContrast : t.text, fontSize: t.textXs, fontWeight: '600', fontFamily: t.fontFamily }}>
-                          {DENSITY_OPTIONS[did].label}
-                        </Text>
-                      </Pressable>
-                    );
-                  })}
-                  {(['0.9', '1', '1.1', '1.2'] as FontScaleId[]).map((sc) => {
-                    const active = customTheme.fontScale === sc;
-                    return (
-                      <Pressable
-                        key={sc}
-                        role="button"
-                        aria-pressed={active}
-                        onPress={() => onCustomTheme({ ...customTheme, fontScale: sc })}
-                        style={{
-                          minHeight: 32,
-                          paddingHorizontal: 8,
-                          justifyContent: 'center',
-                          borderRadius: radiusPx,
-                          borderWidth: 1,
-                          borderColor: active ? t.primary : t.border,
-                          backgroundColor: active ? t.primarySoft : t.surface,
-                        }}
-                      >
-                        <Text style={{ color: active ? t.primaryContrast : t.text, fontSize: t.textXs, fontWeight: '600', fontFamily: t.fontMono }}>
-                          {Math.round(Number(sc) * 100)}%
-                        </Text>
-                      </Pressable>
-                    );
-                  })}
-                </View>
-              </View>
-            </View>
+        {customizerOpen || tab === 'theme' ? (
+          <View style={{ maxWidth: tab === 'parity' ? undefined : 1400, width: '100%', alignSelf: 'center' }}>
+            <GalleryThemeStudio customTheme={customTheme} onCustomTheme={onCustomTheme} />
           </View>
         ) : null}
 
-        {tab !== 'form' && tab !== 'parity' ? (
+        {tab !== 'form' && tab !== 'parity' && tab !== 'theme' ? (
           <View style={{ flexDirection: 'row', gap: 12, alignItems: 'center', flexWrap: 'wrap', maxWidth: 1400, width: '100%', alignSelf: 'center' }}>
             <TextInput
               value={query}
@@ -839,7 +438,12 @@ function Surface({
         ) : null}
       </View>
 
-      {tab === 'parity' ? (
+      {tab === 'theme' ? (
+        <View style={{ flex: 1, maxWidth: 1400, width: '100%', alignSelf: 'center', padding: 20, gap: 12 }}>
+          <Text role="heading" aria-level={2} style={{ color: t.text, fontSize: t.textXl, fontWeight: '700', fontFamily: t.fontFamily }}>Theme &amp; typography</Text>
+          <Text style={{ color: t.textMuted, fontSize: t.textMd, fontFamily: t.fontFamily }}>Theme, typography, density, and shape settings also update the main component gallery.</Text>
+        </View>
+      ) : tab === 'parity' ? (
         <ParityWorkbench radiusPx={radiusPx} />
       ) : tab === 'form' ? (
         <HarnessForm title="emr-react · Live OPD Clinical Form" />
@@ -870,7 +474,7 @@ function Surface({
             <Pressable
               role="button"
               onPress={() => {
-                void Linking.openURL('./lit/index.html');
+                void Linking.openURL(resolveSitePublicUrl('lit/index.html'));
               }}
               style={{
                 minHeight: 34,
@@ -1039,40 +643,7 @@ function Surface({
 }
 
 export function GalleryPage() {
-  const [scheme, setScheme] = useState<EmrColorScheme>('light');
-  const [customTheme, setCustomTheme] = useState<CustomThemeState>({
-    palette: 'clinical-slate',
-    fontStack: 'inter',
-    density: 'standard',
-    radius: 'standard',
-    fontScale: '1',
-    customBrandHex: '',
-  });
-
-  const overrides = useMemo((): Partial<EmrTokens> => {
-    const pal = PALETTE_PRESETS[customTheme.palette][scheme];
-    const font = FONT_STACKS[customTheme.fontStack];
-    const dens = DENSITY_OPTIONS[customTheme.density];
-    const scale = Number(customTheme.fontScale) || 1;
-    const hexValid = /^#[0-9a-fA-F]{6}$/.test(customTheme.customBrandHex.trim());
-    const customHex = hexValid ? customTheme.customBrandHex.trim() : undefined;
-
-    return {
-      ...pal,
-      ...(customHex ? { primary: customHex, primaryContrast: customHex, focus: customHex } : {}),
-      fontFamily: font.sans,
-      fontMono: font.mono,
-      controlHeight: dens.controlHeight,
-      compactHeight: dens.compactHeight,
-      text2xs: Math.round(11 * scale),
-      textXs: Math.round(12 * scale),
-      textSm: Math.round(13 * scale),
-      textMd: Math.round(14 * scale),
-      textLg: Math.round(16 * scale),
-      textXl: Math.round(20 * scale),
-      text2xl: Math.round(24 * scale),
-    };
-  }, [scheme, customTheme]);
+  const { scheme, setScheme, customTheme, setCustomTheme, overrides } = useGalleryTheme();
 
   useEffect(() => {
     if (typeof document === 'undefined') return;
@@ -1086,45 +657,7 @@ export function GalleryPage() {
     };
     ensureStylesheet('emr-lit-tokens-css', resolveSitePublicUrl('lit/emr.css'));
     ensureStylesheet('emr-lit-print-css', resolveSitePublicUrl('lit/emr-print.css'));
-
-    const root = document.documentElement;
-    root.classList.toggle('emr-theme-dark', scheme === 'dark');
-    root.classList.toggle('emr-theme-light', scheme === 'light');
-
-    const syncProp = (cssVar: string, value: string | undefined) => {
-      if (value) {
-        root.style.setProperty(cssVar, value);
-      } else {
-        root.style.removeProperty(cssVar);
-      }
-    };
-
-    syncProp('--emr-primary', overrides.primary);
-    syncProp('--emr-primary-hover', overrides.primaryHover);
-    syncProp('--emr-primary-contrast', overrides.primaryContrast);
-    syncProp('--emr-primary-soft', overrides.primarySoft);
-    syncProp('--emr-primary-border', overrides.primaryBorder);
-    syncProp('--emr-focus', overrides.focus);
-    syncProp('--emr-bg', overrides.background);
-    syncProp('--emr-surface', overrides.surface);
-    syncProp('--emr-surface-soft', overrides.surfaceSoft);
-    syncProp('--emr-surface-raised', overrides.surfaceRaised);
-    syncProp('--emr-border', overrides.border);
-    syncProp('--emr-text', overrides.text);
-    syncProp('--emr-text-muted', overrides.textMuted);
-    syncProp('--emr-font-family', overrides.fontFamily);
-    syncProp('--emr-font-mono', overrides.fontMono);
-    syncProp('--emr-control-height', overrides.controlHeight ? `${overrides.controlHeight}px` : undefined);
-    syncProp('--emr-compact-height', overrides.compactHeight ? `${overrides.compactHeight}px` : undefined);
-    syncProp('--emr-text-2xs', overrides.text2xs ? `${overrides.text2xs}px` : undefined);
-    syncProp('--emr-text-xs', overrides.textXs ? `${overrides.textXs}px` : undefined);
-    syncProp('--emr-text-sm', overrides.textSm ? `${overrides.textSm}px` : undefined);
-    syncProp('--emr-text-md', overrides.textMd ? `${overrides.textMd}px` : undefined);
-    syncProp('--emr-text-lg', overrides.textLg ? `${overrides.textLg}px` : undefined);
-    syncProp('--emr-text-xl', overrides.textXl ? `${overrides.textXl}px` : undefined);
-    syncProp('--emr-text-2xl', overrides.text2xl ? `${overrides.text2xl}px` : undefined);
-    root.style.setProperty('--emr-radius', `${RADIUS_OPTIONS[customTheme.radius].px}px`);
-  }, [scheme, overrides, customTheme.radius]);
+  }, []);
 
   return (
     <EmrThemeProvider scheme={scheme} overrides={overrides}>

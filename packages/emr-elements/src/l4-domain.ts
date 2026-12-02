@@ -105,21 +105,28 @@ const l4Styles = css`
   }
 `;
 
+const DOMAIN_CLINICAL_LIST_PRESETS = {
+  medication: { title: 'Medications', headingId: 'emr-medication-list-title' },
+  allergy: { title: 'Allergies', headingId: 'emr-allergy-list-title' },
+  chronicDisease: { title: 'Chronic diseases', headingId: 'emr-chronic-list-title' },
+  personalHistory: { title: 'Significant personal history', headingId: 'emr-history-list-title' },
+} as const;
+
 export class EmrMedicationListElement extends EmrClinicalListElement {
-  protected override defaultTitle = 'Medications';
-  protected override defaultHeadingId = 'emr-medication-list-title';
+  protected override defaultTitle = DOMAIN_CLINICAL_LIST_PRESETS.medication.title;
+  protected override defaultHeadingId = DOMAIN_CLINICAL_LIST_PRESETS.medication.headingId;
 }
 export class EmrAllergyListElement extends EmrClinicalListElement {
-  protected override defaultTitle = 'Allergies';
-  protected override defaultHeadingId = 'emr-allergy-list-title';
+  protected override defaultTitle = DOMAIN_CLINICAL_LIST_PRESETS.allergy.title;
+  protected override defaultHeadingId = DOMAIN_CLINICAL_LIST_PRESETS.allergy.headingId;
 }
 export class EmrChronicDiseaseListElement extends EmrClinicalListElement {
-  protected override defaultTitle = 'Chronic diseases';
-  protected override defaultHeadingId = 'emr-chronic-list-title';
+  protected override defaultTitle = DOMAIN_CLINICAL_LIST_PRESETS.chronicDisease.title;
+  protected override defaultHeadingId = DOMAIN_CLINICAL_LIST_PRESETS.chronicDisease.headingId;
 }
 export class EmrPersonalHistoryListElement extends EmrClinicalListElement {
-  protected override defaultTitle = 'Significant personal history';
-  protected override defaultHeadingId = 'emr-history-list-title';
+  protected override defaultTitle = DOMAIN_CLINICAL_LIST_PRESETS.personalHistory.title;
+  protected override defaultHeadingId = DOMAIN_CLINICAL_LIST_PRESETS.personalHistory.headingId;
 }
 
 export class EmrPatientBannerElement extends EmrLitElement {

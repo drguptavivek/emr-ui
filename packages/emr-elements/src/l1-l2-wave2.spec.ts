@@ -20,7 +20,7 @@ import {
   EmrImageViewerElement,
   EmrLikertElement,
   EmrMaskedInputElement,
-  EmrMenuElement,
+  EmrMenu,
   EmrOtpInputElement,
   EmrRadioGroupElement,
   EmrRangeSliderElement,
@@ -28,7 +28,7 @@ import {
   EmrSegmentedControlElement,
   EmrSelectElement,
   EmrSliderElement,
-  EmrSplitButtonElement,
+  EmrSplitButton,
   EmrTagInputElement,
   EmrToggleElement,
   EmrToggleGroupElement,
@@ -611,7 +611,7 @@ describe('Wave 2 Part 2 — 20 New Lit Custom Elements (19 L1 + 1 L2) & TypedFie
   });
 
   it('14, 15, 16, 17, 18 & 19. Menu, SplitButton, Accordion, Breadcrumbs, ColorPicker, and CopyButton', async () => {
-    const menu = document.createElement('emr-menu') as EmrMenuElement;
+    const menu = document.createElement('emr-menu') as EmrMenu;
     menu.open = true;
     menu.items = [
       { id: 'print', label: 'Print summary' },
@@ -625,18 +625,18 @@ describe('Wave 2 Part 2 — 20 New Lit Custom Elements (19 L1 + 1 L2) & TypedFie
     menu.shadowRoot?.querySelector<HTMLButtonElement>('[data-item-id="print"]')?.click();
     expect(selectedItems).toEqual(['print']);
 
-    const split = document.createElement('emr-split-button') as EmrSplitButtonElement;
+    const split = document.createElement('emr-split-button') as EmrSplitButton;
     split.label = 'Sign Order';
     split.items = [{ id: 'draft', label: 'Save as draft' }];
     host.appendChild(split);
     await split.updateComplete;
 
-    let primaryClicked = 0;
-    split.addEventListener('primaryClicked', () => {
-      primaryClicked += 1;
+    let splitClicked = 0;
+    split.addEventListener('clicked', () => {
+      splitClicked += 1;
     });
     split.shadowRoot?.querySelector<HTMLButtonElement>('[data-split-primary="true"]')?.click();
-    expect(primaryClicked).toBe(1);
+    expect(splitClicked).toBe(1);
 
     const acc = document.createElement('emr-accordion') as EmrAccordionElement;
     acc.items = [
@@ -757,8 +757,22 @@ describe('Wave 2 Part 2 — 20 New Lit Custom Elements (19 L1 + 1 L2) & TypedFie
 
     const tgChanges: (readonly string[])[] = [];
     tg.addEventListener('valuesChange', e => tgChanges.push((e as CustomEvent<readonly string[]>).detail));
-    tg.shadowRoot?.querySelector<HTMLButtonElement>('.clear-inline-btn')?.click();
+    const clear = tg.shadowRoot!.querySelector<HTMLButtonElement>('.clear-inline-btn')!;
+    expect(clear.disabled).toBe(false);
+    clear.click();
     expect(tgChanges[0]).toEqual(['sms']); // locked readOnly preserved
+
+    tg.values = ['sms'];
+    await tg.updateComplete;
+    expect(tg.shadowRoot!.querySelector('.clear-inline-btn')).toBe(clear);
+    expect(clear.disabled).toBe(true);
+    clear.click();
+    expect(tgChanges).toEqual([['sms']]);
+
+    tg.values = ['sms', 'portal'];
+    await tg.updateComplete;
+    expect(tg.shadowRoot!.querySelector('.clear-inline-btn')).toBe(clear);
+    expect(clear.disabled).toBe(false);
 
     // EmrTreeViewElement: roving tabindex + disabled row skip on ArrowDown + print attributes
     const tree = document.createElement('emr-tree-view') as EmrTreeViewElement;
@@ -949,8 +963,8 @@ describe('Wave 2 Part 2 — 20 New Lit Custom Elements (19 L1 + 1 L2) & TypedFie
   });
 
   it('verifies Wave 2 Batch D Stage 1 parity across Menu, SplitButton, Accordion, Breadcrumbs, ColorPicker & CopyButton', async () => {
-    // 14. EmrMenuElement: disabled item focus skip, typeahead, readOnly, canonical label/variant, EmrMenuItem payload
-    const menu = document.createElement('emr-menu') as EmrMenuElement;
+    // 14. EmrMenu: disabled item focus skip, typeahead, readOnly, canonical label/variant, EmrMenuItem payload
+    const menu = document.createElement('emr-menu') as EmrMenu;
     menu.label = 'Chart Actions';
     menu.triggerIcon = 'more-vertical';
     menu.variant = 'secondary';
@@ -964,7 +978,8 @@ describe('Wave 2 Part 2 — 20 New Lit Custom Elements (19 L1 + 1 L2) & TypedFie
     const trigger = menu.shadowRoot?.querySelector<HTMLButtonElement>('[data-menu-trigger="true"]')!;
     trigger.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
     await menu.updateComplete;
-    expect(menu.open).toBe(true);
+    expect(trigger.getAttribute('aria-expanded')).toBe('true');
+    expect(menu.shadowRoot?.querySelector('[role="menu"]')).toBeTruthy();
     const viewItem = menu.shadowRoot?.querySelector<HTMLButtonElement>('[data-item-id="view"]')!;
     const printItem = menu.shadowRoot?.querySelector<HTMLButtonElement>('[data-item-id="print"]')!;
     viewItem.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
@@ -977,16 +992,71 @@ describe('Wave 2 Part 2 — 20 New Lit Custom Elements (19 L1 + 1 L2) & TypedFie
     printItem.click();
     await menu.updateComplete;
     expect(menuSelected).toEqual([{ id: 'print', label: 'Print Summary', shortcut: '⌘P' }]);
-    expect(menu.open).toBe(false);
+    expect(trigger.getAttribute('aria-expanded')).toBe('false');
+    expect(menu.shadowRoot?.querySelector('[role="menu"]')).toBeNull();
 
     menu.readOnly = true;
     await menu.updateComplete;
     trigger.click();
     await menu.updateComplete;
-    expect(menu.open).toBe(false);
+    expect(trigger.disabled).toBe(false);
+    expect(trigger.getAttribute('aria-disabled')).toBe('true');
+    expect(trigger.getAttribute('aria-readonly')).toBeNull();
+    expect(trigger.getAttribute('aria-expanded')).toBe('false');
 
-    // 15. EmrSplitButtonElement: loading spinner, danger variant, size, readOnly, EmrMenuItem payload
-    const split = document.createElement('emr-split-button') as EmrSplitButtonElement;
+    const controlledMenu = document.createElement('emr-menu') as EmrMenu;
+    controlledMenu.label = 'Controlled actions';
+    controlledMenu.open = true;
+    controlledMenu.items = [{ id: 'save', label: 'Save encounter' }];
+    host.appendChild(controlledMenu);
+    await controlledMenu.updateComplete;
+    const controlledTrigger = controlledMenu.shadowRoot?.querySelector<HTMLButtonElement>('[data-menu-trigger="true"]')!;
+    const controlledItem = controlledMenu.shadowRoot?.querySelector<HTMLButtonElement>('[role="menuitem"]')!;
+    const openRequests: boolean[] = [];
+    controlledMenu.addEventListener('openChange', event => openRequests.push((event as CustomEvent<boolean>).detail));
+    controlledItem.focus();
+    controlledItem.click();
+    await controlledMenu.updateComplete;
+    expect(openRequests).toEqual([false]);
+    expect(controlledMenu.open).toBe(true);
+    expect(controlledTrigger.getAttribute('aria-expanded')).toBe('true');
+    expect(controlledMenu.shadowRoot?.querySelector('[role="menu"]')).toBeTruthy();
+    expect(controlledMenu.shadowRoot?.activeElement).toBe(controlledItem);
+
+    controlledMenu.open = false;
+    await controlledMenu.updateComplete;
+    expect(controlledTrigger.getAttribute('aria-expanded')).toBe('false');
+    expect(controlledMenu.shadowRoot?.activeElement).toBe(controlledTrigger);
+
+    controlledMenu.open = true;
+    await controlledMenu.updateComplete;
+    const reopenedControlledItem = controlledMenu.shadowRoot?.querySelector<HTMLButtonElement>('[role="menuitem"]')!;
+    reopenedControlledItem.focus();
+    reopenedControlledItem.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    await controlledMenu.updateComplete;
+    expect(openRequests).toEqual([false, false]);
+    expect(controlledMenu.open).toBe(true);
+    expect(controlledMenu.shadowRoot?.activeElement).toBe(reopenedControlledItem);
+
+    const outsideButton = document.createElement('button');
+    document.body.appendChild(outsideButton);
+    outsideButton.dispatchEvent(new Event('pointerdown', { bubbles: true, composed: true }));
+    outsideButton.focus();
+    await controlledMenu.updateComplete;
+    expect(openRequests).toEqual([false, false, false]);
+    expect(controlledMenu.open).toBe(true);
+    expect(controlledMenu.shadowRoot?.querySelector('[role="menu"]')).toBeTruthy();
+    expect(document.activeElement).toBe(outsideButton);
+    outsideButton.remove();
+
+    menu.readOnly = false;
+    menu.items = [];
+    await menu.updateComplete;
+    expect(trigger.disabled).toBe(false);
+    expect(trigger.getAttribute('aria-disabled')).toBe('true');
+
+    // 15. EmrSplitButton: loading spinner, danger variant, size, readOnly, EmrMenuItem payload
+    const split = document.createElement('emr-split-button') as EmrSplitButton;
     split.label = 'Void Order';
     split.variant = 'danger';
     split.size = 'lg';

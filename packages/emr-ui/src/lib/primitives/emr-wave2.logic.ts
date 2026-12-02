@@ -2268,6 +2268,43 @@ export function applyOtpSlotEdit(
 // 6. Menu, SplitButton, Accordion, Breadcrumbs, ColorPicker & CopyButton
 // ─────────────────────────────────────────────────────────────
 
+// Keep this pure helper aligned with the controller implementation. The Angular primitives are standalone.
+interface EmrMenuPlacementInput {
+  readonly anchor: { readonly left: number; readonly right: number; readonly top: number; readonly bottom: number };
+  readonly viewportWidth: number;
+  readonly viewportHeight: number;
+  readonly panelWidth: number;
+  readonly panelHeight: number;
+  readonly align: 'start' | 'end';
+  readonly rtl?: boolean;
+}
+
+export function getEmrMenuPlacement({
+  anchor,
+  viewportWidth,
+  viewportHeight,
+  panelWidth,
+  panelHeight,
+  align,
+  rtl = false,
+}: EmrMenuPlacementInput) {
+  const horizontalGutter = Math.min(8, Math.max(0, (viewportWidth - 1) / 2));
+  const verticalGutter = Math.min(8, Math.max(0, (viewportHeight - 1) / 2));
+  const gap = 4;
+  const width = Math.max(0, Math.min(320, Math.max(210, anchor.right - anchor.left, panelWidth), viewportWidth - 2 * horizontalGutter));
+  const alignmentLeft = (align === 'end') !== rtl ? anchor.right - width : anchor.left;
+  const left = Math.max(horizontalGutter, Math.min(alignmentLeft, viewportWidth - width - horizontalGutter));
+  const bottomEdge = viewportHeight - verticalGutter;
+  const belowTop = Math.max(verticalGutter, Math.min(anchor.bottom + gap, bottomEdge));
+  const aboveBottom = Math.max(verticalGutter, Math.min(anchor.top - gap, bottomEdge));
+  const belowSpace = bottomEdge - belowTop;
+  const aboveSpace = aboveBottom - verticalGutter;
+  const above = panelHeight > belowSpace && aboveSpace > belowSpace;
+  const maxHeight = above ? aboveSpace : belowSpace;
+  const top = above ? aboveBottom - Math.min(panelHeight, maxHeight) : belowTop;
+  return { top, left, width, maxHeight, above, bottom: viewportHeight - aboveBottom };
+}
+
 export function canOpenEmrMenu(params: {
   readonly disabled?: boolean;
   readonly readOnly?: boolean;

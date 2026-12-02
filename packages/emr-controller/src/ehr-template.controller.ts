@@ -7,6 +7,7 @@ import type {
 } from './clinical-form.models.js';
 import type { EmrGeneratedFieldDefinition } from './field-generator.models.js';
 import { validateFieldDefinition } from './field-generator.controller.js';
+import { fromGeneratedFieldDefinition } from './field-contract.adapters.js';
 import type {
   EhrTemplateControllerOptions,
   EhrTemplateDefinition,
@@ -45,6 +46,11 @@ function initialState(initial: EhrTemplateViewModel): EhrTemplateViewModel {
 }
 
 function fieldDefinition(field: EmrGeneratedFieldDefinition, id: string): ClinicalFieldDefinition {
+  const canonical = fromGeneratedFieldDefinition(field);
+  const fieldDefinition = {
+    ...canonical,
+    contract: { ...canonical.contract, linkId: id },
+  };
   return {
     id,
     label: field.label,
@@ -57,6 +63,7 @@ function fieldDefinition(field: EmrGeneratedFieldDefinition, id: string): Clinic
     precision: field.precision,
     rows: field.rows,
     options: field.options,
+    fieldDefinition,
   };
 }
 

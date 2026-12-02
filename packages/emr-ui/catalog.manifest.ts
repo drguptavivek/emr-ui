@@ -71,7 +71,7 @@ export const EMR_CATALOG: readonly EmrCatalogEntry[] = [
   // L1 primitives (21)
   // ---------------------------------------------------------------------
   {
-    id: 'EmrButtonComponent',
+    id: 'EmrButton',
     selector: 'emr-button',
     layer: 1,
     file: 'primitives/emr-button.component.ts',
@@ -134,7 +134,7 @@ export const EMR_CATALOG: readonly EmrCatalogEntry[] = [
     status: 'stable',
     summary: 'Paired numeric-value-plus-unit-select control for recording quantities such as weight or dosage.',
     stories: ['foundations-primitives--controls', 'emr-medications-order-composer--tablet-bd'],
-    dependsOn: [],
+    dependsOn: ['EmrSelectComponent'],
   },
   {
     id: 'EmrPairedInputComponent',
@@ -170,13 +170,24 @@ export const EMR_CATALOG: readonly EmrCatalogEntry[] = [
     dependsOn: [],
   },
   {
+    id: 'EmrRadioComponent',
+    selector: 'emr-radio',
+    layer: 1,
+    file: 'primitives/emr-radio.component.ts',
+    kind: 'component',
+    status: 'stable',
+    summary: 'One controlled radio option. Use a Radio Group to coordinate the options for one field.',
+    stories: ['foundations-building-blocks--radio-option'],
+    dependsOn: [],
+  },
+  {
     id: 'EmrRadioGroupComponent',
     selector: 'emr-radio-group',
-    layer: 1,
+    layer: 2,
     file: 'primitives/emr-choice.component.ts',
     kind: 'component',
     status: 'stable',
-    summary: 'Fieldset of mutually exclusive radio options rendered from an EmrOption array.',
+    summary: 'One record field with mutually exclusive radio options rendered from an EmrOption array.',
     stories: ['foundations-primitives--controls'],
     dependsOn: [],
   },
@@ -369,6 +380,7 @@ export const EMR_CATALOG: readonly EmrCatalogEntry[] = [
       'EmrSegmentedControlComponent',
       'EmrCheckboxGroupComponent',
       'EmrChipComponent',
+      'EmrSelectComponent',
       'EmrSearchSelectComponent',
       'EmrDateInputComponent',
       'EmrLikertComponent',
@@ -861,7 +873,7 @@ export const EMR_CATALOG: readonly EmrCatalogEntry[] = [
       'emr-medications-order-composer--with-validation-messages',
       'emr-medications-order-composer--mobile',
     ],
-    dependsOn: ['EmrBadgeComponent', 'EmrButtonComponent'],
+    dependsOn: ['EmrBadgeComponent', 'EmrButton'],
   },
 
 
@@ -1257,7 +1269,7 @@ export const EMR_CATALOG: readonly EmrCatalogEntry[] = [
       'emr-medications-reconciliation--error',
       'emr-medications-reconciliation--mobile',
     ],
-    dependsOn: ['EmrBadgeComponent', 'EmrButtonComponent', 'EmrStateMessageComponent'],
+    dependsOn: ['EmrSelectComponent', 'EmrBadgeComponent', 'EmrButton', 'EmrStateMessageComponent'],
   },
   {
     id: 'EmrWorkQueueComponent',
@@ -1279,7 +1291,7 @@ export const EMR_CATALOG: readonly EmrCatalogEntry[] = [
       'emr-scheduling-work-queue--hundred-cards',
       'emr-scheduling-work-queue--mobile',
     ],
-    dependsOn: ['EmrBadgeComponent', 'EmrButtonComponent', 'EmrTabsComponent'],
+    dependsOn: ['EmrBadgeComponent', 'EmrButton', 'EmrTabsComponent'],
   },
   {
     id: 'EmrImageTemplatePickerComponent',
@@ -1363,7 +1375,8 @@ export const EMR_CATALOG: readonly EmrCatalogEntry[] = [
   {
   id: 'EmrAttestationComponent',
   selector: 'emr-attestation',
-  layer: 2,
+  layer: 4,
+  categories: ['shared', 'encounter'],
   file: 'fields/emr-attestation.component.ts',
   kind: 'component',
   status: 'stable',
@@ -1825,7 +1838,7 @@ export const EMR_CATALOG: readonly EmrCatalogEntry[] = [
   {
     id: 'EmrBarChartComponent',
     selector: 'emr-bar-chart',
-    layer: 4,
+    layer: 3,
     categories: ['analytics'],
     file: 'domain/emr-records-and-charts.component.ts',
     kind: 'component',
@@ -1837,7 +1850,7 @@ export const EMR_CATALOG: readonly EmrCatalogEntry[] = [
   {
     id: 'EmrFunnelChartComponent',
     selector: 'emr-funnel-chart',
-    layer: 4,
+    layer: 3,
     categories: ['analytics'],
     file: 'domain/emr-records-and-charts.component.ts',
     kind: 'component',
@@ -1909,7 +1922,7 @@ export const EMR_CATALOG: readonly EmrCatalogEntry[] = [
   {
     id: 'EmrSheetComponent',
     selector: 'emr-sheet',
-    layer: 4,
+    layer: 1,
     categories: ['application'],
     file: 'domain/emr-mobile-and-web-shell.component.ts',
     kind: 'component',
@@ -1956,7 +1969,7 @@ export const EMR_CATALOG: readonly EmrCatalogEntry[] = [
       'emr-medications-prescribing-table--ophthalmic-taper',
       'emr-medications-prescribing-table--read-only',
     ],
-    dependsOn: ['EmrBadgeComponent', 'EmrButtonComponent'],
+    dependsOn: ['EmrBadgeComponent', 'EmrButton'],
   },
   {
     id: 'EmrPacsViewerComponent',
@@ -2020,7 +2033,7 @@ export const EMR_CATALOG: readonly EmrCatalogEntry[] = [
       'emr-encounter-summary-print--opd-prescription',
       'emr-encounter-summary-print--ipd-discharge-summary',
     ],
-    dependsOn: ['EmrButtonComponent'],
+    dependsOn: ['EmrButton'],
   },
   {
     id: 'EmrClinicalNoteWorkspaceComponent',
@@ -2050,7 +2063,7 @@ export const EMR_CATALOG: readonly EmrCatalogEntry[] = [
     dependsOn: [],
   },
   {
-    id: 'EmrIconButtonComponent',
+    id: 'EmrIconButton',
     selector: 'emr-icon-button',
     layer: 1,
     categories: ['shared'],
@@ -2548,7 +2561,7 @@ export const EMR_CATALOG: readonly EmrCatalogEntry[] = [
     dependsOn: [],
   },
   {
-    id: 'EmrMenuComponent',
+    id: 'EmrMenu',
     selector: 'emr-menu',
     layer: 1,
     categories: ['shared'],
@@ -2560,7 +2573,7 @@ export const EMR_CATALOG: readonly EmrCatalogEntry[] = [
     dependsOn: [],
   },
   {
-    id: 'EmrSplitButtonComponent',
+    id: 'EmrSplitButton',
     selector: 'emr-split-button',
     layer: 1,
     categories: ['shared'],

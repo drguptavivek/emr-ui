@@ -904,7 +904,7 @@ export function EmrSearchSelect({
                 </View>
                 <View style={styles.optionBody}>
                   <View style={styles.optionTopRow}>
-                    {renderHighlighted(option.label, [text, { fontWeight: fontWeight(t.weightBold) }])}
+                    {renderHighlighted(option.label, [text, { fontWeight: fontWeight(t.weightMedium) }])}
                     {option.code ? (
                       <View style={[styles.codeTag, { backgroundColor: t.surfaceSoft, borderColor: t.border }]}>
                         {renderHighlighted(option.code, {

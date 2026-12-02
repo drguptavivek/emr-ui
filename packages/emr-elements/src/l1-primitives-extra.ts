@@ -1,6 +1,7 @@
-import { html, css, nothing, type PropertyValues } from 'lit';
+import { html, css, svg, nothing, type PropertyValues } from 'lit';
 import { property, state } from 'lit/decorators.js';
 import { live } from 'lit/directives/live.js';
+import { resolveEmrIconButtonActionPreset, type EmrIconButtonAction } from '@drguptavivek/emr-controller';
 import {
   canClearEmrSegmentedControl,
   clearCheckboxGroupValue,
@@ -38,16 +39,29 @@ import {
 } from '@drguptavivek/emr-controller';
 import { EmrLitElement, defineEmrElement, emrShadowStyles } from './foundations.js';
 import { renderEmrSvgIcon, type EmrLitIconName } from './icons.js';
+import { resolveIconButtonGlyph } from './l1-icon-glyphs.generated.js';
+import { EmrButtonFormAction } from './l1-button-form-action.js';
 
 let l1ExtraIdSeq = 0;
 const nextL1ExtraId = (prefix: string): string => `${prefix}-${++l1ExtraIdSeq}`;
 
 const l1ExtraStyles = css`
   .icon-btn {
+    position: relative;
     width: var(--emr-control-height);
     min-width: 44px;
     min-height: 44px;
     padding: 0;
+  }
+  .icon-btn .emr-btn__label {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .icon-btn__fallback {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: var(--emr-text-md);
   }
   .icon-btn.emr-btn--sm {
     width: 44px;
@@ -56,6 +70,28 @@ const l1ExtraStyles = css`
   .icon-btn.emr-btn--lg {
     width: 48px;
     height: 48px;
+  }
+  .icon-btn.icon-btn--primitive:not(.emr-btn--lg) {
+    width: max(44px, var(--emr-control-height, 44px));
+    height: max(44px, var(--emr-control-height, 44px));
+  }
+  .icon-btn:focus {
+    outline: 2px solid var(--emr-focus);
+    outline-offset: -2px;
+  }
+  .icon-btn.emr-btn--danger {
+    border-color: var(--emr-danger);
+  }
+  .icon-btn.emr-btn--danger:hover:not(:disabled):not([aria-pressed="true"]),
+  .icon-btn.emr-btn--danger:active:not(:disabled):not([aria-pressed="true"]) {
+    border-color: var(--emr-danger-hover, var(--emr-danger));
+  }
+  .emr-btn.icon-btn[aria-pressed="true"] {
+    border-color: var(--emr-primary);
+  }
+  .icon-btn.emr-btn--ghost[aria-pressed="true"] {
+    background: var(--emr-primary-soft);
+    color: var(--emr-primary);
   }
 
   .segmented-track {
@@ -254,6 +290,11 @@ const l1ExtraStyles = css`
     -webkit-appearance: none;
     appearance: none;
   }
+  .input-bare[type="search"] {
+    padding-inline-start: 0;
+    font-variant-numeric: normal;
+    font-feature-settings: var(--emr-font-features, normal);
+  }
   .input-bare::-webkit-search-cancel-button,
   .input-bare::-webkit-search-decoration {
     -webkit-appearance: none;
@@ -289,11 +330,22 @@ const l1ExtraStyles = css`
     background: transparent;
     color: var(--emr-text);
   }
+  .password-reveal {
+    min-width: 56px;
+    color: var(--emr-text-muted);
+    font-weight: var(--emr-weight-bold);
+  }
   .textarea-footer {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 8px;
+  }
+  textarea.emr-control {
+    width: 100%;
+    max-width: 100%;
+    min-height: 88px;
+    resize: both;
   }
   .textarea-counter {
     color: var(--emr-text-muted);
@@ -389,6 +441,14 @@ const l1ExtraStyles = css`
     align-items: center;
     gap: 8px;
     flex-wrap: wrap;
+  }
+  .checkbox-group-actions .clear-inline-btn {
+    gap: 6px;
+    font-weight: var(--emr-weight-medium);
+  }
+  .checkbox-group-actions .clear-inline-btn:disabled {
+    opacity: 0.52;
+    cursor: not-allowed;
   }
   .checkbox-group-count {
     font-size: var(--emr-text-xs);
@@ -934,49 +994,100 @@ export class EmrTextareaElement extends EmrLitElement {
   }
 }
 
-/** 2. EmrIconButtonElement (`emr-icon-button`) */
-export class EmrIconButtonElement extends EmrLitElement {
+/** 2. EmrIconButton (`emr-icon-button`) */
+export class EmrIconButton extends EmrLitElement {
   static override styles = [emrShadowStyles, l1ExtraStyles];
 
-  private readonly fallbackId = nextL1ExtraId('emr-icon-button');
+  static formAssociated = true;
+  private readonly formInternals = this.attachInternals?.();
+  @state() private formDisabled = false;
 
   @property({ type: String }) controlId = '';
-  @property({ type: String }) override ariaLabel: string | null = '';
-  @property({ type: String }) icon = '';
-  @property({ type: String }) variant: 'primary' | 'secondary' | 'outline' | 'ghost' | 'danger' = 'ghost';
+  @property({ attribute: 'aria-label', reflect: true }) override ariaLabel: string | null = null;
+  @property({ type: String }) action?: EmrIconButtonAction;
+  @property({ type: String }) icon?: string;
+  @property({ type: String }) variant?: 'primary' | 'secondary' | 'outline' | 'ghost' | 'danger';
   @property({ type: String }) size: 'sm' | 'md' | 'lg' = 'md';
   @property({ type: Boolean }) pressed?: boolean;
   @property({ type: Boolean }) loading = false;
   @property({ type: Boolean }) disabled = false;
   @property({ type: String }) type: 'button' | 'submit' | 'reset' = 'button';
 
+  private readonly formAction = new EmrButtonFormAction(
+    this,
+    () => ({ type: this.type, disabled: this.buttonInert }),
+    () => this.emitActivation(),
+  );
+
+  formDisabledCallback(disabled: boolean): void {
+    this.formDisabled = disabled;
+  }
+
+  get form(): HTMLFormElement | null {
+    return this.formInternals?.form ?? null;
+  }
+
+  private get buttonInert(): boolean {
+    return this.disabled || this.loading || this.formDisabled;
+  }
+
+  private emitActivation(): void {
+    const action = this.action;
+    this.dispatchEvent(new CustomEvent('clicked', { bubbles: true, composed: true }));
+    if (action && resolveEmrIconButtonActionPreset(action)) {
+      this.dispatchEvent(new CustomEvent<EmrIconButtonAction>('actionRequested', {
+        detail: action,
+        bubbles: true,
+        composed: true,
+      }));
+    }
+  }
+
   override render() {
-    const id = this.controlId || this.fallbackId;
+    const preset = resolveEmrIconButtonActionPreset(this.action);
+    const icon = this.icon ?? preset?.icon;
+    const glyph = resolveIconButtonGlyph(icon);
+    const ariaLabel = this.ariaLabel?.trim() || preset?.label;
+    const variant = this.variant ?? preset?.variant ?? 'ghost';
+    const inert = this.buttonInert;
     const classes = [
       'emr-btn',
       'icon-btn',
-      this.variant !== 'primary' ? `emr-btn--${this.variant}` : '',
+      'icon-btn--primitive',
+      this.pressed && !inert ? 'emr-btn--pressed' : '',
+      variant !== 'primary' ? `emr-btn--${variant}` : '',
       this.size !== 'md' ? `emr-btn--${this.size}` : '',
     ].filter(Boolean).join(' ');
-    const iconSize = this.size === 'lg' ? 20 : 18;
+    const iconSize = this.size === 'sm' ? 16 : this.size === 'lg' ? 22 : 18;
 
     return html`<button
-      id=${id}
+      id=${this.controlId || nothing}
       part="button"
       type=${this.type}
       class=${classes}
-      aria-label=${this.ariaLabel || nothing}
+      aria-label=${ariaLabel || nothing}
       aria-pressed=${this.pressed === undefined ? nothing : String(this.pressed)}
       aria-busy=${this.loading ? 'true' : nothing}
-      ?disabled=${this.disabled || this.loading}
-      @click=${() => {
-        if (!this.disabled && !this.loading) {
-          this.dispatchEvent(new CustomEvent('clicked', { bubbles: true, composed: true }));
-        }
-      }}
+      ?disabled=${inert}
+      @click=${(event: MouseEvent) => this.formAction.activate(event)}
     >
-      ${this.icon ? renderEmrSvgIcon(this.icon as EmrLitIconName, iconSize) : nothing}
-      <slot></slot>
+      <span class="emr-btn__label">
+        <slot>
+          ${glyph ? svg`
+            <svg width=${iconSize} height=${iconSize} viewBox="0 0 24 24"
+              fill=${glyph.filled ? 'currentColor' : 'none'} stroke="currentColor"
+              stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"
+              aria-hidden="true" focusable="false">
+              ${glyph.paths.map(d => svg`<path d=${d}></path>`)}
+            </svg>` : icon ? html`<span class="icon-btn__fallback" aria-hidden="true">${icon}</span>` : nothing}
+        </slot>
+      </span>
+      ${this.loading ? html`
+        <svg aria-hidden="true" class="emr-btn__spinner" part="spinner" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="4">
+          <circle cx="16" cy="16" r="14" opacity="0.2"></circle>
+          <circle cx="16" cy="16" r="14" stroke-dasharray="80" stroke-dashoffset="60"></circle>
+        </svg>
+      ` : nothing}
     </button>`;
   }
 }
@@ -1374,7 +1485,7 @@ export class EmrPasswordInputElement extends EmrLitElement {
       />
       <button
         type="button"
-        class="input-affix-btn"
+        class="input-affix-btn password-reveal"
         aria-label=${this.revealed ? 'Hide password' : 'Show password'}
         aria-pressed=${String(this.revealed)}
         ?disabled=${this.disabled}
@@ -1382,7 +1493,6 @@ export class EmrPasswordInputElement extends EmrLitElement {
           if (!this.disabled) this.revealed = !this.revealed;
         }}
       >
-        ${renderEmrSvgIcon(this.revealed ? 'eye-off' : 'eye', 16)}
         <span>${this.revealed ? 'Hide' : 'Show'}</span>
       </button>
     </div>`;
@@ -1663,7 +1773,7 @@ export class EmrCheckboxGroupElement extends EmrLitElement {
     const hasClearable = this.options.some(
       (o) => selectedSet.has(o.value) && !isCheckboxOptionLocked(o)
     );
-    const showClear = this.clearable && !this.readOnly && !this.disabled && hasClearable;
+    const canClear = !this.readOnly && !this.disabled && hasClearable;
     const iconSize = this.size === 'sm' ? 11 : 12;
     const optionGroups = groupOptions(this.options);
     const variantCls =
@@ -1756,20 +1866,21 @@ export class EmrCheckboxGroupElement extends EmrLitElement {
     if (this.labelHidden) return group;
 
     return html`<div class="emr-field" part="field">
-      ${this.label || this.showSelectionCount || showClear
+      ${this.label || this.showSelectionCount || this.clearable
         ? html`<div class="checkbox-group-top">
             ${this.label
               ? html`<span class="emr-label">${this.label}${this.required ? html`<span class="emr-error" aria-hidden="true"> *</span>` : nothing}</span>`
               : html`<span></span>`}
-            ${this.showSelectionCount || showClear
+            ${this.showSelectionCount || this.clearable
               ? html`<div class="checkbox-group-actions">
                   ${this.showSelectionCount
                     ? html`<span class="checkbox-group-count">${formatCheckboxSelectionCount(current, this.maxSelections)}</span>`
                     : nothing}
-                  ${showClear
+                  ${this.clearable
                     ? html`<button
                         type="button"
                         class="clear-inline-btn"
+                        ?disabled=${!canClear}
                         aria-label=${`${this.clearLabel} ${this.label || 'selection'}`}
                         @click=${() => this.handleClear()}
                       >
@@ -2119,7 +2230,7 @@ export class EmrTooltipElement extends EmrLitElement {
       }}
     >
       <slot></slot>
-      ${visible ? html`<span id=${id} role="tooltip" class="tooltip-bubble">${this.content}</span>` : nothing}
+      ${visible ? html`<span id=${id} role="tooltip" part="tooltip" class="tooltip-bubble">${this.content}</span>` : nothing}
     </span>`;
   }
 }
@@ -2393,7 +2504,7 @@ export class EmrFileTriggerElement extends EmrLitElement {
 
 export function registerL1ExtraElements(): void {
   defineEmrElement('emr-textarea', EmrTextareaElement);
-  defineEmrElement('emr-icon-button', EmrIconButtonElement);
+  defineEmrElement('emr-icon-button', EmrIconButton);
   defineEmrElement('emr-segmented-control', EmrSegmentedControlElement);
   defineEmrElement('emr-search-input', EmrSearchInputElement);
   defineEmrElement('emr-password-input', EmrPasswordInputElement);

@@ -535,33 +535,23 @@ export class EmrMedicationReconciliationElement extends EmrModelElement<
                             <td>${this.medicine(row.left, m.leftLabel)}</td>
                             <td>${this.medicine(row.right, m.rightLabel)}</td>
                             <td>
-                              ${this.action('Select row', { type: 'rowSelected', rowId: row.id })}<label
-                                >Decision for
-                                ${row.left?.nameLabel ?? row.right?.nameLabel ?? 'medicine'}<select
-                                  ?disabled=${!!m.readOnly || !!row.readOnly}
-                                  @change=${(e: Event) => {
-                                    const value = (e.target as HTMLSelectElement).value;
-                                    if (!this.model?.readOnly && !row.readOnly && value)
-                                      this.send({
-                                        type: 'decisionChangeRequested',
-                                        path: row.path,
-                                        decision: value,
-                                      });
-                                  }}
-                                >
-                                  <option value="">Not decided</option>
-                                  ${row.decisionOptions.map(
-                                    (o) =>
-                                      html`<option
-                                        value=${o.value}
-                                        ?selected=${o.value === row.decision}
-                                        ?disabled=${!!o.disabled}
-                                      >
-                                        ${o.label}
-                                      </option>`,
-                                  )}
-                                </select></label
-                              >
+                              ${this.action('Select row', { type: 'rowSelected', rowId: row.id })}
+                              <emr-select
+                                .label=${`Decision for ${row.left?.nameLabel ?? row.right?.nameLabel ?? 'medicine'}`}
+                                .options=${row.decisionOptions}
+                                .value=${row.decision ?? null}
+                                placeholder="Not decided"
+                                ?disabled=${!!m.readOnly || !!row.readOnly}
+                                @valueChange=${(e: CustomEvent<unknown>) => {
+                                  const value = e.detail;
+                                  if (!this.model?.readOnly && !row.readOnly && typeof value === 'string' && value)
+                                    this.send({
+                                      type: 'decisionChangeRequested',
+                                      path: row.path,
+                                      decision: value,
+                                    });
+                                }}
+                              ></emr-select>
                               ${row.reasonRequired
                                 ? html`<label
                                     >Reason<textarea

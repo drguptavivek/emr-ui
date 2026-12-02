@@ -7,9 +7,8 @@ import type {
   EmrColorSwatch,
   EmrMenuItem,
 } from '@drguptavivek/emr-controller';
-import { type ComponentRef, type ReactNode, useEffect, useId, useRef, useState } from 'react';
+import { type ComponentRef, type ReactNode, type RefObject, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import {
-  ActivityIndicator,
   Platform,
   Pressable,
   StyleSheet,
@@ -19,12 +18,15 @@ import {
   type PressableStateCallbackType,
 } from 'react-native';
 import { isEmrIconName, SvgIcon } from './icons';
+import { ActionMenuViewport, useNativeActionMenuFocus } from './l1-native-action-menu';
+import { ButtonLoadingIndicator } from './l1-button-loading-indicator';
 import { FieldChrome, type FieldValidationLine } from './l1-field-chrome';
 import { webProps, type WebKeyEvent } from './l1-interactive-shared';
 import {
   canClearEmrColorPicker,
   canCopyEmrValue,
   canOpenEmrMenu,
+  getEmrMenuPlacement,
   canOpenEmrSplitMenu,
   canSelectEmrBreadcrumb,
   canSelectEmrMenuItem,
@@ -64,6 +66,58 @@ function focusNodeRef(node: unknown): void {
 function containsDomNode(container: unknown, target: unknown): boolean {
   const el = container as { contains?: (n: unknown) => boolean } | null | undefined;
   return Boolean(el && typeof el.contains === 'function' && el.contains(target));
+}
+
+function placeEmrMenu(anchor: HTMLElement, panel: HTMLElement, align: 'start' | 'end') {
+  const view = anchor.ownerDocument.defaultView;
+  return getEmrMenuPlacement({
+    anchor: anchor.getBoundingClientRect(),
+    viewportWidth: view?.innerWidth ?? 1280,
+    viewportHeight: view?.innerHeight ?? 800,
+    panelWidth: panel.scrollWidth,
+    panelHeight: panel.scrollHeight,
+    align,
+    rtl: view?.getComputedStyle(anchor).direction === 'rtl',
+  });
+}
+
+function useAnchoredMenuPosition(
+  anchorRef: RefObject<ComponentRef<typeof View> | null>,
+  panelRef: RefObject<ComponentRef<typeof View> | null>,
+  open: boolean,
+  align: 'start' | 'end',
+): ReturnType<typeof placeEmrMenu> | null {
+  const [placement, setPlacement] = useState<ReturnType<typeof placeEmrMenu> | null>(null);
+  useLayoutEffect(() => {
+    if (!open || Platform.OS !== 'web' || typeof window === 'undefined') {
+      setPlacement(null);
+      return;
+    }
+    const place = () => {
+      const anchor = anchorRef.current as unknown as HTMLElement | null;
+      const panel = panelRef.current as unknown as HTMLElement | null;
+      if (!anchor || !panel) return;
+      const next = placeEmrMenu(anchor, panel, align);
+      setPlacement(previous =>
+        previous && previous.top === next.top && previous.left === next.left &&
+          previous.width === next.width && previous.maxHeight === next.maxHeight
+          ? previous
+          : next,
+      );
+    };
+    place();
+    window.addEventListener('resize', place);
+    window.addEventListener('scroll', place, true);
+    const panel = panelRef.current as unknown as HTMLElement | null;
+    const observer = typeof ResizeObserver === 'undefined' || !panel ? null : new ResizeObserver(place);
+    if (observer && panel) observer.observe(panel);
+    return () => {
+      window.removeEventListener('resize', place);
+      window.removeEventListener('scroll', place, true);
+      observer?.disconnect();
+    };
+  }, [align, anchorRef, open, panelRef]);
+  return placement;
 }
 
 function renderOptionalSvgIcon(name: string | undefined, size: number, color: string) {
@@ -134,8 +188,43 @@ export function EmrMenu({
 
   const containerRef = useRef<ComponentRef<typeof View> | null>(null);
   const triggerRef = useRef<ComponentRef<typeof Pressable> | null>(null);
+  const menuSurfaceRef = useRef<ComponentRef<typeof View> | null>(null);
   const itemRefs = useRef<Array<unknown>>([]);
   const focusWithinRef = useRef(false);
+  const pointerDismissPendingRef = useRef(false);
+  const tabDismissPendingRef = useRef(false);
+  const pointerDismissTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const restoreFocusOnAcceptedCloseRef = useRef(false);
+  const pendingOpenFocusIndexRef = useRef<number | null>(null);
+  const previousOpenRef = useRef(isOpen);
+  const isOpenRef = useRef(isOpen);
+  isOpenRef.current = isOpen;
+  useEffect(() => {
+    const wasOpen = previousOpenRef.current;
+    previousOpenRef.current = isOpen;
+    if (!wasOpen && isOpen && pendingOpenFocusIndexRef.current !== null && Platform.OS === 'web') {
+      const index = pendingOpenFocusIndexRef.current;
+      pendingOpenFocusIndexRef.current = null;
+      const trigger = triggerRef.current as unknown as HTMLElement | null;
+      if (trigger && trigger.ownerDocument.activeElement === trigger) {
+        focusNodeRef(itemRefs.current[index]);
+      }
+    }
+    if (wasOpen && !isOpen && restoreFocusOnAcceptedCloseRef.current && Platform.OS === 'web') {
+      restoreFocusOnAcceptedCloseRef.current = false;
+      focusNodeRef(triggerRef.current);
+    }
+  }, [isOpen]);
+  const nativeFocus = useNativeActionMenuFocus(onFocused, onBlurred);
+  const menuPlacement = useAnchoredMenuPosition(containerRef, menuSurfaceRef, isOpen, align);
+
+  useLayoutEffect(() => {
+    if (Platform.OS !== 'web') return;
+    const trigger = triggerRef.current as unknown as HTMLElement | null;
+    if (!trigger) return;
+    if (disabled || readOnly || items.length === 0) trigger.setAttribute('aria-disabled', 'true');
+    else trigger.removeAttribute('aria-disabled');
+  }, [disabled, items.length, readOnly]);
 
   const setMenuOpen = (next: boolean) => {
     if (next && !canOpen) return;
@@ -147,34 +236,52 @@ export function EmrMenu({
     }
   };
 
+  const closeAndRestoreFocus = () => {
+    if (Platform.OS === 'web') restoreFocusOnAcceptedCloseRef.current = true;
+    setMenuOpen(false);
+  };
+
   useEffect(() => {
     if (!isOpen || Platform.OS !== 'web' || typeof document === 'undefined') return;
     const onPointerDown = (ev: Event) => {
       if (!containsDomNode(containerRef.current, ev.target)) {
+        restoreFocusOnAcceptedCloseRef.current = false;
+        pointerDismissPendingRef.current = true;
+        if (pointerDismissTimerRef.current) clearTimeout(pointerDismissTimerRef.current);
+        pointerDismissTimerRef.current = setTimeout(() => {
+          pointerDismissPendingRef.current = false;
+          pointerDismissTimerRef.current = null;
+        }, 0);
         setMenuOpen(false);
       }
     };
     document.addEventListener('pointerdown', onPointerDown, true);
-    return () => document.removeEventListener('pointerdown', onPointerDown, true);
+    return () => {
+      document.removeEventListener('pointerdown', onPointerDown, true);
+      if (pointerDismissTimerRef.current) clearTimeout(pointerDismissTimerRef.current);
+    };
   });
 
   const handleSelectItem = (item: EmrMenuItem) => {
     if (!canSelectEmrMenuItem(item, disabled, readOnly)) return;
-    onItemSelected?.(item);
-    onSelect?.(item.id, item);
-    setMenuOpen(false);
-    if (Platform.OS === 'web') {
-      setTimeout(() => focusNodeRef(triggerRef.current), 0);
-    }
+    closeAndRestoreFocus();
+    if (onItemSelected) onItemSelected(item);
+    else onSelect?.(item.id, item);
   };
 
   const openAndFocus = (edge: 'Home' | 'End') => {
     if (!canOpen) return;
-    setMenuOpen(true);
+    restoreFocusOnAcceptedCloseRef.current = false;
     const targetIdx = moveEmrMenuFocusIndex(items, -1, edge);
-    if (targetIdx >= 0 && Platform.OS === 'web') {
-      setTimeout(() => focusNodeRef(itemRefs.current[targetIdx]), 0);
+    if (Platform.OS === 'web') {
+      pendingOpenFocusIndexRef.current = targetIdx >= 0 ? targetIdx : null;
+      if (isOpen) {
+        pendingOpenFocusIndexRef.current = null;
+        if (targetIdx >= 0) focusNodeRef(itemRefs.current[targetIdx]);
+        return;
+      }
     }
+    setMenuOpen(true);
   };
 
   const handleFocusIn = () => {
@@ -186,6 +293,17 @@ export function EmrMenu({
 
   const handleFocusOut = (ev: { relatedTarget?: unknown }) => {
     if (ev.relatedTarget && containsDomNode(containerRef.current, ev.relatedTarget)) return;
+    pendingOpenFocusIndexRef.current = null;
+    if (pointerDismissPendingRef.current) {
+      pointerDismissPendingRef.current = false;
+      if (pointerDismissTimerRef.current) clearTimeout(pointerDismissTimerRef.current);
+      pointerDismissTimerRef.current = null;
+    } else if (tabDismissPendingRef.current) {
+      // The Tab handler owns the single dismissal request for this focus transition.
+    } else if (isOpen) {
+      restoreFocusOnAcceptedCloseRef.current = false;
+      setMenuOpen(false);
+    }
     if (focusWithinRef.current) {
       focusWithinRef.current = false;
       onBlurred?.();
@@ -198,6 +316,8 @@ export function EmrMenu({
   return (
     <View
       ref={containerRef}
+      collapsable={false}
+      nativeID={Platform.OS === 'web' ? undefined : id}
       style={[
         styles.menuContainer,
         Platform.OS === 'web' && isOpen ? ({ zIndex: 70 } as object) : null,
@@ -210,9 +330,10 @@ export function EmrMenu({
     >
       <Pressable
         ref={triggerRef}
+        {...nativeFocus}
         accessibilityRole="button"
         accessibilityLabel={ariaLabel ?? (resolvedLabel || 'Actions')}
-        accessibilityState={{ expanded: isOpen, disabled }}
+        accessibilityState={{ expanded: isOpen, disabled: disabled || readOnly || items.length === 0 }}
         disabled={disabled}
         onPress={() => {
           if (canOpen) setMenuOpen(!isOpen);
@@ -220,10 +341,15 @@ export function EmrMenu({
         {...webProps({
           id: `${id}-trigger`,
           'aria-haspopup': 'menu',
+          'aria-expanded': isOpen,
           'aria-controls': `${id}-menu`,
-          'aria-readonly': readOnly || undefined,
+          'aria-disabled': disabled || readOnly || items.length === 0 || undefined,
           onKeyDown: (e: WebKeyEvent) => {
-            if (e.key === 'ArrowDown') {
+            if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') {
+              e.preventDefault();
+              if (isOpen) setMenuOpen(false);
+              else openAndFocus('Home');
+            } else if (e.key === 'ArrowDown') {
               e.preventDefault();
               openAndFocus('Home');
             } else if (e.key === 'ArrowUp') {
@@ -287,140 +413,165 @@ export function EmrMenu({
       </Pressable>
 
       {isOpen ? (
-        <View
-          style={[
-            styles.menuSurface,
-            Platform.OS === 'web'
-              ? ({
-                  position: 'absolute',
-                  top: '100%',
-                  marginTop: 4,
-                  zIndex: 70,
-                  maxWidth: 320,
-                  ...(align === 'end' ? { right: 0 } : { left: 0 }),
-                } as object)
-              : null,
-            {
-              backgroundColor: t.surface,
-              borderColor: t.border,
-              borderRadius: 10,
-            },
-          ]}
-          {...webProps({
-            id: `${id}-menu`,
-            role: 'menu',
-            'aria-labelledby': `${id}-trigger`,
-            'aria-label': ariaLabel ?? (resolvedLabel || 'Menu'),
-            onKeyDown: (e: WebKeyEvent) => {
-              if (e.key === 'Escape') {
-                e.preventDefault();
-                setMenuOpen(false);
-                focusNodeRef(triggerRef.current);
-              } else if (e.key === 'Tab') {
-                setMenuOpen(false);
-              }
-            },
-          })}
+        <ActionMenuViewport
+          anchorRef={containerRef}
+          label={ariaLabel ?? (resolvedLabel || 'Menu')}
+          align={align}
+          itemCount={items.length}
+          panelStyle={[styles.menuSurface, { backgroundColor: t.surface, borderColor: t.border, borderRadius: t.radius }]}
+          onDismissRequested={() => setMenuOpen(false)}
         >
-          {items.map((item, idx) => {
-            const isDanger = item.tone === 'danger';
-            return (
-              <View key={item.id}>
-                {item.dividerBefore ? (
-                  <View style={[styles.menuDivider, { backgroundColor: t.border }]} />
-                ) : null}
-                <Pressable
-                  ref={(el: unknown) => {
-                    itemRefs.current[idx] = el;
-                  }}
-                  accessibilityRole="menuitem"
-                  accessibilityState={{ disabled: Boolean(item.disabled) }}
-                  disabled={item.disabled}
-                  onPress={() => handleSelectItem(item)}
-                  {...webProps({
-                    'aria-disabled': item.disabled || undefined,
-                    onKeyDown: (e: WebKeyEvent & { ctrlKey?: boolean; metaKey?: boolean; altKey?: boolean }) => {
-                      if (
-                        e.key === 'ArrowDown' ||
-                        e.key === 'ArrowUp' ||
-                        e.key === 'Home' ||
-                        e.key === 'End'
-                      ) {
-                        const nextIdx = moveEmrMenuFocusIndex(items, idx, e.key);
-                        if (nextIdx >= 0) {
-                          e.preventDefault();
-                          focusNodeRef(itemRefs.current[nextIdx]);
+          <View
+            ref={menuSurfaceRef}
+            style={Platform.OS === 'web' ? [
+              styles.menuSurface,
+              menuPlacement ? {
+                position: 'fixed',
+                top: menuPlacement.top,
+                left: menuPlacement.left,
+                width: menuPlacement.width,
+                maxHeight: menuPlacement.maxHeight,
+                overflowY: 'auto',
+                zIndex: 70,
+              } as object : {
+                position: 'absolute',
+                top: '100%',
+                marginTop: 4,
+                zIndex: 70,
+                maxWidth: 320,
+                ...(align === 'end' ? { right: 0 } : { left: 0 }),
+              },
+              {
+                backgroundColor: t.surface,
+                borderColor: t.border,
+                borderRadius: t.radius,
+                boxShadow: 'var(--emr-shadow, 0 8px 24px rgba(15, 23, 42, 0.09))',
+              },
+            ] : undefined}
+            {...webProps({
+              id: `${id}-menu`,
+              role: 'menu',
+              'aria-labelledby': `${id}-trigger`,
+              'aria-label': ariaLabel ?? (resolvedLabel || 'Menu'),
+              onKeyDown: (e: WebKeyEvent) => {
+                if (e.key === 'Escape') {
+                  e.preventDefault();
+                  closeAndRestoreFocus();
+              } else if (e.key === 'Tab') {
+                restoreFocusOnAcceptedCloseRef.current = false;
+                tabDismissPendingRef.current = true;
+                setTimeout(() => {
+                  tabDismissPendingRef.current = false;
+                  if (isOpenRef.current) setMenuOpen(false);
+                }, 0);
+                }
+              },
+            })}
+          >
+            {items.map((item, idx) => {
+              const isDanger = item.tone === 'danger';
+              return (
+                <View key={item.id}>
+                  {item.dividerBefore ? (
+                    <View style={[styles.menuDivider, { backgroundColor: t.border }]} {...webProps({ role: 'separator' })} />
+                  ) : null}
+                  <Pressable
+                    ref={(el: unknown) => {
+                      itemRefs.current[idx] = el;
+                    }}
+                    {...nativeFocus}
+                    accessibilityRole="menuitem"
+                    accessibilityState={{ disabled: Boolean(item.disabled) }}
+                    disabled={item.disabled}
+                    onPress={() => handleSelectItem(item)}
+                    {...webProps({
+                      'aria-disabled': item.disabled || undefined,
+                      tabIndex: -1,
+                      onKeyDown: (e: WebKeyEvent & { ctrlKey?: boolean; metaKey?: boolean; altKey?: boolean }) => {
+                        if (
+                          e.key === 'ArrowDown' ||
+                          e.key === 'ArrowUp' ||
+                          e.key === 'Home' ||
+                          e.key === 'End'
+                        ) {
+                          const nextIdx = moveEmrMenuFocusIndex(items, idx, e.key);
+                          if (nextIdx >= 0) {
+                            e.preventDefault();
+                            focusNodeRef(itemRefs.current[nextIdx]);
+                          }
+                          return;
                         }
-                        return;
-                      }
-                      if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
-                        const matchIdx = findEmrMenuTypeaheadIndex(items, e.key, idx);
-                        if (matchIdx >= 0) {
-                          e.preventDefault();
-                          focusNodeRef(itemRefs.current[matchIdx]);
+                        if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
+                          const matchIdx = findEmrMenuTypeaheadIndex(items, e.key, idx);
+                          if (matchIdx >= 0) {
+                            e.preventDefault();
+                            focusNodeRef(itemRefs.current[matchIdx]);
+                          }
                         }
-                      }
-                    },
-                  })}
-                  style={({ hovered, focused }: PressState) => [
-                    styles.menuItemRow,
-                    focusRing(t, focused),
-                    {
-                      backgroundColor: hovered && !item.disabled ? t.surfaceRaised : 'transparent',
-                      opacity: item.disabled ? 0.48 : 1,
-                    },
-                  ]}
-                >
-                  <View style={styles.menuItemLead}>
-                    {item.icon && isEmrIconName(item.icon) ? (
-                      <View style={{ paddingTop: 2 }}>
-                        <SvgIcon
-                          name={item.icon}
-                          size={15}
-                          color={isDanger ? t.danger : t.text}
-                        />
-                      </View>
-                    ) : null}
-                    <View style={{ flex: 1, gap: 2 }}>
-                      <Text
-                        style={{
-                          fontSize: t.textSm,
-                          fontWeight: fontWeight(t.weightMedium),
-                          color: isDanger ? t.danger : t.text,
-                          fontFamily: fontFamily(t),
-                        }}
-                      >
-                        {item.label}
-                      </Text>
-                      {item.description ? (
+                      },
+                    })}
+                    style={({ hovered, focused }: PressState) => [
+                      styles.menuItemRow,
+                      focusRing(t, focused),
+                      {
+                        backgroundColor: hovered && !item.disabled ? t.surfaceRaised : 'transparent',
+                        borderRadius: Math.max(0, t.radius - 1),
+                        opacity: item.disabled ? 0.48 : 1,
+                      },
+                    ]}
+                  >
+                    <View style={styles.menuItemLead}>
+                      {item.icon && isEmrIconName(item.icon) ? (
+                        <View style={{ paddingTop: 2 }}>
+                          <SvgIcon
+                            name={item.icon}
+                            size={15}
+                            color={isDanger ? t.danger : t.text}
+                          />
+                        </View>
+                      ) : null}
+                      <View style={{ flex: 1, gap: 2 }}>
                         <Text
                           style={{
-                            fontSize: t.textXs,
-                            color: t.textMuted,
+                            fontSize: t.textSm,
+                            fontWeight: fontWeight(t.weightMedium),
+                            color: isDanger ? t.danger : t.text,
                             fontFamily: fontFamily(t),
                           }}
                         >
-                          {item.description}
+                          {item.label}
                         </Text>
-                      ) : null}
+                        {item.description ? (
+                          <Text
+                            style={{
+                              fontSize: t.textXs,
+                              color: t.textMuted,
+                              fontFamily: fontFamily(t),
+                            }}
+                          >
+                            {item.description}
+                          </Text>
+                        ) : null}
+                      </View>
                     </View>
-                  </View>
-                  {item.shortcut ? (
-                    <Text
-                      style={{
-                        fontSize: t.text2xs,
-                        color: t.textMuted,
-                        fontFamily: monoFont,
-                      }}
-                    >
-                      {item.shortcut}
-                    </Text>
-                  ) : null}
-                </Pressable>
-              </View>
-            );
-          })}
-        </View>
+                    {item.shortcut ? (
+                      <Text
+                        style={{
+                          fontSize: t.text2xs,
+                          color: t.textMuted,
+                          fontFamily: monoFont,
+                        }}
+                        {...webProps({ 'aria-hidden': true })}
+                      >
+                        {item.shortcut}
+                      </Text>
+                    ) : null}
+                  </Pressable>
+                </View>
+              );
+            })}
+          </View>
+        </ActionMenuViewport>
       ) : null}
     </View>
   );
@@ -486,12 +637,50 @@ export function EmrSplitButton({
   const monoFont = Platform.OS === 'web' ? t.fontMono : undefined;
 
   const containerRef = useRef<ComponentRef<typeof View> | null>(null);
+  const primaryRef = useRef<ComponentRef<typeof Pressable> | null>(null);
   const toggleRef = useRef<ComponentRef<typeof Pressable> | null>(null);
   const itemRefs = useRef<Array<unknown>>([]);
   const focusWithinRef = useRef(false);
+  const focusToggleAfterCloseRef = useRef(false);
+  const pendingKeyboardOpenRef = useRef<{ edge: 'Home' | 'End'; toggle: unknown } | null>(null);
+  const pointerDismissPendingRef = useRef(false);
+  const tabDismissPendingRef = useRef(false);
+  const dismissTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const menuPanelRef = useRef<ComponentRef<typeof View> | null>(null);
+  const menuPlacement = useAnchoredMenuPosition(containerRef, menuPanelRef, menuOpen, align);
+  const nativeFocus = useNativeActionMenuFocus(onFocused, onBlurred);
 
-  const setMenuOpen = (next: boolean) => {
+  useLayoutEffect(() => {
+    if (Platform.OS !== 'web') return;
+    const primary = primaryRef.current as unknown as HTMLElement | null;
+    const toggle = toggleRef.current as unknown as HTMLElement | null;
+    const syncDisabledState = (element: HTMLElement | null, isDisabled: boolean) => {
+      if (!element) return;
+      if (isDisabled) element.setAttribute('aria-disabled', 'true');
+      else element.removeAttribute('aria-disabled');
+    };
+    syncDisabledState(primary, !canPrimary);
+    syncDisabledState(toggle, !canMenu);
+  }, [canMenu, canPrimary, id]);
+
+  useLayoutEffect(() => {
+    if (!menuOpen || Platform.OS !== 'web') return;
+    const pending = pendingKeyboardOpenRef.current;
+    if (!pending) return;
+    pendingKeyboardOpenRef.current = null;
+    const toggle = pending.toggle as HTMLElement | null;
+    if (toggle && toggle.ownerDocument.activeElement === toggle) {
+      const targetIdx = moveEmrMenuFocusIndex(items, -1, pending.edge);
+      focusNodeRef(itemRefs.current[targetIdx]);
+    }
+  }, [items, menuOpen]);
+
+  const setMenuOpen = (next: boolean, keepKeyboardIntent = false) => {
     if (next && !canMenu) return;
+    if (next) {
+      focusToggleAfterCloseRef.current = false;
+      if (!keepKeyboardIntent) pendingKeyboardOpenRef.current = null;
+    }
     if (open === undefined) {
       setUncontrolledOpen(next);
     }
@@ -501,23 +690,42 @@ export function EmrSplitButton({
   };
 
   useEffect(() => {
-    if (!menuOpen || Platform.OS !== 'web' || typeof document === 'undefined') return;
+    if (Platform.OS !== 'web' || typeof document === 'undefined') return;
     const onPointerDown = (ev: Event) => {
       if (!containsDomNode(containerRef.current, ev.target)) {
-        setMenuOpen(false);
+        pendingKeyboardOpenRef.current = null;
+        focusToggleAfterCloseRef.current = false;
+        if (menuOpen) {
+          pointerDismissPendingRef.current = true;
+          if (dismissTimerRef.current) clearTimeout(dismissTimerRef.current);
+          dismissTimerRef.current = setTimeout(() => {
+            pointerDismissPendingRef.current = false;
+            dismissTimerRef.current = null;
+          }, 0);
+          setMenuOpen(false);
+        }
       }
     };
     document.addEventListener('pointerdown', onPointerDown, true);
-    return () => document.removeEventListener('pointerdown', onPointerDown, true);
+    return () => {
+      document.removeEventListener('pointerdown', onPointerDown, true);
+      if (dismissTimerRef.current) clearTimeout(dismissTimerRef.current);
+      dismissTimerRef.current = null;
+      pointerDismissPendingRef.current = false;
+    };
   });
+
+  useEffect(() => {
+    if (!menuOpen && focusToggleAfterCloseRef.current) {
+      focusToggleAfterCloseRef.current = false;
+      focusNodeRef(toggleRef.current);
+    }
+  }, [menuOpen]);
 
   const openAndFocus = (edge: 'Home' | 'End') => {
     if (!canMenu) return;
-    setMenuOpen(true);
-    const targetIdx = moveEmrMenuFocusIndex(items, -1, edge);
-    if (targetIdx >= 0 && Platform.OS === 'web') {
-      setTimeout(() => focusNodeRef(itemRefs.current[targetIdx]), 0);
-    }
+    pendingKeyboardOpenRef.current = { edge, toggle: toggleRef.current };
+    setMenuOpen(true, true);
   };
 
   const handleFocusIn = () => {
@@ -529,6 +737,17 @@ export function EmrSplitButton({
 
   const handleFocusOut = (ev: { relatedTarget?: unknown }) => {
     if (ev.relatedTarget && containsDomNode(containerRef.current, ev.relatedTarget)) return;
+    pendingKeyboardOpenRef.current = null;
+    if (pointerDismissPendingRef.current) {
+      pointerDismissPendingRef.current = false;
+      if (dismissTimerRef.current) clearTimeout(dismissTimerRef.current);
+      dismissTimerRef.current = null;
+    } else if (tabDismissPendingRef.current) {
+      // The Tab handler owns the single close request for this focus transition.
+    } else if (menuOpen) {
+      focusToggleAfterCloseRef.current = false;
+      setMenuOpen(false);
+    }
     if (focusWithinRef.current) {
       focusWithinRef.current = false;
       onBlurred?.();
@@ -536,14 +755,18 @@ export function EmrSplitButton({
   };
 
   const height = Math.max(44, size === 'lg' ? 48 : t.controlHeight);
-  const padX = size === 'sm' ? 12 : size === 'lg' ? 20 : 14;
+  // Match the shared web button tokens; the caret segment already has its own fixed padding.
+  const padX = size === 'sm' ? 13 : size === 'lg' ? 21 : 17;
   const textSize = size === 'sm' ? t.textSm : size === 'lg' ? t.textLg : t.textMd;
   const basePalette = resolveButtonPalette(t, variant as EmrButtonVariant, false);
   const inert = Boolean(disabled || loading);
+  const segmentRadius = Math.max(0, t.radius - 1);
 
   return (
     <View
       ref={containerRef}
+      collapsable={false}
+      nativeID={Platform.OS === 'web' ? undefined : id}
       style={[
         styles.splitWrap,
         Platform.OS === 'web' && menuOpen ? ({ zIndex: 70 } as object) : null,
@@ -561,25 +784,30 @@ export function EmrSplitButton({
           styles.splitButtonBar,
           {
             borderColor: basePalette.borderColor,
-            borderRadius: 8,
+            borderRadius: t.radius,
             opacity: disabled ? 0.55 : 1,
           },
         ]}
       >
         <Pressable
+          ref={primaryRef}
           accessibilityRole="button"
           accessibilityLabel={label}
-          accessibilityState={{ disabled: inert, busy: loading }}
+          accessibilityState={{ disabled: !canPrimary, busy: loading }}
+          {...nativeFocus}
           disabled={inert}
           onPress={() => {
             if (!canPrimary) return;
+            pendingKeyboardOpenRef.current = null;
+            focusToggleAfterCloseRef.current = false;
             setMenuOpen(false);
-            onClicked?.();
-            onPress?.();
+            if (onClicked) onClicked();
+            else onPress?.();
           }}
           {...webProps({
             id: `${id}-primary`,
-            'aria-readonly': readOnly || undefined,
+            'aria-label': label,
+            tabIndex: readOnly && !inert ? 0 : undefined,
             'aria-busy': loading || undefined,
           })}
           style={({ pressed, hovered, focused }: PressState) => {
@@ -592,6 +820,8 @@ export function EmrSplitButton({
               styles.splitPrimaryHit,
               focusRing(t, focused),
               {
+                borderTopLeftRadius: segmentRadius,
+                borderBottomLeftRadius: segmentRadius,
                 backgroundColor: pal.backgroundColor,
                 minHeight: height,
                 paddingHorizontal: padX,
@@ -606,19 +836,21 @@ export function EmrSplitButton({
               Boolean((pressed || hovered) && canPrimary),
             );
             return (
-              <View style={styles.splitPrimaryInner}>
-                {loading ? <ActivityIndicator size="small" color={pal.textColor} /> : null}
-                <Text
-                  style={{
-                    fontSize: textSize,
-                    fontWeight: fontWeight(t.weightBold),
-                    color: pal.textColor,
-                    fontFamily: fontFamily(t),
-                  }}
-                >
-                  {label}
-                </Text>
-              </View>
+              <>
+                <View style={[styles.splitPrimaryInner, loading && { opacity: 0 }]}>
+                  <Text
+                    style={{
+                      fontSize: textSize,
+                      fontWeight: fontWeight(t.weightBold),
+                      color: pal.textColor,
+                      fontFamily: fontFamily(t),
+                    }}
+                  >
+                    {label}
+                  </Text>
+                </View>
+                {loading ? <ButtonLoadingIndicator color={pal.textColor} /> : null}
+              </>
             );
           }}
         </Pressable>
@@ -634,18 +866,24 @@ export function EmrSplitButton({
           ref={toggleRef}
           accessibilityRole="button"
           accessibilityLabel={menuLabel ?? `${label} options`}
-          accessibilityState={{ expanded: menuOpen, disabled: inert }}
+          accessibilityState={{ expanded: menuOpen, disabled: !canMenu }}
+          {...nativeFocus}
           disabled={inert}
           onPress={() => {
             if (canMenu) setMenuOpen(!menuOpen);
           }}
           {...webProps({
             id: `${id}-toggle`,
+            'aria-expanded': menuOpen,
             'aria-haspopup': 'menu',
             'aria-controls': `${id}-menu`,
-            'aria-readonly': readOnly || undefined,
+            tabIndex: !canMenu && !inert ? 0 : undefined,
             onKeyDown: (e: WebKeyEvent) => {
-              if (e.key === 'ArrowDown') {
+              if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') {
+                e.preventDefault();
+                if (menuOpen) setMenuOpen(false);
+                else openAndFocus('Home');
+              } else if (e.key === 'ArrowDown') {
                 e.preventDefault();
                 openAndFocus('Home');
               } else if (e.key === 'ArrowUp') {
@@ -653,7 +891,10 @@ export function EmrSplitButton({
                 openAndFocus('End');
               } else if (e.key === 'Escape' && menuOpen) {
                 e.preventDefault();
+                focusToggleAfterCloseRef.current = true;
                 setMenuOpen(false);
+              } else if (e.key !== 'Escape') {
+                focusToggleAfterCloseRef.current = false;
               }
             },
           })}
@@ -667,6 +908,8 @@ export function EmrSplitButton({
               styles.splitChevronHit,
               focusRing(t, focused),
               {
+                borderTopRightRadius: segmentRadius,
+                borderBottomRightRadius: segmentRadius,
                 backgroundColor: pal.backgroundColor,
                 minHeight: height,
               },
@@ -691,147 +934,173 @@ export function EmrSplitButton({
       </View>
 
       {menuOpen ? (
-        <View
-          style={[
-            styles.menuSurface,
-            Platform.OS === 'web'
-              ? ({
-                  position: 'absolute',
-                  top: '100%',
-                  marginTop: 4,
-                  zIndex: 70,
-                  maxWidth: 320,
-                  ...(align === 'end' ? { right: 0 } : { left: 0 }),
-                } as object)
-              : null,
-            {
-              backgroundColor: t.surface,
-              borderColor: t.border,
-              borderRadius: 10,
-            },
-          ]}
-          {...webProps({
-            id: `${id}-menu`,
-            role: 'menu',
-            'aria-label': menuLabel ?? `${label} options`,
-            onKeyDown: (e: WebKeyEvent) => {
-              if (e.key === 'Escape') {
-                e.preventDefault();
-                setMenuOpen(false);
-                focusNodeRef(toggleRef.current);
-              } else if (e.key === 'Tab') {
-                setMenuOpen(false);
-              }
-            },
-          })}
+        <ActionMenuViewport
+          anchorRef={containerRef}
+          label={menuLabel ?? `${label} options`}
+          align={align}
+          itemCount={items.length}
+          panelStyle={[styles.menuSurface, { backgroundColor: t.surface, borderColor: t.border, borderRadius: t.radius }]}
+          onDismissRequested={() => setMenuOpen(false)}
         >
-          {items.map((item, idx) => {
-            const isDanger = item.tone === 'danger';
-            return (
-              <View key={item.id}>
-                {item.dividerBefore ? (
-                  <View style={[styles.menuDivider, { backgroundColor: t.border }]} />
-                ) : null}
-                <Pressable
-                  ref={(el: unknown) => {
-                    itemRefs.current[idx] = el;
-                  }}
-                  accessibilityRole="menuitem"
-                  accessibilityState={{ disabled: Boolean(item.disabled) }}
-                  disabled={item.disabled}
-                  onPress={() => {
-                    if (loading || !canSelectEmrMenuItem(item, disabled, readOnly)) return;
-                    onItemSelected?.(item);
-                    onSelect?.(item.id, item);
+          <View
+            ref={menuPanelRef}
+            style={Platform.OS === 'web' ? [
+              styles.menuSurface,
+              menuPlacement ? {
+                position: 'fixed',
+                top: menuPlacement.top,
+                left: menuPlacement.left,
+                width: menuPlacement.width,
+                maxHeight: menuPlacement.maxHeight,
+                overflowY: 'auto',
+                zIndex: 70,
+              } as object : {
+                position: 'absolute',
+                top: '100%',
+                marginTop: 4,
+                zIndex: 70,
+                maxWidth: 320,
+                ...(align === 'end' ? { right: 0 } : { left: 0 }),
+              },
+              {
+                backgroundColor: t.surface,
+                borderColor: t.border,
+                borderRadius: t.radius,
+                boxShadow: 'var(--emr-shadow, 0 8px 24px rgba(15, 23, 42, 0.09))',
+              },
+            ] : undefined}
+            {...webProps({
+              id: `${id}-menu`,
+              role: 'menu',
+              'aria-label': menuLabel ?? `${label} options`,
+              onKeyDown: (e: WebKeyEvent) => {
+                if (e.key === 'Escape') {
+                  e.preventDefault();
+                  focusToggleAfterCloseRef.current = true;
+                  setMenuOpen(false);
+                } else if (e.key === 'Tab') {
+                  pendingKeyboardOpenRef.current = null;
+                  focusToggleAfterCloseRef.current = false;
+                  tabDismissPendingRef.current = true;
+                  setTimeout(() => {
+                    tabDismissPendingRef.current = false;
                     setMenuOpen(false);
-                    if (Platform.OS === 'web') {
-                      setTimeout(() => focusNodeRef(toggleRef.current), 0);
-                    }
-                  }}
-                  {...webProps({
-                    'aria-disabled': item.disabled || undefined,
-                    onKeyDown: (e: WebKeyEvent & { ctrlKey?: boolean; metaKey?: boolean; altKey?: boolean }) => {
-                      if (
-                        e.key === 'ArrowDown' ||
-                        e.key === 'ArrowUp' ||
-                        e.key === 'Home' ||
-                        e.key === 'End'
-                      ) {
-                        const nextIdx = moveEmrMenuFocusIndex(items, idx, e.key);
-                        if (nextIdx >= 0) {
-                          e.preventDefault();
-                          focusNodeRef(itemRefs.current[nextIdx]);
+                  }, 0);
+                } else {
+                  focusToggleAfterCloseRef.current = false;
+                }
+              },
+            })}
+          >
+            {items.map((item, idx) => {
+              const isDanger = item.tone === 'danger';
+              return (
+                <View key={item.id}>
+                  {item.dividerBefore ? (
+                    <View style={[styles.menuDivider, { backgroundColor: t.border }]} {...webProps({ role: 'separator' })} />
+                  ) : null}
+                  <Pressable
+                    ref={(el: unknown) => {
+                      itemRefs.current[idx] = el;
+                    }}
+                    accessibilityRole="menuitem"
+                    accessibilityState={{ disabled: Boolean(item.disabled) }}
+                    {...nativeFocus}
+                    disabled={item.disabled}
+                    onPress={() => {
+                      if (loading || !canSelectEmrMenuItem(item, disabled, readOnly)) return;
+                      focusToggleAfterCloseRef.current = true;
+                      setMenuOpen(false);
+                      if (onItemSelected) onItemSelected(item);
+                      else onSelect?.(item.id, item);
+                    }}
+                    {...webProps({
+                      'aria-disabled': item.disabled || undefined,
+                      onKeyDown: (e: WebKeyEvent & { ctrlKey?: boolean; metaKey?: boolean; altKey?: boolean }) => {
+                        if (
+                          e.key === 'ArrowDown' ||
+                          e.key === 'ArrowUp' ||
+                          e.key === 'Home' ||
+                          e.key === 'End'
+                        ) {
+                          const nextIdx = moveEmrMenuFocusIndex(items, idx, e.key);
+                          if (nextIdx >= 0) {
+                            e.preventDefault();
+                            focusNodeRef(itemRefs.current[nextIdx]);
+                          }
+                          return;
                         }
-                        return;
-                      }
-                      if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
-                        const matchIdx = findEmrMenuTypeaheadIndex(items, e.key, idx);
-                        if (matchIdx >= 0) {
-                          e.preventDefault();
-                          focusNodeRef(itemRefs.current[matchIdx]);
+                        if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
+                          const matchIdx = findEmrMenuTypeaheadIndex(items, e.key, idx);
+                          if (matchIdx >= 0) {
+                            e.preventDefault();
+                            focusNodeRef(itemRefs.current[matchIdx]);
+                          }
                         }
-                      }
-                    },
-                  })}
-                  style={({ hovered, focused }: PressState) => [
-                    styles.menuItemRow,
-                    focusRing(t, focused),
-                    {
-                      backgroundColor: hovered && !item.disabled ? t.surfaceRaised : 'transparent',
-                      opacity: item.disabled ? 0.48 : 1,
-                    },
-                  ]}
-                >
-                  <View style={styles.menuItemLead}>
-                    {item.icon && isEmrIconName(item.icon) ? (
-                      <View style={{ paddingTop: 2 }}>
-                        <SvgIcon
-                          name={item.icon}
-                          size={15}
-                          color={isDanger ? t.danger : t.text}
-                        />
-                      </View>
-                    ) : null}
-                    <View style={{ flex: 1, gap: 2 }}>
-                      <Text
-                        style={{
-                          fontSize: t.textSm,
-                          fontWeight: fontWeight(t.weightMedium),
-                          color: isDanger ? t.danger : t.text,
-                          fontFamily: fontFamily(t),
-                        }}
-                      >
-                        {item.label}
-                      </Text>
-                      {item.description ? (
+                      },
+                    })}
+                    style={({ hovered, focused }: PressState) => [
+                      styles.menuItemRow,
+                      focusRing(t, focused),
+                      {
+                        backgroundColor: hovered && !item.disabled ? t.surfaceRaised : 'transparent',
+                        borderRadius: Math.max(0, t.radius - 1),
+                        opacity: item.disabled ? 0.48 : 1,
+                      },
+                    ]}
+                  >
+                    <View style={styles.menuItemLead}>
+                      {item.icon && isEmrIconName(item.icon) ? (
+                        <View style={{ paddingTop: 2 }}>
+                          <SvgIcon
+                            name={item.icon}
+                            size={15}
+                            color={isDanger ? t.danger : t.text}
+                          />
+                        </View>
+                      ) : null}
+                      <View style={{ flex: 1, gap: 2 }}>
                         <Text
                           style={{
-                            fontSize: t.textXs,
-                            color: t.textMuted,
+                            fontSize: t.textSm,
+                            fontWeight: fontWeight(t.weightMedium),
+                            color: isDanger ? t.danger : t.text,
                             fontFamily: fontFamily(t),
                           }}
                         >
-                          {item.description}
+                          {item.label}
                         </Text>
-                      ) : null}
+                        {item.description ? (
+                          <Text
+                            style={{
+                              fontSize: t.textXs,
+                              color: t.textMuted,
+                              fontFamily: fontFamily(t),
+                            }}
+                          >
+                            {item.description}
+                          </Text>
+                        ) : null}
+                      </View>
                     </View>
-                  </View>
-                  {item.shortcut ? (
-                    <Text
-                      style={{
-                        fontSize: t.text2xs,
-                        color: t.textMuted,
-                        fontFamily: monoFont,
-                      }}
-                    >
-                      {item.shortcut}
-                    </Text>
-                  ) : null}
-                </Pressable>
-              </View>
-            );
-          })}
-        </View>
+                    {item.shortcut ? (
+                      <Text
+                        style={{
+                          fontSize: t.text2xs,
+                          color: t.textMuted,
+                          fontFamily: monoFont,
+                        }}
+                        {...webProps({ 'aria-hidden': true })}
+                      >
+                        {item.shortcut}
+                      </Text>
+                    ) : null}
+                  </Pressable>
+                </View>
+              );
+            })}
+          </View>
+        </ActionMenuViewport>
       ) : null}
     </View>
   );
@@ -1023,6 +1292,11 @@ export function EmrAccordion({
                   styles.accordionHeader,
                   focusRing(t, focused),
                   {
+                    borderTopLeftRadius: idx === 0 ? 10 : 0,
+                    borderTopRightRadius: idx === 0 ? 10 : 0,
+                    borderBottomLeftRadius: idx === items.length - 1 && !isExpanded ? 10 : 0,
+                    borderBottomRightRadius: idx === items.length - 1 && !isExpanded ? 10 : 0,
+                    outlineOffset: -3,
                     minHeight: headerMinHeight,
                     backgroundColor:
                       hovered && !itemDisabled
@@ -1050,12 +1324,11 @@ export function EmrAccordion({
                       >
                         {item.title}
                       </Text>
-                      {item.badge ? <EmrBadgeView badge={item.badge} /> : null}
                     </View>
                     {item.subtitle ? (
                       <Text
                         style={{
-                          fontSize: t.textXs,
+                          fontSize: t.textSm,
                           color: t.textMuted,
                           fontFamily: fontFamily(t),
                         }}
@@ -1065,11 +1338,14 @@ export function EmrAccordion({
                     ) : null}
                   </View>
                 </View>
-                <SvgIcon
-                  name={isExpanded ? 'chevron-up' : 'chevron-down'}
-                  size={16}
-                  color={t.textMuted}
-                />
+                <View style={styles.accordionActions}>
+                  {item.badge ? <EmrBadgeView badge={item.badge} /> : null}
+                  <SvgIcon
+                    name={isExpanded ? 'chevron-up' : 'chevron-down'}
+                    size={16}
+                    color={t.textMuted}
+                  />
+                </View>
               </Pressable>
             </View>
 
@@ -1798,6 +2074,7 @@ const styles = StyleSheet.create({
   },
   menuSurface: {
     minWidth: 210,
+    gap: Platform.OS === 'web' ? 2 : undefined,
     borderWidth: 1,
     paddingVertical: 4,
     paddingHorizontal: 4,
@@ -1830,12 +2107,16 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   splitButtonBar: {
+    alignSelf: 'flex-start',
+    maxWidth: '100%',
     flexDirection: 'row',
     alignItems: 'stretch',
     borderWidth: 1,
     overflow: 'hidden',
   },
   splitPrimaryHit: {
+    position: 'relative',
+    flexShrink: 1,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -1872,6 +2153,11 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     flexWrap: 'wrap',
+    gap: 8,
+  },
+  accordionActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
     gap: 8,
   },
   accordionPanel: {

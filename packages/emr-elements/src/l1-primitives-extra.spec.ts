@@ -97,9 +97,23 @@ describe('EmrCheckboxGroupElement (emr-checkbox-group)', () => {
     let clearedCount = 0;
     el.addEventListener('valueChange', (e) => changes.push((e as CustomEvent).detail));
     el.addEventListener('cleared', () => { clearedCount += 1; });
-    shadow.querySelector<HTMLButtonElement>('.clear-inline-btn')!.click();
+    const clear = shadow.querySelector<HTMLButtonElement>('.clear-inline-btn')!;
+    expect(clear.disabled).toBe(false);
+    clear.click();
     expect(changes).toEqual([['locked']]);
     expect(clearedCount).toBe(1);
+
+    el.value = ['locked'];
+    await el.updateComplete;
+    expect(shadow.querySelector('.clear-inline-btn')).toBe(clear);
+    expect(clear.disabled).toBe(true);
+    clear.click();
+    expect(clearedCount).toBe(1);
+
+    el.value = ['locked', 'pcn'];
+    await el.updateComplete;
+    expect(shadow.querySelector('.clear-inline-btn')).toBe(clear);
+    expect(clear.disabled).toBe(false);
   });
 
   it('preserves ARIA attributes and showSelectAll when labelHidden is true, and gates focus/blur events', async () => {

@@ -1,8 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/angular';
 import { moduleMetadata } from '@storybook/angular';
+import { signal } from '@angular/core';
 import {
   EmrCheckboxGroupComponent,
-  EmrIconButtonComponent,
+  EmrIconButton,
   EmrSegmentedControlComponent,
 } from '../primitives/emr-action-controls.component';
 import { EmrToastComponent } from '../primitives/emr-feedback.component';
@@ -25,6 +26,7 @@ import {
   EmrSpinnerComponent,
 } from '../primitives/emr-status-indicators.component';
 import { EmrTextareaComponent } from '../primitives/emr-textarea.component';
+import { EmrRadioComponent } from '../primitives/emr-radio.component';
 
 const meta: Meta = {
   title: 'Foundations / Building Blocks',
@@ -32,9 +34,10 @@ const meta: Meta = {
     moduleMetadata({
       imports: [
         EmrTextareaComponent,
-        EmrIconButtonComponent,
+        EmrIconButton,
         EmrSegmentedControlComponent,
         EmrCheckboxGroupComponent,
+        EmrRadioComponent,
         EmrSearchInputComponent,
         EmrPasswordInputComponent,
         EmrNumericStepperComponent,
@@ -123,6 +126,19 @@ export const ChoiceAndSelection: Story = {
           [options]="prepOptions"
           [value]="selectedPrep"
         />
+      </div>
+    `,
+  }),
+};
+
+export const RadioOption: Story = {
+  name: 'Radio option',
+  render: () => ({
+    props: { urgent: signal(false) },
+    template: `
+      <div class="emr-stack" style="max-width: 420px">
+        <p class="emr-text-sm">Priority option</p>
+        <emr-radio controlId="demo-priority-urgent" name="demo-priority" value="urgent" label="Urgent" [checked]="urgent()" (checkedChange)="urgent.set($event)" />
       </div>
     `,
   }),

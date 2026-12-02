@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { getEmrMenuPlacement as controllerMenuPlacement } from '@drguptavivek/emr-controller';
 import {
   DEFAULT_ASPECT_PRESETS,
   DEFAULT_CLINICAL_COLOR_SWATCHES,
@@ -15,6 +16,7 @@ import {
   canClearEmrColorPicker,
   canCopyEmrValue,
   canOpenEmrMenu,
+  getEmrMenuPlacement,
   canOpenEmrSplitMenu,
   canSelectEmrBreadcrumb,
   canSelectEmrMenuItem,
@@ -273,6 +275,22 @@ describe('Wave 2 L1 & L2 pure logic helpers', () => {
 });
 
 describe('Wave 2 L1 & L2 component contracts & upgrades', () => {
+  it('renders Quantity unit choices with the styled L1 Select and preserves group focus/read-only behavior', () => {
+    const source = readLib('primitives/emr-inputs.component.ts');
+    const componentStart = source.indexOf("selector: 'emr-quantity-input'");
+    const componentEnd = source.indexOf('export class EmrQuantityInputComponent', componentStart);
+    const quantitySource = source.slice(componentStart, componentEnd);
+
+    expect(quantitySource).toContain('<emr-select');
+    expect(quantitySource).not.toContain('<select');
+    expect(quantitySource).toContain('[options]="selectableUnitOptions()"');
+    expect(quantitySource).toContain('[readOnly]="readOnly() || unitReadOnly()"');
+    expect(quantitySource).toContain('[disabled]="disabled()"');
+    expect(quantitySource).toContain('(valueChange)="emitUnitValue($event)"');
+    expect(quantitySource).toContain('(focusin)="onControlFocus()"');
+    expect(quantitySource).toContain('(focusout)="onControlBlur($event)"');
+  });
+
   it('completes all 4 upgrades on existing L1 primitives', () => {
     // 1. EmrSelectComponent
     const inputsSrc = readLib('primitives/emr-inputs.component.ts');
@@ -334,8 +352,8 @@ describe('Wave 2 L1 & L2 component contracts & upgrades', () => {
       ['primitives/emr-wave2-formatted.component.ts', 'emr-range-slider', 'EmrRangeSliderComponent'],
       ['primitives/emr-wave2-formatted.component.ts', 'emr-masked-input', 'EmrMaskedInputComponent'],
       ['primitives/emr-wave2-formatted.component.ts', 'emr-otp-input', 'EmrOtpInputComponent'],
-      ['primitives/emr-wave2-navigation.component.ts', 'emr-menu', 'EmrMenuComponent'],
-      ['primitives/emr-wave2-navigation.component.ts', 'emr-split-button', 'EmrSplitButtonComponent'],
+      ['primitives/emr-wave2-navigation.component.ts', 'emr-menu', 'EmrMenu'],
+      ['primitives/emr-wave2-navigation.component.ts', 'emr-split-button', 'EmrSplitButton'],
       ['primitives/emr-wave2-navigation.component.ts', 'emr-accordion', 'EmrAccordionComponent'],
       ['primitives/emr-wave2-navigation.component.ts', 'emr-breadcrumbs', 'EmrBreadcrumbsComponent'],
       ['primitives/emr-wave2-navigation.component.ts', 'emr-color-picker', 'EmrColorPickerComponent'],
@@ -574,6 +592,17 @@ describe('Wave 2 L1 & L2 component contracts & upgrades', () => {
     expect(canOpenEmrMenu({ itemsCount: items.length })).toBe(true);
     expect(canSelectEmrMenuItem(items[1]!)).toBe(false);
     expect(getEnabledMenuIndices(items)).toEqual([0, 2]);
+    const placement = {
+      anchor: { left: 650, right: 760, top: 720, bottom: 764 },
+      viewportWidth: 768,
+      viewportHeight: 820,
+      panelWidth: 280,
+      panelHeight: 210,
+      align: 'end' as const,
+    };
+    for (const rtl of [false, true]) {
+      expect(getEmrMenuPlacement({ ...placement, rtl })).toEqual(controllerMenuPlacement({ ...placement, rtl }));
+    }
     expect(moveEmrMenuFocusIndex(items, 0, 'ArrowDown')).toBe(2);
     expect(findEmrMenuTypeaheadIndex(items, 'p', 0)).toBe(2);
     expect(canTriggerEmrSplitPrimary({ loading: true })).toBe(false);
@@ -607,7 +636,7 @@ describe('Wave 2 L1 & L2 component contracts & upgrades', () => {
     const navSrc = readLib('primitives/emr-wave2-navigation.component.ts');
     expect(navSrc).not.toMatch(/[▾▸…✕]/);
     expect(navSrc).not.toContain('{{ item.icon }}');
-    expect(navSrc).toContain("input<string>('Actions')");
+    expect(navSrc).toContain("this.label() ?? this.triggerLabel() ?? 'Actions'");
     expect(navSrc).toContain("input<string>('Breadcrumb')");
     expect(navSrc).toContain("input<string>('/')");
     expect(navSrc).toContain("input<string>('Color')");

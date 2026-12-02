@@ -30,9 +30,10 @@ export function useEmrTheme(): EmrTokens {
   return useContext(EmrThemeContext);
 }
 
-/** RN only accepts weights in hundreds; the CSS scale uses 550/650. */
+/** Web uses the exact token weight. Native uses its supported weight increments. */
 export function fontWeight(weight: number): TextStyle['fontWeight'] {
-  return String(Math.min(900, Math.max(100, Math.round(weight / 100) * 100))) as TextStyle['fontWeight'];
+  const resolved = Platform.OS === 'web' ? weight : Math.round(weight / 100) * 100;
+  return String(Math.min(900, Math.max(100, resolved))) as TextStyle['fontWeight'];
 }
 
 /** The CSS font stack only means something on web; native falls back to the system font. */

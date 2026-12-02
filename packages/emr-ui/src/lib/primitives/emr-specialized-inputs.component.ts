@@ -29,10 +29,15 @@ let nextSpecializedInputId = 0;
         </label>
       }
       <div
-        class="emr-input-affix"
+        class="emr-input-affix emr-search-affix"
         [attr.data-invalid]="!!error() || null"
         [attr.data-readonly]="readOnly() || null"
       >
+        <span class="emr-search-affix__icon" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round">
+            <path d="M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16z" /><path d="m21 21-4.3-4.3" />
+          </svg>
+        </span>
         <input
           #searchEl
           class="emr-input-affix__field"
@@ -55,7 +60,7 @@ let nextSpecializedInputId = 0;
         @if (value() && !readOnly() && !disabled()) {
           <button
             type="button"
-            class="emr-input-affix__btn"
+            class="emr-input-affix__btn emr-search-affix__clear"
             aria-label="Clear search"
             (click)="clear()"
           >
@@ -197,7 +202,7 @@ export class EmrSearchInputComponent implements AfterViewChecked {
         />
         <button
           type="button"
-          class="emr-input-affix__btn"
+          class="emr-input-affix__btn emr-password-reveal"
           [disabled]="disabled()"
           [attr.aria-pressed]="revealed()"
           [attr.aria-label]="revealed() ? 'Hide password' : 'Show password'"
@@ -303,9 +308,9 @@ export class EmrPasswordInputComponent implements AfterViewChecked {
           <span class="emr-field__required" aria-hidden="true">*</span>
         }
       </label>
-      <div class="emr-quantity">
+      <div class="emr-number-stepper-row">
         <div
-          class="emr-input-affix"
+          class="emr-input-affix emr-numeric-stepper__group"
           [attr.data-invalid]="!!error() || null"
           [attr.data-readonly]="readOnly() || null"
         >
@@ -320,7 +325,7 @@ export class EmrPasswordInputComponent implements AfterViewChecked {
           </button>
           <input
             #stepperEl
-            class="emr-input-affix__field"
+            class="emr-input-affix__field emr-input-affix__field--centered"
             type="number"
             [attr.inputmode]="precision() === 0 ? 'numeric' : 'decimal'"
             [id]="resolvedId()"
@@ -349,7 +354,7 @@ export class EmrPasswordInputComponent implements AfterViewChecked {
           </button>
         </div>
         @if (unit()) {
-          <span class="emr-field__label" style="font-weight:600;color:var(--emr-text-muted);" aria-hidden="true">{{ unit() }}</span>
+          <span class="emr-number-stepper-row__unit" aria-hidden="true">{{ unit() }}</span>
         }
       </div>
       @if (!labelHidden() && hint()) {

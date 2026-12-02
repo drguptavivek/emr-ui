@@ -10,6 +10,7 @@ import {
   canClearEmrColorPicker,
   canCopyEmrValue,
   canOpenEmrMenu,
+  getEmrMenuPlacement,
   canOpenEmrSplitMenu,
   canSelectEmrBreadcrumb,
   canSelectEmrMenuItem,
@@ -165,6 +166,14 @@ const l1Wave2Styles = css`
     gap: 8px;
     flex-wrap: wrap;
   }
+  .choice-group-actions .clear-inline-btn {
+    gap: 6px;
+    font-weight: var(--emr-weight-medium);
+  }
+  .choice-group-actions .clear-inline-btn:disabled {
+    opacity: 0.52;
+    cursor: not-allowed;
+  }
   .choice-group-count {
     font-size: var(--emr-text-xs);
     font-weight: var(--emr-weight-medium);
@@ -242,15 +251,13 @@ const l1Wave2Styles = css`
     flex-direction: row;
     flex-wrap: wrap;
   }
+  .toggle-group-list--horizontal > .choice-group-section-label {
+    flex-basis: 100%;
+  }
   .toggle-group-list--grid {
     display: grid;
-    grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, max(240px, calc((100% - (var(--cols, 2) - 1) * 8px) / var(--cols, 2)))), 1fr));
     gap: 8px;
-  }
-  @media (max-width: 480px) {
-    .toggle-group-list--grid {
-      grid-template-columns: minmax(0, 1fr);
-    }
   }
   .toggle-row-btn {
     min-height: 44px;
@@ -269,6 +276,7 @@ const l1Wave2Styles = css`
     cursor: pointer;
     text-align: left;
     box-sizing: border-box;
+    max-width: 100%;
   }
   .toggle-row-btn--sm {
     font-size: var(--emr-text-sm);
@@ -286,7 +294,7 @@ const l1Wave2Styles = css`
     width: fit-content;
     max-width: 100%;
   }
-  .toggle-row-btn--inline.toggle-row-btn--between {
+  .toggle-group-list .toggle-row-btn--between {
     width: 100%;
   }
   .toggle-row-btn--start {
@@ -347,11 +355,28 @@ const l1Wave2Styles = css`
     gap: 8px;
     flex-shrink: 0;
   }
+  .switch-cluster {
+    max-width: 50%;
+  }
   .switch-state-label {
+    display: grid;
+    min-width: 0;
+    overflow-wrap: anywhere;
     font-size: var(--emr-text-xs);
     font-weight: var(--emr-weight-bold);
     color: var(--emr-text-muted);
   }
+  .switch-state-label > span,
+  .switch-state-label::before,
+  .switch-state-label::after {
+    grid-area: 1 / 1;
+  }
+  .switch-state-label::before,
+  .switch-state-label::after {
+    visibility: hidden;
+  }
+  .switch-state-label::before { content: attr(data-on-label); }
+  .switch-state-label::after { content: attr(data-off-label); }
   .toggle-row-btn[aria-checked="true"] .switch-state-label {
     color: var(--emr-primary);
   }
@@ -404,6 +429,7 @@ const l1Wave2Styles = css`
     flex-direction: column;
     gap: 2px;
     min-width: 0;
+    overflow-wrap: anywhere;
   }
   .row-title-line {
     display: inline-flex;
@@ -1722,17 +1748,18 @@ const l1Wave2Styles = css`
     min-width: 44px;
     padding: 8px 12px;
     border: 0;
-    border-radius: var(--emr-radius-sm);
+    border-radius: max(0px, calc(var(--emr-radius) - 1px));
     background: transparent;
     color: var(--emr-text);
     font: inherit;
     font-size: var(--emr-text-sm);
+    font-weight: var(--emr-weight-medium);
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
+    gap: 12px;
     cursor: pointer;
-    text-align: left;
+    text-align: start;
   }
   .menu-item-lead {
     display: inline-flex;
@@ -1746,12 +1773,25 @@ const l1Wave2Styles = css`
     flex-shrink: 0;
     margin-top: 2px;
   }
-  .menu-item:hover:not(:disabled):not([aria-disabled="true"]) {
-    background: var(--emr-surface-soft);
+  .menu-item .row-desc {
+    font-weight: var(--emr-weight-regular);
   }
-  .menu-item:focus-visible {
-    outline: 3px solid color-mix(in srgb, var(--emr-focus) 70%, transparent);
-    outline-offset: 2px;
+  .menu-shortcut {
+    flex: none;
+    color: var(--emr-text-muted);
+    font-family: var(--emr-font-mono);
+    font-size: var(--emr-text-2xs);
+    font-weight: var(--emr-weight-regular);
+    white-space: nowrap;
+  }
+  .menu-item:hover:not(:disabled):not([aria-disabled="true"]) {
+    background: var(--emr-surface-raised);
+  }
+  .menu-item:focus-visible,
+  .menu-root > .emr-btn:focus-visible,
+  .split-group .emr-btn:focus-visible {
+    outline: 2px solid var(--emr-focus);
+    outline-offset: -2px;
   }
   .menu-item--danger {
     color: var(--emr-danger);
@@ -1791,19 +1831,35 @@ const l1Wave2Styles = css`
     outline-offset: 2px;
   }
   .split-spinner {
+    position: absolute;
+    inset: 0;
+    width: 16px;
+    height: 16px;
+    margin: auto;
+    pointer-events: none;
     animation: emr-combo-spin 0.8s linear infinite;
-    flex-shrink: 0;
+  }
+  .split-primary {
+    position: relative;
+  }
+  .split-primary[aria-busy="true"] .split-label {
+    opacity: 0;
   }
 
   .accordion-list {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    border: 1px solid var(--emr-border);
+    border-radius: var(--emr-radius);
+    background: var(--emr-surface);
+    overflow: hidden;
   }
   .accordion-list--flush {
-    gap: 0;
     border-top: 1px solid var(--emr-border);
     border-bottom: 1px solid var(--emr-border);
+    border-inline: 0;
+    border-radius: 0;
+    background: transparent;
   }
   .accordion-list--flush .accordion-item {
     border: 0;
@@ -1815,15 +1871,24 @@ const l1Wave2Styles = css`
   }
   .accordion-list--card {
     gap: 12px;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    overflow: visible;
   }
   .accordion-list--card .accordion-item {
+    border: 1px solid var(--emr-border);
+    border-radius: var(--emr-radius);
     box-shadow: var(--emr-shadow);
   }
   .accordion-item {
-    border: 1px solid var(--emr-border);
-    border-radius: var(--emr-radius);
+    border: 0;
+    border-radius: 0;
     background: var(--emr-surface);
     overflow: hidden;
+  }
+  .accordion-item + .accordion-item {
+    border-top: 1px solid var(--emr-border);
   }
   .accordion-heading {
     margin: 0;
@@ -1855,7 +1920,19 @@ const l1Wave2Styles = css`
   }
   .accordion-header-btn:focus-visible {
     outline: 3px solid color-mix(in srgb, var(--emr-focus) 70%, transparent);
-    outline-offset: 2px;
+    outline-offset: -3px;
+  }
+  .accordion-item:first-child .accordion-header-btn {
+    border-top-left-radius: var(--emr-radius);
+    border-top-right-radius: var(--emr-radius);
+  }
+  .accordion-item:last-child .accordion-header-btn[aria-expanded="false"] {
+    border-bottom-left-radius: var(--emr-radius);
+    border-bottom-right-radius: var(--emr-radius);
+  }
+  .accordion-header-btn .row-desc {
+    font-size: var(--emr-text-sm);
+    font-weight: var(--emr-weight-regular);
   }
   .accordion-header-btn:disabled,
   .accordion-header-btn[aria-disabled="true"] {
@@ -2235,6 +2312,8 @@ export class EmrToggleGroupElement extends EmrLitElement {
       normalizedOrientation === 'grid' ? 'toggle-group-list--grid' : '',
     ].filter(Boolean).join(' ');
     const listStyle = normalizedOrientation === 'grid' ? `--cols: ${Math.max(1, this.columns)};` : '';
+    const onStateLabel = resolveEmrToggleStateLabel(true, this.onLabel, this.offLabel);
+    const offStateLabel = resolveEmrToggleStateLabel(false, this.onLabel, this.offLabel);
     const placementCls =
       normalizedPlacement === 'start'
         ? ' toggle-row-btn--start'
@@ -2255,7 +2334,7 @@ export class EmrToggleGroupElement extends EmrLitElement {
         ? computeSelectAllState(current, this.options, this.exclusiveValues)
         : 'none';
     const hasClearable = this.options.some((o) => selectedSet.has(o.value) && !isCheckboxOptionLocked(o));
-    const showClear = this.clearable && !this.readOnly && !this.disabled && hasClearable;
+    const canClear = !this.readOnly && !this.disabled && hasClearable;
     const iconSize = normalizedSize === 'sm' ? 11 : 12;
     const optionGroups = groupOptions(this.options);
 
@@ -2323,7 +2402,9 @@ export class EmrToggleGroupElement extends EmrLitElement {
               <span class="switch-cluster" aria-hidden="true">
                 <span class="switch-track"><span class="switch-thumb"></span></span>
                 ${this.showStateLabels
-                  ? html`<span class="switch-state-label">${resolveEmrToggleStateLabel(checked, this.onLabel, this.offLabel)}</span>`
+                  ? html`<span class="switch-state-label" data-on-label=${onStateLabel} data-off-label=${offStateLabel}>
+                      <span>${checked ? onStateLabel : offStateLabel}</span>
+                    </span>`
                   : nothing}
               </span>
               <span class="row-copy">
@@ -2344,20 +2425,21 @@ export class EmrToggleGroupElement extends EmrLitElement {
     if (this.labelHidden) return group;
 
     return html`<div class="emr-field" part="field">
-      ${this.label || this.showSelectionCount || showClear
+      ${this.label || this.showSelectionCount || this.clearable
         ? html`<div class="choice-group-top">
             ${this.label
               ? html`<span class="emr-label">${this.label}${this.required ? html`<span class="emr-error" aria-hidden="true"> *</span>` : nothing}</span>`
               : html`<span></span>`}
-            ${this.showSelectionCount || showClear
+            ${this.showSelectionCount || this.clearable
               ? html`<div class="choice-group-actions" data-emr-print="hide">
                   ${this.showSelectionCount
                     ? html`<span class="choice-group-count">${formatCheckboxSelectionCount(current, this.maxSelections)}</span>`
                     : nothing}
-                  ${showClear
+                  ${this.clearable
                     ? html`<button
                         type="button"
                         class="clear-inline-btn"
+                        ?disabled=${!canClear}
                         aria-label=${`${this.clearLabel} ${this.label || this.ariaLabel || 'selection'}`}
                         @click=${() => this.handleClear()}
                       >
@@ -2822,6 +2904,8 @@ export class EmrTreeSelectElement extends EmrLitElement {
   @property({ type: String }) variant: 'outline' | 'filled' | 'subtle' = 'outline';
   @property({ type: String }) size: 'md' | 'sm' = 'md';
   @property({ type: Boolean }) loading = false;
+  @state() private menuPlacement: { top: number; left: number; width: number; maxHeight: number } | null = null;
+  private resizeObserver: ResizeObserver | null = null;
   @property({ type: Boolean }) open = false;
   @property({ type: String }) emptyMessage = 'No matching items';
   @property({ type: Boolean }) required = false;
@@ -6557,13 +6641,31 @@ export class EmrOtpInputElement extends EmrLitElement {
   }
 }
 
-/** 14. EmrMenuElement (`emr-menu`) */
-export class EmrMenuElement extends EmrLitElement {
+/** 14. EmrMenu (`emr-menu`) */
+function computeLitEmrMenuPlacement(anchor: HTMLElement, panel: HTMLElement, align: 'start' | 'end') {
+  const view = anchor.ownerDocument.defaultView;
+  return getEmrMenuPlacement({
+    anchor: anchor.getBoundingClientRect(),
+    viewportWidth: view?.innerWidth ?? 1280,
+    viewportHeight: view?.innerHeight ?? 800,
+    panelWidth: panel.scrollWidth,
+    panelHeight: panel.scrollHeight,
+    align,
+    rtl: view?.getComputedStyle(anchor).direction === 'rtl',
+  });
+}
+
+export class EmrMenu extends EmrLitElement {
   static override styles = [emrShadowStyles, l1Wave2Styles];
 
   private readonly fallbackId = nextL1Wave2Id('emr-menu');
   private defaultApplied = false;
   private isFocusedWithin = false;
+  private pointerDismissPending = false;
+  private tabDismissPending = false;
+  private pointerDismissTimer: ReturnType<typeof setTimeout> | undefined;
+  private restoreFocusOnAcceptedClose = false;
+  private pendingOpenFocusIndex: number | null = null;
 
   @property({ type: String }) controlId = '';
   @property({ type: String }) label?: string;
@@ -6571,43 +6673,78 @@ export class EmrMenuElement extends EmrLitElement {
   @property({ type: String }) override ariaLabel: string | null = null;
   @property({ type: String }) triggerIcon = '';
   @property({ type: String }) variant?: 'primary' | 'secondary' | 'outline' | 'ghost';
-  @property({ type: String }) triggerVariant?: 'primary' | 'secondary' | 'outline' | 'ghost' | 'danger';
+  @property({ type: String }) triggerVariant?: 'primary' | 'secondary' | 'outline' | 'ghost';
   @property({ type: String }) size: 'sm' | 'md' = 'md';
   @property({ attribute: false }) items: readonly EmrMenuItem[] = [];
-  @property({ type: Boolean }) open = false;
+  @property({ type: Boolean }) open: boolean | undefined = undefined;
   @property({ type: Boolean }) defaultOpen = false;
   @property({ type: String }) align: 'start' | 'end' = 'start';
   @property({ type: Boolean }) readOnly = false;
   @property({ type: Boolean }) disabled = false;
 
+  @state() private localOpen = false;
+  @state() private menuPlacement: ReturnType<typeof computeLitEmrMenuPlacement> | null = null;
+
+  private get currentOpen(): boolean {
+    return this.open ?? this.localOpen;
+  }
+
   private readonly onDocPointerDown = (ev: Event) => {
-    if (!this.open) return;
+    if (!this.currentOpen) return;
     const path = typeof ev.composedPath === 'function' ? ev.composedPath() : [];
     if (!path.includes(this)) {
+      this.restoreFocusOnAcceptedClose = false;
+      this.pendingOpenFocusIndex = null;
+      this.pointerDismissPending = true;
+      if (this.pointerDismissTimer) clearTimeout(this.pointerDismissTimer);
+      this.pointerDismissTimer = setTimeout(() => {
+        this.pointerDismissPending = false;
+        this.pointerDismissTimer = undefined;
+      }, 0);
       this.setOpen(false);
     }
   };
+
+  private readonly onViewportChange = () => this.updateMenuPlacement();
 
   override connectedCallback(): void {
     super.connectedCallback();
     if (typeof document !== 'undefined') {
       document.addEventListener('pointerdown', this.onDocPointerDown, true);
+      document.defaultView?.addEventListener('resize', this.onViewportChange);
+      document.defaultView?.addEventListener('scroll', this.onViewportChange, true);
     }
   }
 
   override disconnectedCallback(): void {
     if (typeof document !== 'undefined') {
       document.removeEventListener('pointerdown', this.onDocPointerDown, true);
+      document.defaultView?.removeEventListener('resize', this.onViewportChange);
+      document.defaultView?.removeEventListener('scroll', this.onViewportChange, true);
     }
+    if (this.pointerDismissTimer) clearTimeout(this.pointerDismissTimer);
     super.disconnectedCallback();
   }
 
   protected override willUpdate(): void {
     if (!this.defaultApplied) {
       this.defaultApplied = true;
-      if (this.defaultOpen && !this.open) {
-        this.open = true;
-      }
+      if (this.open === undefined) this.localOpen = this.defaultOpen;
+    }
+  }
+
+  protected override updated(): void {
+    if (this.currentOpen && this.canOpen) this.updateMenuPlacement();
+    else if (this.menuPlacement) this.menuPlacement = null;
+    if (this.pendingOpenFocusIndex !== null && this.currentOpen && this.canOpen) {
+      const index = this.pendingOpenFocusIndex;
+      this.pendingOpenFocusIndex = null;
+      const trigger = this.shadowRoot?.querySelector<HTMLButtonElement>('[data-menu-trigger="true"]');
+      if (trigger && this.shadowRoot?.activeElement === trigger) this.focusItemByIndex(index);
+    }
+    if (this.restoreFocusOnAcceptedClose && !(this.currentOpen && this.canOpen)) {
+      this.restoreFocusOnAcceptedClose = false;
+      this.focusTrigger();
     }
   }
 
@@ -6619,10 +6756,25 @@ export class EmrMenuElement extends EmrLitElement {
     });
   }
 
-  private setOpen(next: boolean): void {
+  private updateMenuPlacement(): void {
+    if (!this.currentOpen || !this.canOpen) return;
+    const anchor = this.shadowRoot?.querySelector<HTMLElement>('[data-menu-trigger="true"]');
+    const panel = this.shadowRoot?.querySelector<HTMLElement>('[role="menu"]');
+    if (!anchor || !panel) return;
+    const next = computeLitEmrMenuPlacement(anchor, panel, this.align);
+    if (
+      this.menuPlacement?.top !== next.top || this.menuPlacement.left !== next.left ||
+      this.menuPlacement.width !== next.width || this.menuPlacement.maxHeight !== next.maxHeight
+    ) this.menuPlacement = next;
+  }
+
+  private setOpen(next: boolean, restoreFocus = false, preservePendingOpenFocus = false): void {
     if (next && !this.canOpen) return;
-    const prev = this.open;
-    this.open = next;
+    if (next && !preservePendingOpenFocus) this.pendingOpenFocusIndex = null;
+    if (next) this.restoreFocusOnAcceptedClose = false;
+    else if (restoreFocus) this.restoreFocusOnAcceptedClose = true;
+    const prev = this.currentOpen;
+    if (this.open === undefined) this.localOpen = next;
     if (prev !== next) {
       this.dispatchEvent(new CustomEvent<boolean>('openChange', { detail: next, bubbles: true, composed: true }));
     }
@@ -6638,13 +6790,25 @@ export class EmrMenuElement extends EmrLitElement {
     this.shadowRoot?.querySelector<HTMLButtonElement>('[data-menu-trigger="true"]')?.focus();
   }
 
+  private openAndFocus(edge: 'Home' | 'End'): void {
+    this.restoreFocusOnAcceptedClose = false;
+    const targetIdx = moveEmrMenuFocusIndex(this.items, -1, edge);
+    this.pendingOpenFocusIndex = targetIdx >= 0 ? targetIdx : null;
+    if (this.currentOpen && this.canOpen) {
+      this.pendingOpenFocusIndex = null;
+      this.focusItemByIndex(targetIdx);
+      return;
+    }
+    this.setOpen(true, false, true);
+  }
+
   override render() {
     const id = this.controlId || this.fallbackId;
     const menuId = `${id}-menu`;
     const resolvedLabel = this.label ?? this.triggerLabel ?? 'Actions';
     const resolvedVariant = this.variant ?? this.triggerVariant ?? 'outline';
     const triggerIconName = asLitIcon(this.triggerIcon);
-    const isOpen = this.open && this.canOpen;
+    const isOpen = this.currentOpen && this.canOpen;
 
     return html`<div
       class="menu-root"
@@ -6657,6 +6821,9 @@ export class EmrMenuElement extends EmrLitElement {
       @focusout=${(e: FocusEvent) => {
         const next = e.relatedTarget as Node | null;
         if (next && (this.contains(next) || this.shadowRoot?.contains(next))) return;
+        this.pendingOpenFocusIndex = null;
+        if (this.currentOpen) this.restoreFocusOnAcceptedClose = false;
+        if (!this.pointerDismissPending && !this.tabDismissPending && this.currentOpen) this.setOpen(false);
         if (this.isFocusedWithin) {
           this.isFocusedWithin = false;
           this.dispatchEvent(new CustomEvent('blurred', { bubbles: true, composed: true }));
@@ -6664,31 +6831,31 @@ export class EmrMenuElement extends EmrLitElement {
       }}
     >
       <button
-        id=${id}
+        id=${`${id}-trigger`}
         type="button"
         data-menu-trigger="true"
         class=${`emr-btn emr-btn--${resolvedVariant}${this.size === 'sm' ? ' emr-btn--sm' : ''}`}
         aria-label=${this.ariaLabel || (!resolvedLabel ? 'Actions' : nothing)}
         aria-haspopup="menu"
         aria-expanded=${String(isOpen)}
-        aria-controls=${isOpen ? menuId : nothing}
-        aria-readonly=${this.readOnly ? 'true' : nothing}
+        aria-controls=${menuId}
+        aria-disabled=${this.disabled || this.readOnly || this.items.length === 0 ? 'true' : nothing}
         ?disabled=${this.disabled}
         @click=${() => {
           if (this.canOpen) this.setOpen(!isOpen);
         }}
         @keydown=${(e: KeyboardEvent) => {
           if (!this.canOpen) return;
-          if (e.key === 'ArrowDown') {
+          if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') {
             e.preventDefault();
-            this.setOpen(true);
-            const targetIdx = moveEmrMenuFocusIndex(this.items, -1, 'Home');
-            void this.updateComplete.then(() => this.focusItemByIndex(targetIdx));
+            if (isOpen) this.setOpen(false);
+            else this.openAndFocus('Home');
+          } else if (e.key === 'ArrowDown') {
+            e.preventDefault();
+            this.openAndFocus('Home');
           } else if (e.key === 'ArrowUp') {
             e.preventDefault();
-            this.setOpen(true);
-            const targetIdx = moveEmrMenuFocusIndex(this.items, -1, 'End');
-            void this.updateComplete.then(() => this.focusItemByIndex(targetIdx));
+            this.openAndFocus('End');
           } else if (e.key === 'Escape' && isOpen) {
             e.preventDefault();
             this.setOpen(false);
@@ -6706,15 +6873,24 @@ export class EmrMenuElement extends EmrLitElement {
         ? html`<div
             id=${menuId}
             role="menu"
+            part="menu"
             class=${`menu-list${this.align === 'end' ? ' menu-list--end' : ''}`}
-            aria-label=${this.ariaLabel || resolvedLabel || 'Menu'}
+            aria-labelledby=${`${id}-trigger`}
+            style=${this.menuPlacement
+              ? `position:fixed;top:${this.menuPlacement.top}px;left:${this.menuPlacement.left}px;width:${this.menuPlacement.width}px;max-height:${this.menuPlacement.maxHeight}px;overflow-y:auto;`
+              : nothing}
             @keydown=${(e: KeyboardEvent) => {
               if (e.key === 'Escape') {
                 e.preventDefault();
-                this.setOpen(false);
-                this.focusTrigger();
+                this.setOpen(false, true);
               } else if (e.key === 'Tab') {
-                this.setOpen(false);
+                this.restoreFocusOnAcceptedClose = false;
+                this.pendingOpenFocusIndex = null;
+                this.tabDismissPending = true;
+                setTimeout(() => {
+                  this.tabDismissPending = false;
+                  this.setOpen(false);
+                }, 0);
               }
             }}
           >
@@ -6725,8 +6901,10 @@ export class EmrMenuElement extends EmrLitElement {
                 <button
                   type="button"
                   role="menuitem"
+                  part="menu-item"
                   data-item-id=${item.id}
                   data-item-index=${String(idx)}
+                  tabindex="-1"
                   class=${`menu-item${item.tone === 'danger' ? ' menu-item--danger' : ''}`}
                   ?disabled=${item.disabled}
                   aria-disabled=${item.disabled ? 'true' : nothing}
@@ -6754,10 +6932,8 @@ export class EmrMenuElement extends EmrLitElement {
                   }}
                   @click=${() => {
                     if (!canSelectEmrMenuItem(item, this.disabled, this.readOnly)) return;
-                    this.setOpen(false);
+                    this.setOpen(false, true);
                     this.dispatchEvent(new CustomEvent<EmrMenuItem>('itemSelected', { detail: item, bubbles: true, composed: true }));
-                    this.emitValueChange(item.id);
-                    this.focusTrigger();
                   }}
                 >
                   <span class="menu-item-lead">
@@ -6767,7 +6943,7 @@ export class EmrMenuElement extends EmrLitElement {
                       ${item.description ? html`<span class="row-desc">${item.description}</span>` : nothing}
                     </span>
                   </span>
-                  ${item.shortcut ? html`<kbd class="emr-muted">${item.shortcut}</kbd>` : nothing}
+                  ${item.shortcut ? html`<kbd class="menu-shortcut" aria-hidden="true">${item.shortcut}</kbd>` : nothing}
                 </button>
               `;
             })}
@@ -6777,13 +6953,20 @@ export class EmrMenuElement extends EmrLitElement {
   }
 }
 
-/** 15. EmrSplitButtonElement (`emr-split-button`) */
-export class EmrSplitButtonElement extends EmrLitElement {
+/** 15. EmrSplitButton (`emr-split-button`) */
+export class EmrSplitButton extends EmrLitElement {
   static override styles = [emrShadowStyles, l1Wave2Styles];
 
   private readonly fallbackId = nextL1Wave2Id('emr-split-button');
   private defaultApplied = false;
   private isFocusedWithin = false;
+  private focusToggleAfterClose = false;
+  private pendingKeyboardOpenEdge: 'Home' | 'End' | null = null;
+  private pendingKeyboardOpenToggle: HTMLButtonElement | null = null;
+  private pointerDismissPending = false;
+  private tabDismissPending = false;
+  private dismissTimer: ReturnType<typeof setTimeout> | undefined;
+  @state() private localOpen = false;
 
   @property({ type: String }) controlId = '';
   @property({ type: String }) label = 'Action';
@@ -6792,39 +6975,102 @@ export class EmrSplitButtonElement extends EmrLitElement {
   @property({ type: String }) size: 'sm' | 'md' | 'lg' = 'md';
   @property({ type: String }) align: 'start' | 'end' = 'end';
   @property({ attribute: false }) items: readonly EmrMenuItem[] = [];
-  @property({ type: Boolean }) open = false;
+  @property({
+    converter: {
+      fromAttribute: (value: string | null) => value === null ? undefined : value !== 'false',
+      toAttribute: (value: boolean | undefined) => value === undefined ? null : value ? '' : 'false',
+    },
+  }) open: boolean | undefined = undefined;
   @property({ type: Boolean }) defaultOpen = false;
   @property({ type: Boolean }) readOnly = false;
   @property({ type: Boolean }) disabled = false;
   @property({ type: Boolean }) loading = false;
+  @state() private menuPlacement: ReturnType<typeof computeLitEmrMenuPlacement> | null = null;
+  private resizeObserver: ResizeObserver | null = null;
 
   private readonly onDocPointerDown = (ev: Event) => {
-    if (!this.open) return;
     const path = typeof ev.composedPath === 'function' ? ev.composedPath() : [];
     if (!path.includes(this)) {
+      this.pendingKeyboardOpenEdge = null;
+      this.pendingKeyboardOpenToggle = null;
+      if (!this.isOpen) return;
+      this.pointerDismissPending = true;
+      if (this.dismissTimer) clearTimeout(this.dismissTimer);
+      this.dismissTimer = setTimeout(() => {
+        this.pointerDismissPending = false;
+        this.dismissTimer = undefined;
+      }, 0);
+      this.focusToggleAfterClose = false;
       this.setOpen(false);
     }
   };
+
+  private readonly onViewportChange = () => this.updateMenuPlacement();
 
   override connectedCallback(): void {
     super.connectedCallback();
     if (typeof document !== 'undefined') {
       document.addEventListener('pointerdown', this.onDocPointerDown, true);
+      document.defaultView?.addEventListener('resize', this.onViewportChange);
+      document.defaultView?.addEventListener('scroll', this.onViewportChange, true);
     }
   }
 
   override disconnectedCallback(): void {
     if (typeof document !== 'undefined') {
       document.removeEventListener('pointerdown', this.onDocPointerDown, true);
+      document.defaultView?.removeEventListener('resize', this.onViewportChange);
+      document.defaultView?.removeEventListener('scroll', this.onViewportChange, true);
     }
+    this.resizeObserver?.disconnect();
+    this.resizeObserver = null;
+    if (this.dismissTimer) clearTimeout(this.dismissTimer);
     super.disconnectedCallback();
+  }
+
+  protected override updated(): void {
+    if (this.isOpen && this.pendingKeyboardOpenEdge) {
+      const edge = this.pendingKeyboardOpenEdge;
+      const toggle = this.pendingKeyboardOpenToggle;
+      this.pendingKeyboardOpenEdge = null;
+      this.pendingKeyboardOpenToggle = null;
+      if (toggle && this.shadowRoot?.activeElement === toggle) {
+        this.focusItemByIndex(moveEmrMenuFocusIndex(this.items, -1, edge));
+      }
+    }
+    if (!this.isOpen && this.focusToggleAfterClose) {
+      this.focusToggleAfterClose = false;
+      this.focusToggle();
+    }
+    if (this.isOpen) this.updateMenuPlacement();
+    else {
+      this.resizeObserver?.disconnect();
+      this.resizeObserver = null;
+      this.menuPlacement = null;
+    }
+  }
+
+  private updateMenuPlacement(): void {
+    if (!this.isOpen) return;
+    const anchor = this.shadowRoot?.querySelector<HTMLElement>('.split-group');
+    const panel = this.shadowRoot?.querySelector<HTMLElement>('[role="menu"]');
+    if (!anchor || !panel) return;
+    const next = computeLitEmrMenuPlacement(anchor, panel, this.align);
+    if (
+      this.menuPlacement?.top !== next.top || this.menuPlacement.left !== next.left ||
+      this.menuPlacement.width !== next.width || this.menuPlacement.maxHeight !== next.maxHeight
+    ) this.menuPlacement = next;
+    if (typeof ResizeObserver !== 'undefined' && !this.resizeObserver) {
+      this.resizeObserver = new ResizeObserver(this.onViewportChange);
+      this.resizeObserver.observe(panel);
+    }
   }
 
   protected override willUpdate(): void {
     if (!this.defaultApplied) {
       this.defaultApplied = true;
-      if (this.defaultOpen && !this.open) {
-        this.open = true;
+      if (this.defaultOpen && this.open === undefined) {
+        this.localOpen = true;
       }
     }
   }
@@ -6838,10 +7084,21 @@ export class EmrSplitButtonElement extends EmrLitElement {
     });
   }
 
-  private setOpen(next: boolean): void {
+  private get isOpen(): boolean {
+    return Boolean((this.open ?? this.localOpen) && this.canMenu);
+  }
+
+  private setOpen(next: boolean, keepKeyboardIntent = false): void {
     if (next && !this.canMenu) return;
-    const prev = this.open;
-    this.open = next;
+    if (next && !keepKeyboardIntent) {
+      this.pendingKeyboardOpenEdge = null;
+      this.pendingKeyboardOpenToggle = null;
+    }
+    if (next) this.focusToggleAfterClose = false;
+    const prev = this.isOpen;
+    if (this.open === undefined) {
+      this.localOpen = next;
+    }
     if (prev !== next) {
       this.dispatchEvent(new CustomEvent<boolean>('openChange', { detail: next, bubbles: true, composed: true }));
     }
@@ -6850,6 +7107,12 @@ export class EmrSplitButtonElement extends EmrLitElement {
   private focusItemByIndex(idx: number): void {
     if (idx < 0) return;
     this.shadowRoot?.querySelector<HTMLButtonElement>(`button[data-item-index="${idx}"]`)?.focus();
+  }
+
+  private openAndFocus(edge: 'Home' | 'End'): void {
+    this.pendingKeyboardOpenEdge = edge;
+    this.pendingKeyboardOpenToggle = this.shadowRoot?.querySelector<HTMLButtonElement>('[data-split-trigger="true"]') ?? null;
+    this.setOpen(true, true);
   }
 
   private focusToggle(): void {
@@ -6861,7 +7124,7 @@ export class EmrSplitButtonElement extends EmrLitElement {
     const menuId = `${id}-menu`;
     const locked = this.disabled || this.loading;
     const sizeCls = this.size === 'sm' ? ' emr-btn--sm' : this.size === 'lg' ? ' emr-btn--lg' : '';
-    const isOpen = this.open && this.canMenu;
+    const isOpen = this.isOpen;
 
     return html`<div
       class="menu-root"
@@ -6874,6 +7137,18 @@ export class EmrSplitButtonElement extends EmrLitElement {
       @focusout=${(e: FocusEvent) => {
         const next = e.relatedTarget as Node | null;
         if (next && (this.contains(next) || this.shadowRoot?.contains(next))) return;
+        this.pendingKeyboardOpenEdge = null;
+        this.pendingKeyboardOpenToggle = null;
+        if (this.pointerDismissPending) {
+          this.pointerDismissPending = false;
+          if (this.dismissTimer) clearTimeout(this.dismissTimer);
+          this.dismissTimer = undefined;
+        } else if (this.tabDismissPending) {
+          // The Tab handler owns the single close request for this focus transition.
+        } else if (this.isOpen) {
+          this.focusToggleAfterClose = false;
+          this.setOpen(false);
+        }
         if (this.isFocusedWithin) {
           this.isFocusedWithin = false;
           this.dispatchEvent(new CustomEvent('blurred', { bubbles: true, composed: true }));
@@ -6887,19 +7162,22 @@ export class EmrSplitButtonElement extends EmrLitElement {
           data-split-primary="true"
           class=${`emr-btn emr-btn--${this.variant}${sizeCls} split-primary`}
           ?disabled=${locked}
+          aria-label=${this.label}
           aria-busy=${this.loading ? 'true' : nothing}
-          aria-readonly=${this.readOnly ? 'true' : nothing}
+          aria-disabled=${!canTriggerEmrSplitPrimary({ disabled: this.disabled, readOnly: this.readOnly, loading: this.loading }) ? 'true' : nothing}
           @click=${() => {
             if (!canTriggerEmrSplitPrimary({ disabled: this.disabled, readOnly: this.readOnly, loading: this.loading })) return;
+            this.pendingKeyboardOpenEdge = null;
+            this.pendingKeyboardOpenToggle = null;
+            this.focusToggleAfterClose = false;
             this.setOpen(false);
-            this.dispatchEvent(new CustomEvent('primaryClicked', { bubbles: true, composed: true }));
             this.dispatchEvent(new CustomEvent('clicked', { bubbles: true, composed: true }));
           }}
         >
           ${this.loading
-            ? html`<svg class="split-spinner" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M21 12a9 9 0 1 1-6.219-8.56" /></svg>`
+            ? html`<svg class="split-spinner" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="4" aria-hidden="true" focusable="false"><circle cx="16" cy="16" r="14" opacity="0.2"></circle><circle cx="16" cy="16" r="14" stroke-dasharray="80" stroke-dashoffset="60"></circle></svg>`
             : nothing}
-          <span>${this.label}</span>
+          <span class="split-label">${this.label}</span>
         </button>
         <button
           type="button"
@@ -6909,25 +7187,29 @@ export class EmrSplitButtonElement extends EmrLitElement {
           aria-haspopup="menu"
           aria-expanded=${String(isOpen)}
           aria-controls=${isOpen ? menuId : nothing}
-          aria-readonly=${this.readOnly ? 'true' : nothing}
+          aria-disabled=${!this.canMenu ? 'true' : nothing}
           ?disabled=${locked}
           @click=${() => {
+            this.pendingKeyboardOpenEdge = null;
+            this.pendingKeyboardOpenToggle = null;
             if (this.canMenu) this.setOpen(!isOpen);
           }}
           @keydown=${(e: KeyboardEvent) => {
             if (!this.canMenu) return;
-            if (e.key === 'ArrowDown') {
+            if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') {
               e.preventDefault();
-              this.setOpen(true);
-              const targetIdx = moveEmrMenuFocusIndex(this.items, -1, 'Home');
-              void this.updateComplete.then(() => this.focusItemByIndex(targetIdx));
+              if (isOpen) this.setOpen(false);
+              else this.openAndFocus('Home');
+            } else if (e.key === 'ArrowDown') {
+              e.preventDefault();
+              this.openAndFocus('Home');
             } else if (e.key === 'ArrowUp') {
               e.preventDefault();
-              this.setOpen(true);
-              const targetIdx = moveEmrMenuFocusIndex(this.items, -1, 'End');
-              void this.updateComplete.then(() => this.focusItemByIndex(targetIdx));
+              this.openAndFocus('End');
             } else if (e.key === 'Escape' && isOpen) {
               e.preventDefault();
+              this.pendingKeyboardOpenEdge = null;
+              this.pendingKeyboardOpenToggle = null;
               this.setOpen(false);
             }
           }}
@@ -6942,15 +7224,26 @@ export class EmrSplitButtonElement extends EmrLitElement {
         ? html`<div
             id=${menuId}
             role="menu"
+            part="menu"
             class=${`menu-list${this.align === 'end' ? ' menu-list--end' : ''}`}
+            style=${this.menuPlacement
+              ? `position:fixed;top:${this.menuPlacement.top}px;left:${this.menuPlacement.left}px;right:auto;width:${this.menuPlacement.width}px;max-height:${this.menuPlacement.maxHeight}px;overflow-y:auto;z-index:70`
+              : ''}
             aria-label=${this.menuLabel || `${this.label} options`}
             @keydown=${(e: KeyboardEvent) => {
               if (e.key === 'Escape') {
                 e.preventDefault();
+                this.focusToggleAfterClose = true;
                 this.setOpen(false);
-                this.focusToggle();
               } else if (e.key === 'Tab') {
-                this.setOpen(false);
+                this.pendingKeyboardOpenEdge = null;
+                this.pendingKeyboardOpenToggle = null;
+                this.focusToggleAfterClose = false;
+                this.tabDismissPending = true;
+                setTimeout(() => {
+                  this.tabDismissPending = false;
+                  this.setOpen(false);
+                }, 0);
               }
             }}
           >
@@ -6961,6 +7254,7 @@ export class EmrSplitButtonElement extends EmrLitElement {
                 <button
                   type="button"
                   role="menuitem"
+                  part="menu-item"
                   data-item-id=${item.id}
                   data-item-index=${String(idx)}
                   class=${`menu-item${item.tone === 'danger' ? ' menu-item--danger' : ''}`}
@@ -6990,10 +7284,9 @@ export class EmrSplitButtonElement extends EmrLitElement {
                   }}
                   @click=${() => {
                     if (this.loading || !canSelectEmrMenuItem(item, this.disabled, this.readOnly)) return;
+                    this.focusToggleAfterClose = true;
                     this.setOpen(false);
                     this.dispatchEvent(new CustomEvent<EmrMenuItem>('itemSelected', { detail: item, bubbles: true, composed: true }));
-                    this.emitValueChange(item.id);
-                    this.focusToggle();
                   }}
                 >
                   <span class="menu-item-lead">
@@ -7003,7 +7296,7 @@ export class EmrSplitButtonElement extends EmrLitElement {
                       ${item.description ? html`<span class="row-desc">${item.description}</span>` : nothing}
                     </span>
                   </span>
-                  ${item.shortcut ? html`<kbd class="emr-muted">${item.shortcut}</kbd>` : nothing}
+                  ${item.shortcut ? html`<kbd class="menu-shortcut" aria-hidden="true">${item.shortcut}</kbd>` : nothing}
                 </button>
               `;
             })}
@@ -7618,8 +7911,8 @@ export function registerL1Wave2Elements(): void {
   defineEmrElement('emr-range-slider', EmrRangeSliderElement);
   defineEmrElement('emr-masked-input', EmrMaskedInputElement);
   defineEmrElement('emr-otp-input', EmrOtpInputElement);
-  defineEmrElement('emr-menu', EmrMenuElement);
-  defineEmrElement('emr-split-button', EmrSplitButtonElement);
+  defineEmrElement('emr-menu', EmrMenu);
+  defineEmrElement('emr-split-button', EmrSplitButton);
   defineEmrElement('emr-accordion', EmrAccordionElement);
   defineEmrElement('emr-breadcrumbs', EmrBreadcrumbsElement);
   defineEmrElement('emr-color-picker', EmrColorPickerElement);

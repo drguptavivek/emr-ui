@@ -1,6 +1,7 @@
 import { html, css, nothing } from 'lit';
 import { property, state } from 'lit/decorators.js';
 import { live } from 'lit/directives/live.js';
+import { EmrButtonFormAction } from './l1-button-form-action.js';
 import {
   EMR_VAS_TRACK_INSET_PX,
   buildEmrSelectTriggerSummary,
@@ -699,6 +700,20 @@ const l1Styles = css`
     overflow: hidden;
     box-sizing: border-box;
   }
+  .select-bar > .clear-inline-btn {
+    min-height: var(--emr-control-height);
+    border: 0;
+    border-inline-start: 1px solid var(--emr-border);
+    border-start-end-radius: var(--emr-radius);
+    border-end-end-radius: var(--emr-radius);
+    border-start-start-radius: 0;
+    border-end-start-radius: 0;
+    background: transparent;
+  }
+  .select-bar > .clear-inline-btn:hover:not(:disabled) {
+    background: var(--emr-surface-soft);
+    color: var(--emr-text);
+  }
   .select-bar--lg {
     --emr-control-height: 48px;
   }
@@ -1341,7 +1356,6 @@ const l1Styles = css`
   .select-bar {
     display: flex;
     align-items: stretch;
-    gap: 6px;
     width: 100%;
   }
   .select-group-header {
@@ -2377,6 +2391,10 @@ const l1Styles = css`
     -webkit-appearance: none;
     appearance: none;
   }
+  .search-select-bar:not(.search-select-bar--filled, .search-select-bar--subtle) :is(.clear-inline-btn, .search-action-btn):not(:hover):not(:active) {
+    background: var(--emr-surface);
+    color: var(--emr-text-muted);
+  }
   .search-select-bar--filled .search-input-wrap .emr-control,
   .search-select-bar--filled .clear-inline-btn,
   .search-select-bar--filled .search-action-btn {
@@ -2453,6 +2471,7 @@ const l1Styles = css`
     min-height: 44px;
     padding: 8px 12px;
     text-align: left;
+    font-weight: var(--emr-weight-medium);
   }
   .search-option-row--active {
     background: var(--emr-surface-raised);
@@ -2579,21 +2598,46 @@ function keyboardOption(event: KeyboardEvent, options: readonly EmrOption[]): st
   return String(options[enabled[next]!.index]!.value);
 }
 
-export class EmrButtonElement extends EmrLitElement {
+export class EmrButton extends EmrLitElement {
   static override styles = [emrShadowStyles, l1Styles];
+  static formAssociated = true;
+  private readonly formInternals = this.attachInternals?.();
+  @state() private formDisabled = false;
+  @property({ type: String }) controlId = '';
+  @property({ attribute: 'aria-label', reflect: true }) override ariaLabel: string | null = null;
   @property({ type: String }) label = '';
   @property({ type: String }) variant: 'primary' | 'secondary' | 'outline' | 'ghost' | 'danger' = 'primary';
   @property({ type: String }) size: 'sm' | 'md' | 'lg' = 'md';
   @property({ type: String }) shape: 'default' | 'pill' = 'default';
   @property({ type: Boolean }) pressed?: boolean;
+  @property({ type: Boolean }) expanded?: boolean;
   @property({ type: Boolean }) block = false;
   @property({ type: Boolean }) disabled = false;
   @property({ type: Boolean }) loading = false;
   @property({ type: String }) type: 'button' | 'submit' | 'reset' = 'button';
 
+  private readonly formAction = new EmrButtonFormAction(
+    this,
+    () => ({ type: this.type, disabled: this.buttonInert }),
+    () => this.dispatchEvent(new CustomEvent('clicked', { bubbles: true, composed: true })),
+  );
+
+  formDisabledCallback(disabled: boolean): void {
+    this.formDisabled = disabled;
+  }
+
+  get form(): HTMLFormElement | null {
+    return this.formInternals?.form ?? null;
+  }
+
+  private get buttonInert(): boolean {
+    return this.disabled || this.loading || this.formDisabled;
+  }
+
   override render() {
     const cls = [
-      'emr-btn',
+      'emr-btn emr-btn--primitive',
+      this.pressed === true ? 'emr-btn--pressed' : '',
       this.variant !== 'primary' ? `emr-btn--${this.variant}` : '',
       this.size !== 'md' ? `emr-btn--${this.size}` : '',
       this.shape === 'pill' ? 'emr-btn--pill' : '',
@@ -2602,20 +2646,25 @@ export class EmrButtonElement extends EmrLitElement {
 
     return html`<button
       type=${this.type}
+      id=${this.controlId || nothing}
       part="button"
       class=${cls}
-      ?disabled=${this.disabled || this.loading}
-      aria-busy=${this.loading ? 'true' : 'false'}
+      ?disabled=${this.buttonInert}
+      aria-label=${this.ariaLabel ?? nothing}
+      aria-busy=${this.loading ? 'true' : nothing}
       aria-pressed=${this.pressed !== undefined ? String(this.pressed) : nothing}
+      aria-expanded=${this.expanded !== undefined ? String(this.expanded) : nothing}
       @focus=${() => this.dispatchEvent(new CustomEvent('focused', { bubbles: true, composed: true }))}
       @blur=${() => this.dispatchEvent(new CustomEvent('blurred', { bubbles: true, composed: true }))}
-      @click=${() => {
-        if (!this.disabled && !this.loading) {
-          this.dispatchEvent(new CustomEvent('clicked', { bubbles: true, composed: true }));
-        }
-      }}
+      @click=${(event: MouseEvent) => this.formAction.activate(event)}
     >
-      ${this.label}<slot></slot>
+      <span class="emr-btn__label">${this.label}<slot></slot></span>
+      ${this.loading ? html`
+        <svg aria-hidden="true" class="emr-btn__spinner" part="spinner" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="4">
+          <circle cx="16" cy="16" r="14" opacity="0.2"></circle>
+          <circle cx="16" cy="16" r="14" stroke-dasharray="80" stroke-dashoffset="60"></circle>
+        </svg>
+      ` : nothing}
     </button>`;
   }
 }
@@ -2744,6 +2793,8 @@ export class EmrNumberInputElement extends EmrLitElement {
   @property({ type: Number }) min?: number;
   @property({ type: Number }) max?: number;
   @property({ type: Number }) step = 1;
+  @property({ type: Number }) inputChars = 5;
+  @property({ type: Boolean }) showSteppers = false;
   @property({ type: String }) unit = '';
   @property({ type: String }) hint = '';
   @property({ type: String }) error = '';
@@ -2775,14 +2826,17 @@ export class EmrNumberInputElement extends EmrLitElement {
 
     const id = this.controlId || this.fallbackId;
     const msgId = `${id}-message`;
+    const inputChars = Number.isFinite(this.inputChars) ? Math.max(1, Math.floor(this.inputChars)) : 5;
+    const inputWidth = `calc(${inputChars}ch + 26px)`;
+    const stepperWidth = `calc(${inputChars}ch + 114px)`;
     const wrapCls = [
       'stepper-wrap',
       this.error ? 'stepper-wrap--invalid' : '',
       this.readOnly ? 'stepper-wrap--readonly' : '',
     ].filter(Boolean).join(' ');
 
-    const row = html`<div class="number-row">
-      <div class=${wrapCls} part="stepper">
+    const row = html`<div class="number-row" style="width:fit-content;">
+      ${this.showSteppers ? html`<div class=${wrapCls} part="stepper" style="width:${stepperWidth};flex:0 1 ${stepperWidth};">
         ${!this.readOnly
           ? html`<button
               type="button"
@@ -2811,6 +2865,7 @@ export class EmrNumberInputElement extends EmrLitElement {
           aria-label=${this.labelHidden && this.label ? this.label : nothing}
           aria-invalid=${this.error ? 'true' : nothing}
           aria-describedby=${!this.labelHidden && (this.error || this.hint) ? msgId : nothing}
+          style="width:${inputWidth};"
           @blur=${(e: Event) => {
             this.draft = undefined;
             (e.target as HTMLInputElement).value = this.value == null ? '' : String(this.value);
@@ -2849,7 +2904,49 @@ export class EmrNumberInputElement extends EmrLitElement {
               @click=${() => this.stepBy(1)}
             >${renderEmrSvgIcon('plus', 15)}</button>`
           : nothing}
-      </div>
+      </div>` : html`<input
+        id=${id}
+        part="control"
+        class="emr-control"
+        type="text"
+        inputmode=${this.mode === 'integer' ? 'numeric' : 'decimal'}
+        .value=${this.locked
+          ? live(this.value == null ? '' : String(this.value))
+          : this.draft && (this.value === this.draft.base || this.value === this.draft.parsed)
+            ? this.draft.text
+            : this.value == null
+              ? ''
+              : String(this.value)}
+        ?readonly=${this.readOnly}
+        ?disabled=${this.disabled}
+        ?required=${this.required}
+        aria-label=${this.labelHidden && this.label ? this.label : nothing}
+        aria-invalid=${this.error ? 'true' : nothing}
+        aria-describedby=${!this.labelHidden && (this.error || this.hint) ? msgId : nothing}
+        style="width:${inputWidth};max-width:100%;"
+        @blur=${(e: Event) => {
+          this.draft = undefined;
+          (e.target as HTMLInputElement).value = this.value == null ? '' : String(this.value);
+        }}
+        @input=${(e: Event) => {
+          if (this.locked) {
+            (e.target as HTMLInputElement).value = this.value == null ? '' : String(this.value);
+            return;
+          }
+          const rawText = (e.target as HTMLInputElement).value;
+          const trimmed = rawText.trim();
+          const parsed = trimmed === '' ? null : Number(trimmed);
+          const isValid =
+            parsed === null ||
+            (Number.isFinite(parsed) && (this.mode !== 'integer' || (!trimmed.includes('.') && Number.isInteger(parsed))));
+          const inRange =
+            parsed === null ||
+            ((this.min === undefined || parsed >= this.min) &&
+              (this.max === undefined || parsed <= this.max));
+          this.draft = { text: rawText, base: this.value, parsed: isValid && inRange ? parsed : undefined };
+          if (isValid && inRange) this.emitValueChange(parsed);
+        }}
+      />`}
       ${this.unit ? html`<span class="emr-muted" aria-hidden="true">${this.unit}</span>` : nothing}
     </div>`;
 
@@ -3189,7 +3286,7 @@ export class EmrDateInputElement extends EmrLitElement {
   @property({ type: String }) precision: LitDatePrecision = 'day';
   @property({ type: String }) displayFormat: LitDateDisplayFormat = 'yyyy-mm-dd';
   @property({ type: String }) size: 'sm' | 'md' | 'lg' = 'md';
-  @property({ type: Boolean }) fullWidth = false;
+  @property({ type: Boolean }) fullWidth = true;
   @property({ type: String }) placeholder = '';
   @property({ type: String }) hint = '';
   @property({ type: String }) warning = '';
@@ -3482,7 +3579,7 @@ export class EmrTimeInputElement extends EmrLitElement {
   @property({ type: String }) label = '';
   @property({ type: String }) override ariaLabel = '';
   @property({ type: String }) ariaDescribedBy = '';
-  @property({ type: Boolean }) fullWidth = false;
+  @property({ type: Boolean }) fullWidth = true;
   @property({ type: Boolean }) labelHidden = false;
   @property({ type: String }) value: string | null = null;
   @property({ type: String }) precision: EmrTimePrecision = 'minute';
@@ -3787,7 +3884,7 @@ export class EmrDateTimeInputElement extends EmrLitElement {
   @property({ type: String }) label = '';
   @property({ type: String }) override ariaLabel = '';
   @property({ type: String }) ariaDescribedBy = '';
-  @property({ type: Boolean }) fullWidth = false;
+  @property({ type: Boolean }) fullWidth = true;
   @property({ type: Boolean }) labelHidden = false;
   @property({ type: String }) value: string | null = null;
   @property({ type: String }) displayFormat: EmrDateTimeDisplayFormat = 'dd-mm-yyyy';
@@ -4713,7 +4810,7 @@ export class EmrSelectElement extends EmrLitElement {
               data-emr-print="hide"
               aria-label=${`${this.clearLabel} ${baseLabel || 'selection'}`}
               @click=${() => this.clearSelection()}
-            >${renderEmrSvgIcon('close', 14)}</button>`
+            >${renderEmrSvgIcon('close', 16)}</button>`
           : nothing}
       </div>
 
@@ -4905,7 +5002,7 @@ export class EmrQuantityInputElement extends EmrLitElement {
           .filter(Boolean)
           .join(' ') || nothing;
 
-    const maxW = this.size === 'sm' ? '300px' : this.size === 'lg' ? '400px' : '360px';
+    const maxW = this.size === 'sm' ? 'min(300px, 100%)' : 'none';
     const targetH = this.size === 'lg' ? '48px' : '44px';
     const cur = this.value;
     const step = this.effectiveStep;
@@ -5081,7 +5178,7 @@ export class EmrQuantityInputElement extends EmrLitElement {
           }}
         />`;
 
-    const row = html`<div style="display:flex;gap:8px;align-items:stretch;flex-wrap:wrap;width:100%;max-width:${maxW};">
+    const row = html`<div style="display:flex;gap:8px;align-items:stretch;flex-wrap:wrap;width:100%;min-width:0;max-width:${maxW};">
       ${numericControl}
       <div style="flex:0 1 116px;min-width:88px;">
         <emr-select
@@ -5167,7 +5264,9 @@ export class EmrQuantityInputElement extends EmrLitElement {
 }
 
 export class EmrPairedInputElement extends EmrLitElement {
-  static override styles = [emrShadowStyles, l1Styles];
+  static override styles = [emrShadowStyles, l1Styles, css`
+    .emr-control:focus-visible { outline: 2px solid var(--emr-focus); outline-offset: -2px; }
+  `];
 
   private readonly fallbackId = nextL1Id('emr-paired-input');
 
@@ -5216,11 +5315,11 @@ export class EmrPairedInputElement extends EmrLitElement {
     const secondInvalid = Boolean(this.secondError || this.error);
     const resolvedError = [this.error, this.firstError, this.secondError].filter(Boolean).join(' · ');
 
-    const pairRow = html`<div style="display:flex;align-items:center;gap:8px;flex-wrap:nowrap;width:100%;">
+    const pairRow = html`<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;width:100%;min-width:0;">
       ${this.firstLabel ? html`<strong class="emr-muted" style="flex-shrink:0;">${this.firstLabel}</strong>` : nothing}
       ${firstMode === 'select'
         ? html`<emr-select
-            style="flex:1 1 0;min-width:0;max-width:180px;"
+            style="flex:1 1 132px;min-width:0;"
             .controlId=${`${id}-first`}
             .label=${this.firstLabel ? `${this.label ? `${this.label}, ` : ''}${this.firstLabel}` : this.label || 'First value'}
             ?labelHidden=${true}
@@ -5247,7 +5346,7 @@ export class EmrPairedInputElement extends EmrLitElement {
         : html`<input
             id=${`${id}-first`}
             class="emr-control"
-            style="flex:1 1 0;min-width:0;max-width:132px;"
+            style="flex:1 1 132px;min-width:0;"
             inputmode=${firstMode === 'integer' ? 'numeric' : firstMode === 'decimal' ? 'decimal' : nothing}
             placeholder=${this.firstPlaceholder}
             aria-label=${this.firstLabel ? `${this.label ? `${this.label}, ` : ''}${this.firstLabel}` : this.label || 'First value'}
@@ -5277,7 +5376,7 @@ export class EmrPairedInputElement extends EmrLitElement {
       ${this.secondLabel ? html`<strong class="emr-muted" style="flex-shrink:0;">${this.secondLabel}</strong>` : nothing}
       ${secondMode === 'select'
         ? html`<emr-select
-            style="flex:1 1 0;min-width:0;max-width:180px;"
+            style="flex:1 1 132px;min-width:0;"
             .controlId=${`${id}-second`}
             .label=${this.secondLabel ? `${this.label ? `${this.label}, ` : ''}${this.secondLabel}` : this.label || 'Second value'}
             ?labelHidden=${true}
@@ -5304,7 +5403,7 @@ export class EmrPairedInputElement extends EmrLitElement {
         : html`<input
             id=${`${id}-second`}
             class="emr-control"
-            style="flex:1 1 0;min-width:0;max-width:132px;"
+            style="flex:1 1 132px;min-width:0;"
             inputmode=${secondMode === 'integer' ? 'numeric' : secondMode === 'decimal' ? 'decimal' : nothing}
             placeholder=${this.secondPlaceholder}
             aria-label=${this.secondLabel ? `${this.label ? `${this.label}, ` : ''}${this.secondLabel}` : this.label || 'Second value'}
@@ -6630,6 +6729,7 @@ export class EmrSearchSelectElement extends EmrLitElement {
           ? html`<div
               id=${listboxId}
               class="search-select-panel"
+              part="listbox"
               role="listbox"
               aria-busy=${this.loading ? 'true' : nothing}
               aria-label=${this.ariaLabel || this.label || 'Search results'}
@@ -7952,7 +8052,7 @@ export class EmrToastElement extends EmrLitElement {
 }
 
 export function registerL1Elements(): void {
-  defineEmrElement('emr-button', EmrButtonElement);
+  defineEmrElement('emr-button', EmrButton);
   defineEmrElement('emr-text-input', EmrTextInputElement);
   defineEmrElement('emr-number-input', EmrNumberInputElement);
   defineEmrElement('emr-date-input', EmrDateInputElement);

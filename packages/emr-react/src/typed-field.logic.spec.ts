@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isFieldShown, isSectionShown, numberTextOf, parseNumberDraft, sanitizeNumberText, toggled } from './typed-field.logic';
+import { isFieldShown, isSectionShown, normalizeTypedField, numberTextOf, parseNumberDraft, sanitizeNumberText, toggled } from './typed-field.logic';
 
 describe('typed field logic', () => {
   it('sanitizes number text as typed', () => {
@@ -29,6 +29,32 @@ describe('typed field logic', () => {
     expect(toggled(['a'], 'b')).toEqual(['a', 'b']);
     expect(toggled(['a', 'b'], 'a')).toEqual(['b']);
     expect(toggled(null, 'a')).toEqual(['a']);
+  });
+
+  it('keeps quantity display unit separate from the canonical value unit', () => {
+    const normalized = normalizeTypedField({
+      schemaVersion: '1.0',
+      contract: { linkId: 'weight', valueType: 'quantity', cardinality: { min: 0, max: 1 }, terminology: [], validation: [], unit: { system: 'http://unitsofmeasure.org', code: 'kg' } },
+      presentation: { label: 'Weight', unitDisplay: 'kilograms' },
+    });
+    expect(normalized.unit).toBe('kilograms');
+    expect(normalized.unitValue).toBe('kg');
+  });
+
+  it('does not treat an answer value set canonical as a coding system', () => {
+    const normalized = normalizeTypedField({
+      schemaVersion: '1.0',
+      contract: {
+        linkId: 'diagnosis',
+        valueType: 'coded',
+        cardinality: { min: 0, max: 1 },
+        terminology: [{ role: 'answer-value-set', valueSetCanonical: 'http://example.test/ValueSet/diagnoses' }],
+        validation: [],
+      },
+      presentation: { label: 'Diagnosis', widget: 'select', options: [{ value: 'x', label: 'Example' }] },
+    });
+    expect(normalized.codedBound).toBe(true);
+    expect(normalized.codedSystem).toBeUndefined();
   });
 
   it('hides an empty hidden field but never one holding a value', () => {

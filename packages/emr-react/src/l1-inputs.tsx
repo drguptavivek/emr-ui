@@ -202,6 +202,8 @@ export function EmrNumberInput(
   p: EmrFieldProps & {
     value: number | null;
     mode?: 'integer' | 'decimal';
+    inputChars?: number;
+    showSteppers?: boolean;
     min?: number;
     max?: number;
     step?: number;
@@ -218,6 +220,8 @@ export function EmrNumberInput(
         max={p.max}
         step={p.step}
         unit={p.unit}
+        inputChars={p.inputChars ?? 5}
+        showSteppers={p.showSteppers ?? false}
         integer={p.mode === 'integer'}
         value={p.value ?? undefined}
         onNumber={p.onValueChange}
@@ -243,7 +247,8 @@ export function EmrDateInput(
   },
 ) {
   const { id, input } = useControl(p);
-  const baseFormat = p.displayFormat ?? useEmrLabels().dateFormat;
+  const { dateFormat } = useEmrLabels();
+  const baseFormat = p.displayFormat ?? dateFormat;
   const format = resolveDateFormat(baseFormat, p.precision ?? 'day');
   return (
     <Frame id={id} p={p}>
@@ -403,7 +408,7 @@ export function EmrQuantityInput(
   const numericInvalid = Boolean(p.error || p.valueError);
   const unitInvalid = Boolean(p.error || p.unitError);
   const combinedError = [p.error, p.valueError, p.unitError].filter(Boolean).join(' · ') || undefined;
-  const maxWidth = size === 'sm' ? 300 : size === 'lg' ? 400 : 360;
+  const maxWidth = size === 'sm' ? 300 : undefined;
   const targetSize = size === 'lg' ? 48 : Math.max(44, t.controlHeight);
   const canClear =
     Boolean(p.clearable) &&
@@ -414,7 +419,7 @@ export function EmrQuantityInput(
   return (
     <Frame id={id} p={{ ...p, error: combinedError, warning: combinedError ? undefined : p.warning }}>
       <View style={[styles.pair, { flexWrap: 'wrap', alignItems: 'stretch', width: '100%', maxWidth }]}>
-        <View style={{ flexGrow: 1, flexShrink: 1, flexBasis: 168, minWidth: 168 }}>
+        <View style={{ flexGrow: 1, flexShrink: 1, flexBasis: 168, minWidth: 148 }}>
           <NumberInput
             {...input}
             invalid={numericInvalid}
@@ -572,7 +577,7 @@ export function EmrPairedInput(
         role="group"
         aria-labelledby={p.labelHidden ? undefined : `${id}-label`}
         aria-label={input['aria-label']}
-        style={[styles.pair, { maxWidth: hasSelect ? 440 : 360 }]}
+        style={[styles.pair, { flexWrap: 'wrap', width: '100%', minWidth: 0 }]}
       >
         <View style={styles.flex}>
           {side(

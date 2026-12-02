@@ -13,9 +13,11 @@ Follow [docs/COMPONENT_DESIGN_WORKFLOW.md](./docs/COMPONENT_DESIGN_WORKFLOW.md) 
 2. **`component-implementer`** (Sonnet / Luna High / Hydrogen High) — implements the spec across `emr-controller`, `emr-ui`, `emr-react` (Web & Expo), `emr-elements` (Lit), `examples/angular-preview/`, `packages/emr-react/harness/gallery/parity/`, Storybook, `catalog.manifest.ts`, `docs/catalog/L<n>-*.md`, and tests.
 3. **`component-verifier`** (Opus Low / Soul Low / Argon Low) — runs tests and live browser checks (`:3300` + `:4200`, Light/Dark, `390px`, hover/focus, validation/error/read-only) and writes `docs/audits/<selector>.md`. **A component is complete only when its audit verdict is `PASS`.**
 
+Apply the [standing rules for every component](./docs/COMPONENT_DESIGN_WORKFLOW.md#standing-rules-for-every-component) across design, audit, and verification. Follow gallery order and record the evidence for each public prop and event before sign-off. Track unresolved gaps in local Beads.
+
 Core component rules:
-- Choose the lowest layer that fits (prefer L5 recipes over new components). Never ship title-and-slot shells or no-op handlers.
-- Match props, events, validation/error handling, `44px` minimum targets, `Inter Variable` (`--emr-text-md` / `14px`), hover/focus/disabled/read-only states, and Light/Dark themes across Angular, React, Expo, and Lit.
+- Apply the [component layer rules](./docs/component-layers.md) before adding or reclassifying a component. Prefer L5 presets when configuration is sufficient. Never ship title-and-slot shells or no-op handlers.
+- Match public contracts, visual states, accessibility, and behavior across React Web, Angular, and Lit. Expo uses the same React export, applicable props, typed host requests, and design tokens with native interaction and accessibility. Follow the [component names and platform bindings](./docs/api-conventions.md#component-names-and-platform-bindings).
 - Multi-part / paired controls (e.g. `EmrPairedInput`) must support per-side types, `min`/`max`, `required`/`optional`, and per-side error / `aria-invalid` states across all renderers.
 - Keep framework preview cards 1:1 (render only the component inside each card; place shared prop toggles in the **Active Props** bar).
 - Regenerate `pnpm registry:build` and `node scripts/build-component-api.mjs`, rebuild `pnpm lit:public` on Lit changes, and run `pnpm check` before finishing.
@@ -34,18 +36,19 @@ Components render an immutable view model and emit typed intents. **They own not
 | L5 | `recipes/` | **data only, zero Angular** — exported schemas |
 | L6 | `authoring/` | produces L2–L5 definitions |
 
-Import your own layer or lower, never upward (`catalog.spec.ts`). New components require both `catalog.manifest.ts` and `docs/catalog/L<n>-*.md` entries.
+The [component layer rules](./docs/component-layers.md) define the boundary tests, reuse rules, and the separate L5 recipe path. UI components may depend on their own or lower UI layers (`catalog.spec.ts`). New components require both `catalog.manifest.ts` and `docs/catalog/L<n>-*.md` entries.
 
 ## API Shape & Field Contract
 
 ```ts
 // L3 / L4 / L6 controlled surface: model + headingId + intent
 // L3 schema-driven: definition + model
-// L1 / L2 mechanical control: controlId + value + readOnly + valueChange
+// L1 mechanical control: controlId + value + readOnly + valueChange or mechanical event
+// L2 field: controlId + field definition/state + valueChange or typed intent
 ```
 
-Names are fixed: `model`, `definition`, `controlId`, `headingId`, `idPrefix`, `readOnly`. `disabled` is **forbidden above L2**. Use Angular signal `input()`/`output()`, React `onIntent`, and Lit bubbling composed `intent` events (`docs/api-conventions.md`).
-Field contract (`docs/field-contract.md`): `EmrFieldContract`, `EmrFieldPresentation`, `EmrFieldState`, addressed via `EmrNodePath` (`['medications', 2, 'dose']`). Controller evaluates rules; UI only renders messages.
+Names are fixed: `model`, `definition`, `controlId`, `headingId`, `idPrefix`, `readOnly`. `disabled` is **forbidden above L2**. Use Angular signal `input()`/`output()`, React `onIntent`, and Lit bubbling composed `intent` events ([API conventions](./docs/api-conventions.md)).
+[Field contract](./docs/field-contract.md): `EmrFieldContract`, `EmrFieldPresentation`, `EmrFieldState`, addressed via `EmrNodePath` (`['medications', 2, 'dose']`). Controller evaluates rules; UI only renders messages.
 
 ## Tokens, Icons, Print & Clinical Invariants
 

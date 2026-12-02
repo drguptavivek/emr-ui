@@ -67,3 +67,5 @@ export {
   vasPercent,
   vasValueFromOffset,
 } from '@drguptavivek/emr-controller';
+
+export { resolveEmrIconButtonActionPreset } from '@drguptavivek/emr-controller';

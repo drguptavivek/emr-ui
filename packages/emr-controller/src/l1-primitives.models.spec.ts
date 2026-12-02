@@ -39,6 +39,7 @@ import {
   canCopyEmrValue,
   canMutateEmrToggle,
   canOpenEmrMenu,
+  getEmrMenuPlacement,
   canOpenEmrSplitMenu,
   canSelectEmrBreadcrumb,
   canSelectEmrMenuItem,
@@ -1236,6 +1237,24 @@ describe('l1-primitives.models pure logic', () => {
         nodes: richTree,
       }),
     ).toBe(true);
+  });
+
+  it('tethers command menus in logical direction and flips or caps them inside the viewport', () => {
+    const base = {
+      anchor: { left: 40, right: 320, top: 20, bottom: 64 },
+      viewportWidth: 640,
+      viewportHeight: 480,
+      panelWidth: 310,
+      panelHeight: 160,
+      align: 'start' as const,
+    };
+    expect(getEmrMenuPlacement(base)).toMatchObject({ top: 68, left: 40, width: 310, above: false });
+    expect(getEmrMenuPlacement({ ...base, align: 'end' })).toMatchObject({ left: 10 });
+    expect(getEmrMenuPlacement({ ...base, rtl: true })).toMatchObject({ left: 10 });
+    expect(getEmrMenuPlacement({ ...base, viewportWidth: 280 })).toMatchObject({ left: 8, width: 264 });
+    expect(getEmrMenuPlacement({ ...base, anchor: { ...base.anchor, top: 390, bottom: 434 } }))
+      .toMatchObject({ top: 226, bottom: 94, above: true, maxHeight: 378 });
+    expect(getEmrMenuPlacement({ ...base, panelHeight: 600 })).toMatchObject({ top: 68, maxHeight: 404 });
   });
 
   it('handles Menu & SplitButton gating, enabled focus traversal, and typeahead', () => {

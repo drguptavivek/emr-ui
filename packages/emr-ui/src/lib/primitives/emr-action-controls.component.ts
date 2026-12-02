@@ -17,6 +17,7 @@ import type {
   EmrCheckboxGroupSize,
   EmrCheckboxGroupVariant,
   EmrOption,
+  EmrIconButtonAction,
   EmrSegmentedBadgePresentation,
   EmrSegmentedOption,
   EmrSegmentedOrientation,
@@ -28,6 +29,8 @@ import type {
   EmrToggleGroupSize,
   EmrToggleGroupVariant,
 } from '@drguptavivek/emr-controller';
+import { resolveAngularIconButtonActionPreset } from './emr-action-controls.logic';
+import { resolveIconButtonGlyph } from './emr-icon-glyphs.generated';
 import {
   canClearEmrSegmentedControl,
   clearCheckboxGroupValue,
@@ -68,33 +71,38 @@ let nextActionControlId = 0;
   template: `
     <button
       class="emr-icon-button"
-      [class]="'emr-icon-button emr-icon-button--' + variant() + ' emr-icon-button--size-' + size()"
+      [class]="'emr-icon-button emr-icon-button--primitive emr-button--' + resolvedVariant() + ' emr-icon-button--' + resolvedVariant() + ' emr-icon-button--size-' + size()"
+      [class.emr-button--pressed]="pressed() === true && !disabled() && !loading()"
       [attr.id]="controlId() || null"
       [attr.type]="type()"
       [disabled]="disabled() || loading()"
-      [attr.aria-label]="ariaLabel()"
+      [attr.aria-label]="resolvedAriaLabel()"
       [attr.aria-pressed]="pressed() === undefined ? null : pressed()"
       [attr.aria-busy]="loading() || null"
       (click)="onClick()"
     >
+      <span class="emr-button__label">
+        <ng-content>
+          @if (resolvedGlyph(); as glyph) {
+            <svg [attr.width]="iconSize()" [attr.height]="iconSize()" viewBox="0 0 24 24"
+              [attr.fill]="glyph.filled ? 'currentColor' : 'none'" stroke="currentColor"
+              stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"
+              aria-hidden="true" focusable="false">
+              @for (path of glyph.paths; track $index) {
+                <path [attr.d]="path" />
+              }
+            </svg>
+          } @else if (resolvedIcon()) {
+            <span class="emr-icon-button__fallback" aria-hidden="true">{{ resolvedIcon() }}</span>
+          }
+        </ng-content>
+      </span>
       @if (loading()) {
-        <span aria-hidden="true">•••</span>
-      } @else if (icon() === '★' || icon() === 'star-filled') {
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+        <svg aria-hidden="true" class="emr-button__spinner" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="4">
+          <circle cx="16" cy="16" r="14" opacity="0.2"></circle>
+          <circle cx="16" cy="16" r="14" stroke-dasharray="80" stroke-dashoffset="60"></circle>
         </svg>
-      } @else if (icon() === '☆' || icon() === 'star') {
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
-        </svg>
-      } @else if (icon() === 'close' || icon() === '×') {
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M18 6 6 18M6 6l12 12" />
-        </svg>
-      } @else if (icon()) {
-        <span aria-hidden="true">{{ icon() }}</span>
       }
-      <ng-content />
     </button>
   `,
   styles: [
@@ -103,13 +111,16 @@ let nextActionControlId = 0;
         display: inline-flex;
       }
       .emr-icon-button {
+        position: relative;
         box-sizing: border-box;
+        width: max(44px, var(--emr-control-height, 44px));
+        height: max(44px, var(--emr-control-height, 44px));
         min-width: 44px;
         min-height: 44px;
         padding: 0 10px;
         border-width: 1px;
         border-style: solid;
-        border-radius: 8px;
+        border-radius: var(--emr-radius);
         display: inline-flex;
         align-items: center;
         justify-content: center;
@@ -118,8 +129,14 @@ let nextActionControlId = 0;
         font-size: var(--emr-text-md);
         font-weight: var(--emr-weight-bold);
         cursor: pointer;
+        transition: none;
+      }
+      .emr-icon-button:active:not(:disabled) {
+        transform: none;
       }
       .emr-icon-button--size-lg {
+        width: 48px;
+        height: 48px;
         min-width: 48px;
         min-height: 48px;
         font-size: var(--emr-text-lg);
@@ -127,9 +144,39 @@ let nextActionControlId = 0;
       .emr-icon-button--size-sm {
         font-size: var(--emr-text-sm);
       }
-      .emr-icon-button:focus-visible {
-        outline: 3px solid var(--emr-focus);
-        outline-offset: 2px;
+      .emr-icon-button .emr-button__label {
+        min-width: 0;
+        max-width: 100%;
+      }
+      .emr-icon-button__fallback {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        font-size: var(--emr-text-md);
+      }
+      .emr-icon-button.emr-button--danger:not([aria-pressed="true"]) {
+        border-color: var(--emr-danger);
+      }
+      .emr-icon-button.emr-button--danger:hover:not(:disabled):not([aria-pressed="true"]),
+      .emr-icon-button.emr-button--danger:active:not(:disabled):not([aria-pressed="true"]) {
+        border-color: var(--emr-danger-hover);
+      }
+      .emr-icon-button.emr-icon-button--primary.emr-button--pressed {
+        background: var(--emr-primary-hover);
+      }
+      .emr-icon-button.emr-icon-button--primitive[aria-pressed="true"] {
+        border-color: var(--emr-primary);
+      }
+      .emr-icon-button.emr-button--ghost[aria-pressed="true"] {
+        background: var(--emr-primary-soft);
+        color: var(--emr-primary);
+      }
+      .emr-icon-button[aria-busy="true"] .emr-button__label {
+        opacity: 0;
+      }
+      .emr-icon-button:focus {
+        outline: 2px solid var(--emr-focus);
+        outline-offset: -2px;
       }
       .emr-icon-button:disabled {
         opacity: 0.52;
@@ -138,11 +185,12 @@ let nextActionControlId = 0;
     `,
   ],
 })
-export class EmrIconButtonComponent {
+export class EmrIconButton {
   readonly controlId = input<string>();
-  readonly ariaLabel = input.required<string>();
+  readonly action = input<EmrIconButtonAction>();
+  readonly ariaLabel = input<string>();
   readonly icon = input<string>();
-  readonly variant = input<'ghost' | 'outline' | 'secondary' | 'primary' | 'danger'>('ghost');
+  readonly variant = input<'ghost' | 'outline' | 'secondary' | 'primary' | 'danger'>();
   readonly size = input<'sm' | 'md' | 'lg'>('md');
   readonly pressed = input<boolean | undefined>(undefined);
   readonly loading = input(false, { transform: booleanAttribute });
@@ -150,10 +198,20 @@ export class EmrIconButtonComponent {
   readonly type = input<'button' | 'submit' | 'reset'>('button');
 
   readonly clicked = output<void>();
+  readonly actionRequested = output<EmrIconButtonAction>();
+
+  protected readonly actionPreset = computed(() => resolveAngularIconButtonActionPreset(this.action()));
+  protected readonly resolvedIcon = computed(() => this.icon() ?? this.actionPreset()?.icon);
+  protected readonly resolvedGlyph = computed(() => resolveIconButtonGlyph(this.resolvedIcon()));
+  protected readonly iconSize = computed(() => this.size() === 'sm' ? 16 : this.size() === 'lg' ? 22 : 18);
+  protected readonly resolvedAriaLabel = computed(() => this.ariaLabel()?.trim() || this.actionPreset()?.label);
+  protected readonly resolvedVariant = computed(() => this.variant() ?? this.actionPreset()?.variant ?? 'ghost');
 
   protected onClick(): void {
     if (this.disabled() || this.loading()) return;
+    const action = this.actionPreset() ? this.action() : undefined;
     this.clicked.emit();
+    if (action) this.actionRequested.emit(action);
   }
 }
 
@@ -536,15 +594,16 @@ export class EmrSegmentedControlComponent {
             <span class="emr-field__required" aria-hidden="true">*</span>
           }
         </legend>
-        @if (!labelHidden() && (showSelectionCount() || showClear())) {
+        @if (!labelHidden() && (showSelectionCount() || clearable())) {
           <div class="emr-choice-header__actions">
             @if (showSelectionCount()) {
               <span class="emr-choice-count">{{ selectionCountText() }}</span>
             }
-            @if (showClear()) {
+            @if (clearable()) {
               <button
                 type="button"
                 class="emr-choice-clear"
+                [disabled]="!canClear()"
                 data-emr-print="hide"
                 [attr.aria-label]="clearLabel() + ' ' + (label() || 'selection')"
                 (click)="clearSelection()"
@@ -709,7 +768,7 @@ export class EmrCheckboxGroupComponent implements AfterViewChecked {
   protected readonly selectionCountText = computed(() =>
     formatCheckboxSelectionCount(this.value(), this.maxSelections()),
   );
-  protected readonly showClear = computed(() => {
+  protected readonly canClear = computed(() => {
     if (!this.clearable() || this.readOnly() || this.disabled()) return false;
     const selected = this.selectedSet();
     return this.options().some((o) => selected.has(o.value) && !isCheckboxOptionLocked(o));
@@ -864,7 +923,7 @@ export class EmrCheckboxGroupComponent implements AfterViewChecked {
   }
 
   protected clearSelection(): void {
-    if (this.readOnly() || this.disabled()) return;
+    if (!this.canClear()) return;
     const next = clearCheckboxGroupValue(this.value(), this.options());
     this.scheduleCheckSync();
     this.valueChange.emit(next);
@@ -931,15 +990,16 @@ export class EmrCheckboxGroupComponent implements AfterViewChecked {
             <span class="emr-field__required" aria-hidden="true">*</span>
           }
         </legend>
-        @if (!labelHidden() && (showSelectionCount() || showClear())) {
+        @if (!labelHidden() && (showSelectionCount() || clearable())) {
           <div class="emr-choice-header__actions">
             @if (showSelectionCount()) {
               <span class="emr-choice-count">{{ selectionCountText() }}</span>
             }
-            @if (showClear()) {
+            @if (clearable()) {
               <button
                 type="button"
                 class="emr-choice-clear"
+                [disabled]="!canClear()"
                 data-emr-print="hide"
                 [attr.aria-label]="clearLabel() + ' ' + (label() || ariaLabel() || 'selection')"
                 (click)="clearSelection()"
@@ -994,10 +1054,10 @@ export class EmrCheckboxGroupComponent implements AfterViewChecked {
         </div>
       }
       <div
-        class="emr-choice-list"
+        class="emr-choice-list emr-toggle-group-list"
         [class.emr-choice-list--horizontal]="normalizedOrientation() === 'horizontal'"
         [class.emr-choice-list--grid]="normalizedOrientation() === 'grid'"
-        [style.--emr-choice-cols]="normalizedOrientation() === 'grid' ? columns() : null"
+        [style.--emr-choice-cols]="normalizedOrientation() === 'grid' ? gridColumns() : null"
       >
         @for (grp of optionGroups(); track grp.label ?? '__ungrouped') {
           @if (grp.label) {
@@ -1031,7 +1091,9 @@ export class EmrCheckboxGroupComponent implements AfterViewChecked {
                   <span class="emr-toggle__thumb"></span>
                 </span>
                 @if (showStateLabels()) {
-                  <span class="emr-toggle__state">{{ stateLabelFor(option.value) }}</span>
+                  <span class="emr-toggle__state" [attr.data-on-label]="enabledStateLabel()" [attr.data-off-label]="disabledStateLabel()">
+                    <span>{{ isSelected(option.value) ? enabledStateLabel() : disabledStateLabel() }}</span>
+                  </span>
                 }
               </span>
               <span class="emr-choice-option-copy">
@@ -1162,7 +1224,7 @@ export class EmrToggleGroupComponent implements AfterViewChecked {
   protected readonly selectionCountText = computed(() =>
     formatCheckboxSelectionCount(this.effectiveValues(), this.maxSelections()),
   );
-  protected readonly showClear = computed(() => {
+  protected readonly canClear = computed(() => {
     if (!this.clearable() || this.readOnly() || this.disabled()) return false;
     const selected = this.selectedSet();
     return this.options().some((o) => selected.has(o.value) && !isCheckboxOptionLocked(o));
@@ -1194,9 +1256,9 @@ export class EmrToggleGroupComponent implements AfterViewChecked {
     return this.selectedSet().has(optionValue);
   }
 
-  protected stateLabelFor(optionValue: string): string {
-    return resolveEmrToggleStateLabel(this.isSelected(optionValue), this.onLabel(), this.offLabel());
-  }
+  protected readonly gridColumns = computed(() => Math.max(1, this.columns()));
+  protected readonly enabledStateLabel = computed(() => resolveEmrToggleStateLabel(true, this.onLabel(), this.offLabel()));
+  protected readonly disabledStateLabel = computed(() => resolveEmrToggleStateLabel(false, this.onLabel(), this.offLabel()));
 
   protected isOptionReadOnly(option: EmrOption): boolean {
     return Boolean(this.readOnly() || option.readOnly);
@@ -1280,7 +1342,7 @@ export class EmrToggleGroupComponent implements AfterViewChecked {
   }
 
   protected clearSelection(): void {
-    if (this.readOnly() || this.disabled()) return;
+    if (!this.canClear()) return;
     const next = clearEmrToggleGroupValues(this.effectiveValues(), this.options());
     this.scheduleToggleSync();
     this.valueChange.emit(next);

@@ -20,6 +20,7 @@ import type {
 } from '@drguptavivek/emr-controller';
 import { EmrCustomFieldContext, EmrTypedFieldComponent } from '../fields/emr-typed-field.component';
 import { EmrBadgeComponent } from '../primitives/emr-feedback.component';
+import { clinicalFieldSpan } from './emr-clinical-form.logic';
 import {
   REPEATABLE_GROUP_ICON_PATHS,
   canAddRepeatableItem,
@@ -162,7 +163,7 @@ import {
           }
           <div class="emr-repeatable-group__grid">
             @for (field of visibleFields(item); track field.id) {
-              <div class="emr-repeatable-group__field" [style.grid-column]="'span ' + (field.span ?? 6)">
+              <div class="emr-repeatable-group__field" [style.grid-column]="'span ' + fieldSpan(field)">
                 <emr-typed-field
                   [definition]="field"
                   [model]="item.fields[field.id]"
@@ -199,6 +200,7 @@ export class EmrRepeatableGroupComponent {
   readonly blurred = output<void>();
 
   protected readonly iconPaths = REPEATABLE_GROUP_ICON_PATHS;
+  protected readonly fieldSpan = clinicalFieldSpan;
 
   private readonly hostRef = inject<ElementRef<HTMLElement>>(ElementRef);
   private isFocusWithin = false;

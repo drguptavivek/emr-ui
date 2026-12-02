@@ -1,10 +1,24 @@
 import type {
+  ClinicalFieldDefinition,
   ClinicalFieldState,
   ClinicalFieldValue,
   ClinicalFormSection,
   ClinicalMatrixBlockDefinition,
   ClinicalMatrixBlockRow,
 } from '@drguptavivek/emr-controller';
+
+// Kept in sync with the controller by the Clinical Form parity test. Angular uses the controller's types.
+export function clinicalFieldSpan(field: ClinicalFieldDefinition): number {
+  const explicit = field.span ?? field.fieldDefinition?.presentation.span;
+  if (explicit !== undefined) return explicit;
+  const type = field.fieldDefinition?.contract.valueType ?? field.type;
+  const widget = field.fieldDefinition?.presentation.widget ?? field.widget;
+  if (type === 'coded' || type === 'attachment' || type === 'annotation' || type === 'custom' || type === 'multiline' || widget === 'textarea') return 12;
+  if (widget === 'search' || widget === 'search-select') return 9;
+  if (type === 'select' || type === 'multiselect' || type === 'scale' || widget === 'radio' || widget === 'chips' || widget === 'likert' || widget === 'vas') return 6;
+  if (type === 'text' || type === 'integer' || type === 'decimal' || type === 'quantity' || type === 'boolean' || type === 'date' || type === 'time' || type === 'datetime' || type === 'partial-date') return 3;
+  return 6;
+}
 
 function normalizePrefix(idPrefix?: string): string {
   return idPrefix ? idPrefix.trim().replace(/-+$/, '') : '';

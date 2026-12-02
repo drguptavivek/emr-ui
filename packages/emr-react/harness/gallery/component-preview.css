@@ -1,0 +1,103 @@
+[data-emr-preview="emr-date-input"] { max-width: 224px; }
+[data-emr-preview="emr-time-input"] { max-width: 212px; }
+[data-emr-preview="emr-datetime-input"] { max-width: 412px; }
+[data-emr-preview="emr-select"] { max-width: 256px; }
+[data-emr-preview="emr-search-select"] { max-width: 360px; }
+[data-emr-preview="emr-paired-input"] { max-width: 340px; }
+[data-emr-preview="emr-quantity-input"] { max-width: 360px; }
+[data-emr-preview="emr-search-input"],
+[data-emr-preview="emr-password-input"] { max-width: 360px; }
+
+/* Reserve room for the popup inside the comparison card. */
+:is(div, emr-angular-preview):is([data-emr-preview="emr-menu"], [data-emr-preview="emr-split-button"], [data-emr-preview="emr-search-select"]) {
+  min-height: 242px;
+}
+:is(div, emr-angular-preview)[data-emr-preview="emr-select"] { min-height: 184px; }
+
+[data-emr-preview="emr-search-select"] [role="listbox"],
+[data-emr-preview="emr-search-select"] emr-search-select::part(listbox) {
+  max-block-size: 160px;
+  overflow-y: auto;
+}
+[data-emr-preview="emr-select"] [role="listbox"] { max-block-size: 104px; }
+
+
+:is(div, emr-angular-preview)[data-emr-preview="emr-tooltip"] {
+  padding-block-start: 60px;
+}
+
+[data-emr-preview="emr-tooltip"] [role="tooltip"],
+[data-emr-preview="emr-tooltip"] emr-tooltip::part(tooltip) {
+  inset: auto auto calc(100% + 6px) 0;
+  transform: none;
+  width: max-content;
+  max-width: 210px;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 5px 9px;
+  white-space: normal;
+  background: var(--emr-text);
+  color: var(--emr-surface);
+  font: var(--emr-weight-medium) var(--emr-text-xs)/1.4 var(--emr-font-family);
+}
+
+[data-emr-preview="emr-tooltip"] [role="tooltip"] > div {
+  font: inherit;
+}
+
+[data-emr-preview="emr-popover"] [role="dialog"],
+[data-emr-preview="emr-popover"] emr-popover::part(panel),
+:is([data-emr-preview="emr-select"], [data-emr-preview="emr-search-select"]) [role="listbox"],
+[data-emr-preview="emr-search-select"] emr-search-select::part(listbox) {
+  /* The React Web primitives set their overlay geometry inline. */
+  position: relative !important;
+  inset: auto !important;
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+  margin-block-start: 6px;
+}
+
+:is([data-emr-preview="emr-menu"], [data-emr-preview="emr-split-button"]) .emr-menu-anchor {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  max-width: 100%;
+}
+
+[data-emr-preview="emr-popover"] [role="dialog"],
+[data-emr-preview="emr-popover"] emr-popover::part(panel) {
+  width: 320px;
+  padding: 12px;
+  font: var(--emr-weight-regular) var(--emr-text-sm)/1.4 var(--emr-font-family);
+}
+
+[data-emr-preview="emr-popover"] .emr-popover-anchor {
+  max-width: 100%;
+}
+
+[data-emr-preview="emr-search-input"] input:focus {
+  outline: none;
+}
+
+[data-emr-preview="emr-search-input"] .emr-input-affix:focus-within {
+  outline: 2px solid var(--emr-focus);
+  outline-offset: -2px;
+}
+
+:is([data-emr-preview="emr-menu"], [data-emr-preview="emr-split-button"]) [role="menuitem"],
+[data-emr-preview="emr-menu"] emr-menu::part(menu-item),
+[data-emr-preview="emr-split-button"] emr-split-button::part(menu-item),
+:is([data-emr-preview="emr-menu"], [data-emr-preview="emr-split-button"]) [role="menuitem"] [dir] {
+  font: var(--emr-weight-medium) var(--emr-text-sm)/1.4 var(--emr-font-family);
+}
+.preview-stage[data-emr-preview] {
+  display: block;
+  min-width: 0;
+  font: var(--emr-weight-regular) var(--emr-text-md)/1.4 var(--emr-font-family);
+}
+
+.preview-stage .preview-example-note {
+  margin: 8px 0 0;
+  font-size: var(--emr-text-sm);
+}

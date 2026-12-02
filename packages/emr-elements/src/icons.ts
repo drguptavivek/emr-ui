@@ -3,6 +3,8 @@ import { svg, type SVGTemplateResult } from 'lit';
 export type EmrLitIconName =
   | 'calendar'
   | 'clock'
+  | 'play'
+  | 'pause'
   | 'eye'
   | 'eye-off'
   | 'lock'
@@ -76,6 +78,10 @@ export function renderEmrSvgIcon(name: EmrLitIconName | string, size = 18): SVGT
         return svg`<rect x="3" y="4" width="18" height="18" rx="2" /><line x1="16" y1="2" x2="16" y2="6" /><line x1="8" y1="2" x2="8" y2="6" /><line x1="3" y1="10" x2="21" y2="10" />`;
       case 'clock':
         return svg`<circle cx="12" cy="12" r="9" /><polyline points="12 7 12 12 15.5 14" />`;
+      case 'play':
+        return svg`<path d="M8 5v14l11-7z" />`;
+      case 'pause':
+        return svg`<path d="M9 5v14M15 5v14" />`;
       case 'eye':
         return svg`<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z" /><circle cx="12" cy="12" r="3" />`;
       case 'eye-off':
@@ -109,7 +115,7 @@ export function renderEmrSvgIcon(name: EmrLitIconName | string, size = 18): SVGT
       case 'arrow-left':
         return svg`<line x1="19" y1="12" x2="5" y2="12" /><polyline points="12 19 5 12 12 5" />`;
       case 'search':
-        return svg`<circle cx="11" cy="11" r="7" /><line x1="20" y1="20" x2="16.2" y2="16.2" />`;
+        return svg`<path d="M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16z" /><path d="m21 21-4.3-4.3" />`;
       case 'warning':
         return svg`<path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z" /><line x1="12" y1="9" x2="12" y2="13" /><line x1="12" y1="17" x2="12.01" y2="17" />`;
       case 'info':
@@ -143,7 +149,7 @@ export function renderEmrSvgIcon(name: EmrLitIconName | string, size = 18): SVGT
       case 'user':
         return svg`<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" />`;
       case 'pen':
-        return svg`<path d="M12 20h9" /><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" />`;
+        return svg`<path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" />`;
       case 'copy':
         return svg`<rect x="9" y="9" width="13" height="13" rx="2" /><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />`;
       case 'list':

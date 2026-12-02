@@ -130,6 +130,7 @@ export interface NormalizedTypedField {
   readonly max?: number;
   readonly step: number;
   readonly unit?: string;
+  readonly unitValue?: string;
   readonly options: readonly ClinicalOption[];
   readonly treeNodes: readonly EmrTreeNode[];
   readonly mask?: string;
@@ -151,6 +152,8 @@ export interface NormalizedTypedField {
   readonly info?: string;
   readonly messages: readonly EmrValidationMessage[];
   readonly contractDefinition?: EmrFieldDefinition;
+  readonly codedSystem?: string;
+  readonly codedBound: boolean;
   readonly legacyDefinition: ClinicalFieldDefinition;
   readonly legacyState?: ClinicalFieldState;
 }
@@ -234,10 +237,10 @@ export function normalizeTypedField(
   readOnlyProp = false,
   dropdownThreshold = 6,
 ): NormalizedTypedField {
-  const contractDef = isEmrFieldDefinition(definition) ? definition : undefined;
-  const legacyDef: ClinicalFieldDefinition = isEmrFieldDefinition(definition)
-    ? toClinicalFieldDefinition(definition)
-    : definition;
+  const contractDef = isEmrFieldDefinition(definition) ? definition : definition.fieldDefinition;
+  const legacyDef: ClinicalFieldDefinition = contractDef
+    ? toClinicalFieldDefinition(contractDef)
+    : definition as ClinicalFieldDefinition;
 
   const valueType: EmrValueType = contractDef ? contractDef.contract.valueType : legacyDef.type;
   const widget: EmrWidgetHint | undefined = contractDef ? contractDef.presentation.widget : legacyDef.widget;
@@ -255,6 +258,7 @@ export function normalizeTypedField(
   const unit = contractDef
     ? (contractDef.presentation.unitDisplay ?? contractDef.contract.unit?.code)
     : legacyDef.unit;
+  const unitValue = contractDef?.contract.unit?.code ?? legacyDef.unit;
   const options = (contractDef ? contractDef.presentation.options : legacyDef.options) ?? [];
   const treeNodes = contractDef?.presentation.treeNodes ?? [];
   const mask = contractDef?.presentation.mask;
@@ -313,6 +317,7 @@ export function normalizeTypedField(
     max,
     step,
     unit,
+    unitValue,
     options,
     treeNodes,
     mask,
@@ -330,6 +335,8 @@ export function normalizeTypedField(
     info: firstInfo,
     messages,
     contractDefinition: contractDef,
+    codedSystem: (contractDef?.contract.terminology ?? []).find(b => b.role === 'answer-value-set')?.concept?.system,
+    codedBound: Boolean((contractDef?.contract.terminology ?? []).some(b => b.role === 'answer-value-set')),
     legacyDefinition: legacyDef,
     legacyState: synthesizedLegacyState,
   };

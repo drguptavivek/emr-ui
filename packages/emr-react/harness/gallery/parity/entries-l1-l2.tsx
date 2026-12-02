@@ -83,56 +83,9 @@ const IOP_UNITS: EmrOption[] = [
 ];
 
 const SEARCH_CATALOG: EmrOption[] = [
-  {
-    value: 'timolol',
-    label: 'Timolol 0.5% eye drops',
-    code: 'S01ED01',
-    keywords: ['beta-blocker', 'timoptic', 'iop'],
-    description: 'Topical beta-blocker · BID',
-    group: 'First-line',
-    badge: 'Formulary',
-    tone: 'success',
-  },
-  {
-    value: 'latanoprost',
-    label: 'Latanoprost 0.005% eye drops',
-    code: 'S01EE01',
-    keywords: ['prostaglandin', 'xalatan', 'qhs'],
-    description: 'Prostaglandin analogue · QHS',
-    group: 'First-line',
-    badge: 'Preferred',
-    tone: 'info',
-  },
-  {
-    value: 'brimonidine',
-    label: 'Brimonidine 0.2% eye drops',
-    code: 'S01EA05',
-    keywords: ['alpha-2', 'alphagan'],
-    description: 'Alpha-2 agonist · TID',
-    group: 'Adjunctive',
-    readOnly: true,
-    badge: 'Protocol',
-    tone: 'neutral',
-  },
-  {
-    value: 'dorzolamide',
-    label: 'Dorzolamide 2% eye drops',
-    code: 'S01EC03',
-    keywords: ['cai', 'trusopt'],
-    description: 'Carbonic anhydrase inhibitor · TID',
-    group: 'Adjunctive',
-  },
-  {
-    value: 'pilocarpine',
-    label: 'Pilocarpine 2% eye drops',
-    code: 'S01EB01',
-    keywords: ['miotic', 'cholinergic'],
-    description: 'Restricted stock · Angle closure',
-    group: 'Restricted',
-    disabled: true,
-    badge: 'Out of stock',
-    tone: 'warning',
-  },
+  { value: 'alpha', label: 'Alpha' },
+  { value: 'beta', label: 'Beta' },
+  { value: 'gamma', label: 'Gamma' },
 ];
 
 const TAB_ITEMS: EmrTabOption[] = [
@@ -241,6 +194,14 @@ const SLOT_PRESETS: ScheduleSlotPreset[] = [
   { id: 'qid', label: 'Four times daily (QID)', slotIds: ['m', 'a', 'e', 'n'] },
 ];
 
+function buttonActivation({ count, pressed }: { count: number; pressed: boolean | null }) {
+  return { count: count + 1, pressed: pressed === null ? null : !pressed };
+}
+
+function buttonLabel({ count, pressed }: { count: number; pressed: boolean | null }): string {
+  return pressed === null ? `Confirm action (${count})` : 'Confirm action';
+}
+
 export const PARITY_ENTRIES_L1_L2: readonly ParityEntry[] = [
   // ---- L1 (27) ---------------------------------------------------------------------------
   defineParityEntry<{
@@ -250,6 +211,8 @@ export const PARITY_ENTRIES_L1_L2: readonly ParityEntry[] = [
     disabled: boolean;
     loading: boolean;
     block: boolean;
+    shape: 'default' | 'pill';
+    pressed: boolean | null;
   }>({
     selector: 'emr-button',
     createInitialState: () => ({
@@ -259,6 +222,8 @@ export const PARITY_ENTRIES_L1_L2: readonly ParityEntry[] = [
       disabled: false,
       loading: false,
       block: false,
+      shape: 'default',
+      pressed: null,
     }),
     renderReact: ({ state, readOnly, update }) => (
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, alignItems: 'center', width: '100%' }}>
@@ -268,8 +233,10 @@ export const PARITY_ENTRIES_L1_L2: readonly ParityEntry[] = [
           disabled={readOnly || state.disabled}
           loading={state.loading}
           block={state.block}
-          label={`Confirm action (${state.count})`}
-          onPress={() => update('react', 'onPress', { count: state.count + 1 }, (s) => ({ ...s, count: s.count + 1 }))}
+          shape={state.shape}
+          pressed={state.pressed ?? undefined}
+          label={buttonLabel(state)}
+          onPress={() => update('react', 'onPress', buttonActivation(state), (s) => ({ ...s, ...buttonActivation(s) }))}
         />
       </View>
     ),
@@ -278,15 +245,17 @@ export const PARITY_ENTRIES_L1_L2: readonly ParityEntry[] = [
         <LitElementHost
           tag="emr-button"
           props={{
-            label: `Confirm action (${state.count})`,
+            label: buttonLabel(state),
             variant: state.variant,
             size: state.size,
             disabled: readOnly || state.disabled,
             loading: state.loading,
             block: state.block,
+            shape: state.shape,
+            pressed: state.pressed ?? undefined,
           }}
           events={{
-            clicked: () => update('lit', 'clicked', { count: state.count + 1 }, (s) => ({ ...s, count: s.count + 1 })),
+            clicked: () => update('lit', 'clicked', buttonActivation(state), (s) => ({ ...s, ...buttonActivation(s) })),
           }}
         />
       </View>
@@ -325,21 +294,18 @@ export const PARITY_ENTRIES_L1_L2: readonly ParityEntry[] = [
     ),
   }),
 
-  defineParityEntry<{ value: number | null }>({
+  defineParityEntry<{ value: number | null; inputChars: number; showSteppers: boolean }>({
     selector: 'emr-number-input',
-    createInitialState: () => ({ value: -1.75 }),
+    createInitialState: () => ({ value: -1.75, inputChars: 5, showSteppers: false }),
     renderReact: ({ state, readOnly, update }) => (
       <EmrNumberInput
         controlId="parity-num-react"
-        label="Spherical equivalent"
-        min={-20}
-        max={20}
-        step={0.25}
-        unit="D"
-        hint="Step 0.25 D"
+        label="Value"
+        inputChars={state.inputChars}
+        showSteppers={state.showSteppers}
         readOnly={readOnly}
         value={state.value}
-        onValueChange={(v) => update('react', 'onValueChange', v, () => ({ value: v }))}
+        onValueChange={(v) => update('react', 'onValueChange', v, () => ({ value: v, inputChars: state.inputChars, showSteppers: state.showSteppers }))}
       />
     ),
     renderLit: ({ state, readOnly, update }) => (
@@ -347,17 +313,14 @@ export const PARITY_ENTRIES_L1_L2: readonly ParityEntry[] = [
         tag="emr-number-input"
         props={{
           controlId: 'parity-num-lit',
-          label: 'Spherical equivalent',
-          min: -20,
-          max: 20,
-          step: 0.25,
-          unit: 'D',
-          hint: 'Step 0.25 D',
+          label: 'Value',
+          inputChars: state.inputChars,
+          showSteppers: state.showSteppers,
           readOnly,
           value: state.value,
         }}
         events={{
-          valueChange: (v) => update('lit', 'valueChange', v, () => ({ value: (v as number | null) ?? null })),
+          valueChange: (v) => update('lit', 'valueChange', v, () => ({ value: (v as number | null) ?? null, inputChars: state.inputChars, showSteppers: state.showSteppers })),
         }}
       />
     ),
@@ -542,7 +505,7 @@ export const PARITY_ENTRIES_L1_L2: readonly ParityEntry[] = [
   }>({
     selector: 'emr-select',
     createInitialState: () => ({
-      value: 'OD',
+      value: 'STAT',
       multiple: false,
       variant: 'outline',
       size: 'md',
@@ -561,18 +524,13 @@ export const PARITY_ENTRIES_L1_L2: readonly ParityEntry[] = [
     }),
     renderReact: ({ state, readOnly, update }) => {
       const selectOptions: readonly EmrOption[] = [
-        { value: 'OD', label: 'Right eye (OD)', group: 'Laterality', badge: 'Primary', tone: 'info' },
-        { value: 'OS', label: 'Left eye (OS)', group: 'Laterality', description: 'Contralateral eye' },
-        { value: 'OU', label: 'Both eyes (OU)', group: 'Laterality', badge: 'Bilateral', tone: 'warning' },
-        { value: 'NA', label: 'Not applicable', group: 'Laterality', readOnly: true },
-        { value: 'ARCH', label: 'Archived protocol', group: 'Laterality', disabled: true },
-        { value: 'STAT', label: 'STAT', group: 'Priority', badge: 'Urgent', tone: 'danger' },
-        { value: 'ROUTINE', label: 'Routine', group: 'Priority', tone: 'success' },
+        { value: 'STAT', label: 'STAT', badge: 'Urgent', tone: 'danger' },
+        { value: 'ROUTINE', label: 'Routine', tone: 'success' },
       ];
       return (
         <EmrSelect
           controlId="parity-select-react"
-          label="Operative laterality & priority"
+          label="Priority"
           labelHidden={state.labelHidden}
           options={selectOptions}
           multiple={state.multiple}
@@ -597,20 +555,15 @@ export const PARITY_ENTRIES_L1_L2: readonly ParityEntry[] = [
     },
     renderLit: ({ state, readOnly, update }) => {
       const selectOptions: readonly EmrOption[] = [
-        { value: 'OD', label: 'Right eye (OD)', group: 'Laterality', badge: 'Primary', tone: 'info' },
-        { value: 'OS', label: 'Left eye (OS)', group: 'Laterality', description: 'Contralateral eye' },
-        { value: 'OU', label: 'Both eyes (OU)', group: 'Laterality', badge: 'Bilateral', tone: 'warning' },
-        { value: 'NA', label: 'Not applicable', group: 'Laterality', readOnly: true },
-        { value: 'ARCH', label: 'Archived protocol', group: 'Laterality', disabled: true },
-        { value: 'STAT', label: 'STAT', group: 'Priority', badge: 'Urgent', tone: 'danger' },
-        { value: 'ROUTINE', label: 'Routine', group: 'Priority', tone: 'success' },
+        { value: 'STAT', label: 'STAT', badge: 'Urgent', tone: 'danger' },
+        { value: 'ROUTINE', label: 'Routine', tone: 'success' },
       ];
       return (
         <LitElementHost
           tag="emr-select"
           props={{
             controlId: 'parity-select-lit',
-            label: 'Operative laterality & priority',
+            label: 'Priority',
             labelHidden: state.labelHidden,
             options: selectOptions,
             multiple: state.multiple,
@@ -1213,14 +1166,14 @@ export const PARITY_ENTRIES_L1_L2: readonly ParityEntry[] = [
     createInitialState: () => ({
       query: '',
       open: false,
-      picked: ['timolol'],
+      picked: ['alpha'],
       filterMode: 'local',
       variant: 'outline',
       size: 'md',
-      multiple: true,
+      multiple: false,
       highlightMatch: true,
       clearable: true,
-      creatable: true,
+      creatable: false,
       maxTagCount: 2,
       maxSelections: 4,
       loading: false,
@@ -1251,7 +1204,7 @@ export const PARITY_ENTRIES_L1_L2: readonly ParityEntry[] = [
       return (
         <EmrSearchSelect
           controlId="parity-ss-react"
-          label="Glaucoma formulary search"
+          label="Search options"
           labelHidden={state.labelHidden}
           variant={state.variant}
           multiple={state.multiple}
@@ -1306,7 +1259,7 @@ export const PARITY_ENTRIES_L1_L2: readonly ParityEntry[] = [
           tag="emr-search-select"
           props={{
             controlId: 'parity-ss-lit',
-            label: 'Glaucoma formulary search',
+            label: 'Search options',
             labelHidden: state.labelHidden,
             variant: state.variant,
             multiple: state.multiple,
@@ -1991,6 +1944,7 @@ export const PARITY_ENTRIES_L1_L2: readonly ParityEntry[] = [
         required
         hint="Ultrasonic pachymetry mean of 3 readings"
         note="Calibrated 08:30"
+        help="Use the mean of the three readings from this session."
         warning={!state.value ? 'Missing pachymetry reading' : undefined}
         assessmentStatus={state.assessmentStatus}
         assessmentStatusOptions={STATUS_OPTIONS}
@@ -2023,6 +1977,7 @@ export const PARITY_ENTRIES_L1_L2: readonly ParityEntry[] = [
           required: true,
           hint: 'Ultrasonic pachymetry mean of 3 readings',
           note: 'Calibrated 08:30',
+          help: 'Use the mean of the three readings from this session.',
           warning: !state.value ? 'Missing pachymetry reading' : undefined,
           assessmentStatus: state.assessmentStatus,
           assessmentStatusOptions: STATUS_OPTIONS,

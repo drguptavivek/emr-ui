@@ -1,0 +1,104 @@
+.page {
+  min-height: 100vh;
+}
+.content {
+  width: min(100%, 70rem);
+  margin-inline: auto;
+  padding: clamp(1rem, 4vw, 3rem);
+  box-sizing: border-box;
+}
+.nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+  color: var(--emr-text-muted);
+  font-size: var(--emr-text-sm);
+}
+.nav a {
+  display: inline-flex;
+  min-height: var(--emr-control-height);
+  align-items: center;
+}
+.content a {
+  color: var(--emr-primary-contrast);
+  text-underline-offset: 0.18em;
+}
+.content a:focus-visible {
+  outline: 2px solid var(--emr-focus);
+  outline-offset: 3px;
+}
+.header {
+  margin-block: 1.5rem 2rem;
+}
+.header h1,
+.content h2,
+.content h3 {
+  margin: 0;
+  line-height: 1.3;
+}
+.header p,
+.content section > p {
+  max-width: 69ch;
+}
+.examples {
+  padding: clamp(1rem, 3vw, 1.5rem);
+  border: 1px solid var(--emr-border);
+  border-radius: var(--emr-radius);
+  background: var(--emr-surface);
+  margin-block-end: 2rem;
+}
+.comparisons,
+.layers {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: 1rem;
+}
+.comparisons {
+  margin-block: 1rem 0;
+}
+.comparisons dt {
+  font-weight: 700;
+}
+.comparisons dd {
+  margin: 0.375rem 0 0;
+  color: var(--emr-text-muted);
+}
+.layers {
+  padding: 0;
+  list-style: none;
+}
+.layers li {
+  min-width: 0;
+  padding: 1rem;
+  border: 1px solid var(--emr-border);
+  border-radius: var(--emr-radius);
+  background: var(--emr-surface);
+}
+.layers h3 {
+  font-size: var(--emr-text-lg);
+}
+.layers h3 span {
+  margin-inline-start: 0.25rem;
+  color: var(--emr-text-muted);
+  font-size: var(--emr-text-xs);
+  font-weight: 400;
+}
+.layers p {
+  margin-block: 0.5rem;
+  color: var(--emr-text-muted);
+}
+.question {
+  width: min(100%, 28rem);
+  margin-block: 1rem;
+}
+.actions {
+  display: grid;
+  gap: 0.5rem;
+  padding-inline-start: 1.2rem;
+}
+.developerTools {
+  border-block-start: 1px solid var(--emr-border);
+  margin-block-start: 2rem;
+  padding-block-start: 1.5rem;
+}

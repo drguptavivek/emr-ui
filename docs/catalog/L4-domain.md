@@ -927,7 +927,7 @@ export class EmrDoseScheduleComponent {
 
 **Abbreviation guard.** When `frequency.code` equals `site.code` (e.g. eye drops "Once daily (OD)" beside "Right eye (OD)"), the frequency code is hidden and only the words show, so one abbreviation never carries two meanings on a card.
 
-**Depends on** — `EmrBadgeComponent`, `EmrButtonComponent`.
+**Depends on** — `EmrBadgeComponent`, `EmrButton`.
 
 **Used by** — no component. The `EMR / Medications / Order composer` stories (`emr-medications-order-composer--*`) use it as the live preview of a drug order. That recipe composes `EmrCodedInput`, `EmrQuantityInput`, `EmrSelect`, `EmrScheduleSlotPicker`, `EmrTypedField` and `EmrAttestation`. Its story-side controller maps the picker's `DoseSlot[]` into a `DoseScheduleViewModel`, words the frequency, and validates on sign. There is deliberately no composer component.
 
@@ -1500,8 +1500,6 @@ export class EmrObservationFlowsheetComponent {
 
 ---
 
----
-
 ### EmrObservationTrend
 **Layer** L4 · **Selector** `emr-observation-trend` · **Status** stable · **Story** `emr-observations-trend--blood-pressure`
 
@@ -1861,7 +1859,7 @@ export class EmrMedicationReconciliationComponent {
 - In print the reason shows as plain text and the add and complete buttons are hidden.
 - Table and card layouts switch on the component's own width (container query), not the viewport.
 
-**Depends on** — `EmrBadgeComponent`, `EmrButtonComponent`, `EmrStateMessageComponent`.
+**Depends on** — `EmrBadgeComponent`, `EmrButton`, `EmrStateMessageComponent`.
 
 **Used by** — none yet (intended for admission, transfer and discharge workflows).
 
@@ -1910,7 +1908,7 @@ export class EmrWorkQueueComponent {
 - `waitLabel` should be short ("15 min"); the accessible name reads it as "waiting 15 min".
 - No drag and drop, polling, wait computation, ordering or priority rules. The "Move to" select disables the card's own station.
 
-**Depends on** — `EmrBadgeComponent`, `EmrButtonComponent`, `EmrTabsComponent`.
+**Depends on** — `EmrBadgeComponent`, `EmrButton`, `EmrTabsComponent`.
 
 **Used by** — none yet (intended for OPD flow boards and clinician "my list" screens).
 
@@ -2347,30 +2345,6 @@ export class EmrPrivacyCentreComponent {
 
 ---
 
-### EmrBarChart
-**Layer** L4 · **Selector** `emr-bar-chart` · **Status** stable · **Story** `emr-analytics-and-records--bar-chart-default`
-
-**Need** — Operational dashboards need an accessible bar chart with multi-series support and a built-in data-table view.
-
-**Purpose** — Renders `EmrBarChartModel` and emits `EmrChartIntent`.
-
-**Depends on** — none.
-**Used by** — none yet.
-
----
-
-### EmrFunnelChart
-**Layer** L4 · **Selector** `emr-funnel-chart` · **Status** stable · **Story** `emr-analytics-and-records--funnel-chart-default`
-
-**Need** — Care pathways (screening → referral → arrival → surgery) need an accessible stage-conversion funnel chart with a built-in data-table view.
-
-**Purpose** — Renders `EmrFunnelChartModel` and emits `EmrChartIntent`.
-
-**Depends on** — none.
-**Used by** — none yet.
-
----
-
 ### EmrPinPad
 **Layer** L4 · **Selector** `emr-pin-pad` · **Status** stable · **Story** `emr-shell-and-auth--pin-pad-default`
 
@@ -2419,18 +2393,6 @@ export class EmrPrivacyCentreComponent {
 
 ---
 
-### EmrSheet
-**Layer** L4 · **Selector** `emr-sheet` · **Status** stable · **Story** `emr-shell-and-auth--sheet-open`
-
-**Need** — Secondary workflows need a modal sheet/side panel with header back/close buttons, focus trapping, Escape dismissal, and projected content.
-
-**Purpose** — Emits `EmrSheetIntent` (`closeRequested`, `backRequested`) while trapping keyboard focus inside the open dialog panel.
-
-**Depends on** — none.
-**Used by** — none yet.
-
----
-
 ### EmrTopBarSearch
 **Layer** L4 · **Selector** `emr-top-bar-search` · **Status** stable · **Story** `emr-shell-and-auth--top-bar-search-open`
 
@@ -2462,7 +2424,7 @@ export class EmrPrivacyCentreComponent {
 
 **Purpose** — Renders `PrescribingTableViewModel` and emits `PrescribingTableIntent`.
 
-**Depends on** — `EmrBadgeComponent`, `EmrButtonComponent`.
+**Depends on** — `EmrBadgeComponent`, `EmrButton`.
 **Used by** — none yet.
 
 ---
@@ -2510,7 +2472,7 @@ export class EmrPrivacyCentreComponent {
 
 **Purpose** — Renders `EncounterSummaryPrintViewModel` and emits `EncounterSummaryPrintIntent`.
 
-**Depends on** — `EmrButtonComponent`.
+**Depends on** — `EmrButton`.
 **Used by** — none yet.
 
 ### EmrClinicalNoteWorkspace
@@ -2893,4 +2855,41 @@ The showcase uses synthetic data to demonstrate a consultation addendum, a resid
 **Depends on** — none (L0 tokens only).
 **Used by** — none yet.
 
+---
 
+### EmrAttestation
+**Layer** L4 · **Selector** `emr-attestation` · **Status** stable · **Story** `EMR / Capture / Attestation`
+
+**Need** - signing, witnessing and co-signing recur across inpatient records (MAR witness, transfusion two-person check, swab counts, controlled drugs, consent, discharge sign-off). The status bar and staged checklist each carried a private version.
+
+**Purpose** - renders the caller-supplied attestation statement, one row per `CaptureSignatory` (name, role, status badge, signed-at label or "Not supplied") and Sign / Amend buttons (`>=44px`) shown only when `canSign` / `canAmend` and not `readOnly`. When `readOnly` and unsigned (and no `error`), displays `"Not completed."` and keeps signatory names non-interactive. Zero `disabled` above L2; action buttons are hidden in print.
+
+**API**
+```ts
+export class EmrAttestationComponent {
+  readonly model = input.required<AttestationViewModel>();
+  readonly controlId = input<string>();
+  readonly headingId = input<string>();
+  readonly readOnly = input(false);
+  readonly intent = output<AttestationIntent>();
+}
+// AttestationIntent = signRequested(signatoryId?) | amendRequested | signatorySelected(signatoryId)
+```
+
+**Attributes**
+
+| name | type | default | notes |
+|---|---|---|---|
+| `model` | `AttestationViewModel` (required) | - | title, statement, signatories, canSign, signLabel, canAmend, amendLabel, readOnly, error |
+| `controlId` | `string` | generated | DOM id of the `<section>` region and prefix for `${id}-error` |
+| `headingId` | `string` | `${controlId}-title` | id of the title heading, used for `aria-labelledby` |
+| `readOnly` | `boolean` | `false` | hides Sign/Amend buttons, makes signatory names non-interactive, shows `"Not completed."` when unsigned |
+
+**Example**
+```html
+<emr-attestation [model]="witnessModel" (intent)="onAttest($event)" />
+```
+
+**Depends on** - none. **Used by** - none yet (status bar and staged checklist not retrofitted).
+
+---

@@ -67,12 +67,11 @@ export function EmrDialog({
     return () => g.removeEventListener?.('keydown', onKey);
   }, [open, dismissible]);
 
-  if (!open) return null;
-
   const isFullscreen = size === 'fullscreen';
   const maxWidth = size === 'sm' ? 400 : size === 'lg' ? 760 : 560;
 
   return (
+    // Keep the React Web portal mounted between openings so focus restoration stays attached.
     <Modal
       visible={open}
       transparent={!isFullscreen}
@@ -180,6 +179,7 @@ export function EmrPopover({
   open,
   label = 'Popover',
   align = 'start',
+  inline = false,
   trigger,
   children,
   onOpenChange,
@@ -187,6 +187,8 @@ export function EmrPopover({
   open: boolean;
   label?: string;
   align?: 'start' | 'end';
+  /** Render the panel in the layout below its trigger. */
+  inline?: boolean;
   trigger: ReactNode;
   children?: ReactNode;
   onOpenChange: (open: boolean) => void;
@@ -201,7 +203,7 @@ export function EmrPopover({
 
   useEffect(() => {
     if (!open) return;
-    if (anchorRef.current && typeof anchorRef.current.measureInWindow === 'function') {
+    if (!inline && anchorRef.current && typeof anchorRef.current.measureInWindow === 'function') {
       anchorRef.current.measureInWindow((x, y, width, height) => {
         if (width > 0 && height > 0) setAnchor({ x, y, width, height });
         else setAnchor(null);
@@ -217,7 +219,17 @@ export function EmrPopover({
     };
     g.addEventListener?.('keydown', onKey);
     return () => g.removeEventListener?.('keydown', onKey);
-  }, [open]);
+  }, [open, inline]);
+
+  useEffect(() => {
+    if (!open || !inline || Platform.OS !== 'web' || typeof document === 'undefined') return;
+    const onOutsidePointerDown = (event: PointerEvent) => {
+      const root = anchorRef.current as unknown as HTMLElement | null;
+      if (root && !event.composedPath().includes(root)) onOpenRef.current(false);
+    };
+    document.addEventListener('pointerdown', onOutsidePointerDown);
+    return () => document.removeEventListener('pointerdown', onOutsidePointerDown);
+  }, [open, inline]);
 
   const popoverW = Math.min(340, Math.max(220, winW - 24));
   const anchored = Boolean(anchor && winW >= 440);
@@ -227,9 +239,17 @@ export function EmrPopover({
   const top = anchor ? (flipUp ? Math.max(12, anchor.y - 220) : anchor.y + anchor.height + 6) : 64;
 
   return (
-    <View ref={anchorRef} collapsable={false} style={styles.popoverTriggerWrap}>
-      {trigger}
-      {open ? (
+    <View ref={anchorRef} collapsable={false} style={[styles.popoverTriggerWrap, inline && { maxWidth: '100%' }]}>
+      {inline ? <View style={{ alignSelf: align === 'end' ? 'flex-end' : 'flex-start' }}>{trigger}</View> : trigger}
+      {open && inline ? (
+        <View
+          {...webProps({ role: 'dialog', 'aria-label': label })}
+          accessibilityLabel={label}
+          style={[styles.popoverCardSheet, { marginTop: 6, backgroundColor: t.surface, borderColor: t.border }]}
+        >
+          {children}
+        </View>
+      ) : open ? (
         <Modal
           visible={open}
           transparent

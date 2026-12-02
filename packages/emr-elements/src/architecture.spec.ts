@@ -8,10 +8,12 @@ import * as ElementsIndex from './index.js';
 import { EmrLitElement } from './foundations.js';
 import { registerL1Elements } from './l1-primitives.js';
 import { registerL2Elements } from './l2-fields.js';
+import { EMR_CATALOG } from '../../emr-ui/catalog.manifest.js';
 
 const srcDir = dirname(fileURLToPath(import.meta.url));
 
-const L1_FILES = ['l1-primitives.ts', 'l1-primitives-extra.ts', 'l1-primitives-wave2.ts'] as const;
+const L1_ELEMENT_FILES = ['l1-primitives.ts', 'l1-primitives-extra.ts', 'l1-primitives-wave2.ts'] as const;
+const L1_FILES = [...L1_ELEMENT_FILES, 'l1-button-form-action.ts', 'l1-icon-glyphs.generated.ts'] as const;
 const L2_FILES = ['l2-fields.ts', 'l2-fields-extra.ts'] as const;
 const ALL_L1_L2_FILES = [...L1_FILES, ...L2_FILES] as const;
 
@@ -24,6 +26,8 @@ const ALLOWED_L1_IMPORTS = new Set([
   './foundations.js',
   './icons.js',
   './calendar.logic.js',
+  './l1-button-form-action.js',
+  './l1-icon-glyphs.generated.js',
   './l1-primitives-extra.js',
   './l1-primitives-wave2.js',
 ]);
@@ -34,8 +38,8 @@ const ALLOWED_L2_IMPORTS = new Set([
   './l2-fields-extra.js',
 ]);
 
-const EXPECTED_L1_TAGS = [
-  // Core 24 L1 primitives + relocated emr-toast
+const EXPECTED_L1_REGISTRATIONS = [
+  // Historical registration group, including the L2 Radio Group.
   'emr-button',
   'emr-text-input',
   'emr-number-input',
@@ -103,8 +107,8 @@ const EXPECTED_L1_TAGS = [
   'emr-copy-button',
 ] as const;
 
-const EXPECTED_L2_TAGS = [
-  // Core 6 L2 fields
+const EXPECTED_L2_REGISTRATIONS = [
+  // Historical registration group, including L4 Attestation.
   'emr-field-frame',
   'emr-typed-field',
   'emr-coded-input',
@@ -169,7 +173,7 @@ describe('L1 & L2 Lit architecture guardrails', () => {
 
   it('ensures every concrete L1 and L2 element class inherits EmrLitElement (never shell base classes)', () => {
     const disallowedBases = new Set(['EmrModelElement', 'EmrControlledDomainElement']);
-    for (const file of ALL_L1_L2_FILES) {
+    for (const file of [...L1_ELEMENT_FILES, ...L2_FILES]) {
       const source = readFileSync(join(srcDir, file), 'utf8');
       const sf = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true);
       for (const stmt of sf.statements) {
@@ -196,21 +200,34 @@ describe('L1 & L2 Lit architecture guardrails', () => {
     }
   });
 
-  it('registers all 63 L1 and 20 L2 custom elements with full renderers', () => {
+  it('preserves the historical registration entry points and their renderers', () => {
     registerL1Elements();
-    for (const tag of EXPECTED_L1_TAGS) {
+    for (const tag of EXPECTED_L1_REGISTRATIONS) {
       const ctor = customElements.get(tag);
-      expect(ctor, `Missing L1 custom element <${tag}>`).toBeDefined();
+      expect(ctor, `Missing custom element <${tag}>`).toBeDefined();
       expect(ctor?.prototype instanceof EmrLitElement).toBe(true);
       expect(ctor?.prototype.render).not.toBe(EmrLitElement.prototype.render);
     }
 
     registerL2Elements();
-    for (const tag of EXPECTED_L2_TAGS) {
+    for (const tag of EXPECTED_L2_REGISTRATIONS) {
       const ctor = customElements.get(tag);
-      expect(ctor, `Missing L2 custom element <${tag}>`).toBeDefined();
+      expect(ctor, `Missing custom element <${tag}>`).toBeDefined();
       expect(ctor?.prototype instanceof EmrLitElement).toBe(true);
       expect(ctor?.prototype.render).not.toBe(EmrLitElement.prototype.render);
     }
+  });
+
+  it.each([
+    ['emr-radio', 1],
+    ['emr-radio-group', 2],
+    ['emr-sheet', 1],
+    ['emr-bar-chart', 3],
+    ['emr-funnel-chart', 3],
+    ['emr-attestation', 4],
+  ] as const)('registers <%s> with catalog layer %d', (selector, layer) => {
+    ElementsIndex.registerAllEmrElements();
+    expect(customElements.get(selector)).toBeDefined();
+    expect(EMR_CATALOG.find(entry => entry.selector === selector)?.layer).toBe(layer);
   });
 });

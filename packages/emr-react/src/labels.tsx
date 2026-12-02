@@ -23,6 +23,7 @@ export interface EmrLabels {
   remove: string;
   show: string;
   hide: string;
+  help: string;
   noEntries: string;
   entry: (index: number) => string;
   assessmentStatus: (fieldLabel: string) => string;
@@ -43,6 +44,7 @@ export const emrEnglishLabels: EmrLabels = {
   remove: 'Remove',
   show: 'Show',
   hide: 'Hide',
+  help: 'Help',
   noEntries: 'No entries recorded.',
   entry: index => `Entry ${index}`,
   assessmentStatus: label => `${label} assessment status`,

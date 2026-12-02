@@ -1,13 +1,30 @@
 # EMR component API conventions
 
-Binding contract for every component in `@drguptavivek/emr-ui`. Enforced by
-`packages/emr-ui/src/lib/catalog.spec.ts`; violations fail `pnpm test`.
+Binding contract for the EMR component catalog. The Angular catalog tests enforce package-specific declarations. Renderer audits verify the shared contract and platform behavior.
+
+Use the [component layer rules](component-layers.md) to classify a component before applying these API conventions.
 
 The library's architecture is *controlled components*: a component renders an immutable
 view model and emits typed intents. It never owns domain state. Every rule below follows
 from that single premise — where a name implies ownership, it is wrong.
 
 ---
+
+## Component names and platform bindings
+
+Use one public name per component, in the form `Emr<MeaningfulName>`. Export the same name from each package. Use the lower-case `emr-` tag in HTML templates. Move existing names to this convention within their audit batch.
+
+| Surface | Button usage |
+| --- | --- |
+| React Web and Expo | Import `EmrButton` from `@drguptavivek/emr-react` and use `<EmrButton>`. |
+| Angular | Import `EmrButton` from `@drguptavivek/emr-ui` in the standalone imports and use `<emr-button>` in the HTML template. |
+| Lit | Use `<emr-button>` after registration. Direct TypeScript imports use `EmrButton` from `@drguptavivek/emr-elements`. |
+
+Give interactions stable names and typed payloads. An input change uses React and Expo `onValueChange(next)`, Angular `(valueChange)`, and a Lit `valueChange` event with `next` in `detail`. Structural and clinical actions map the same typed intent into each framework. Keep package and JSX names stable when a platform-specific file implements the rendering.
+
+HTML form submission and browser hover apply to web. On Expo, activation uses native touch and accessibility and gives the host the action through `onPress`. Provide equivalent input and selection behavior through the native control. Scope browser-specific props in the API and usage examples.
+
+See [React Native platform-specific code](https://reactnative.dev/docs/platform-specific-code), [Expo web guidance](https://docs.expo.dev/workflow/web/), [Angular component selectors](https://angular.dev/guide/components/selectors), and [Lit component definition](https://lit.dev/docs/components/defining/).
 
 ## 1. Inputs
 
@@ -105,16 +122,19 @@ Retired ad-hoc outputs, folded into their component's intent union:
 Application chrome (shell, nav, flyout) is included deliberately: it is controlled by the
 same contract, and exempting it would leave the rule with an arbitrary boundary.
 
-### 2.2 L1 and L2 primitives keep native change outputs
+### 2.2 L1 mechanical changes and L2 field actions
 
-```ts
-@Output() readonly valueChange = new EventEmitter<T>();
-```
+L1 controls emit mechanical changes such as `valueChange`, `checkedChange`,
+`unitChange`, `firstValueChange`, and `secondValueChange`. They can also emit interaction
+events, such as focus or a request to search. Angular two-way binding uses the
+`<prop>Change` output paired with that input.
 
-Primitives are mechanical controls, not workflow surfaces. Angular's two-way binding
-sugar `[(value)]` requires the `<prop>Change` name, so this is a technical requirement
-rather than a stylistic exception. Applies to `valueChange`, `checkedChange`,
-`unitChange`, `firstValueChange`, `secondValueChange`, `statusChange`.
+L2 fields use `valueChange` when a replacement field value is sufficient. When the
+controller must distinguish field actions, such as editing one side, clearing a value,
+changing assessment status, or removing a coded concept, use one typed `intent` channel
+for those actions. `EmrPairedField` and `EmrCodedInput` are examples. Choose one
+canonical channel per action and keep it consistent across renderers. Preserve existing
+public bindings during migration.
 
 ### 2.3 Event naming — tense carries meaning
 
@@ -175,10 +195,15 @@ must recognise `output()` and the exclusion list must be deleted rather than ext
 @Input() model?: TValues;
 @Output() readonly intent = new EventEmitter<TIntent>();
 
-// L1 / L2 — a mechanical control
+// L1 — a mechanical control, or L2 — a simple value adapter
 @Input() controlId?: string;
 @Input() value: T | null = null;
 @Input() readOnly = false;
 @Input() disabled = false;
 @Output() readonly valueChange = new EventEmitter<T | null>();
+
+// L2 — a field with distinct actions
+readonly controlId = input<string>();
+readonly model = input.required<TFieldViewModel>();
+readonly intent = output<TFieldIntent>();
 ```

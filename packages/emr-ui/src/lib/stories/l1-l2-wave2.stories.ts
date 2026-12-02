@@ -48,8 +48,8 @@ import {
   EmrBreadcrumbsComponent,
   EmrColorPickerComponent,
   EmrCopyButtonComponent,
-  EmrMenuComponent,
-  EmrSplitButtonComponent,
+  EmrMenu,
+  EmrSplitButton,
 } from '../primitives/emr-wave2-navigation.component';
 
 const SAMPLE_SVG_FUNDUS =
@@ -111,8 +111,8 @@ const meta: Meta = {
         EmrRangeSliderComponent,
         EmrMaskedInputComponent,
         EmrOtpInputComponent,
-        EmrMenuComponent,
-        EmrSplitButtonComponent,
+        EmrMenu,
+        EmrSplitButton,
         EmrAccordionComponent,
         EmrBreadcrumbsComponent,
         EmrColorPickerComponent,

@@ -2,13 +2,9 @@
 
 A multi-framework clinical component workspace for building controlled, accessible electronic medical record interfaces across **Angular**, **React Web**, and **Expo / React Native**. It strictly separates presentational UI components from framework-neutral controllers so applications retain full ownership of API calls, clinical rules, persistence, navigation, and workflow state.
 
-## Live Catalog & Registry (GitHub Pages)
+## Live component gallery
 
-- **Interactive Showcase, Shadcn Registry Explorer & OPD Form Demo:** https://drguptavivek.github.io/emr-ui/
-- **Angular Storybook Catalog (`@drguptavivek/emr-ui`):** https://drguptavivek.github.io/emr-ui/storybook/
-- **Shadcn Registry Index JSON:** https://drguptavivek.github.io/emr-ui/registry/index.json
-
-Use the **Specialty / workflow** filter in the Registry Explorer or the [Lit component directory](https://drguptavivek.github.io/emr-ui/lit/#lit-directory). Components can appear in multiple clinical areas. The registry also keeps layer and renderer filters available.
+Start at the [component gallery](https://drguptavivek.github.io/emr-ui/) to browse and filter components, compare React, Lit, and Angular previews, adjust the theme and typography, and find installation commands. [Concepts](https://drguptavivek.github.io/emr-ui/concepts/) explains the component roles and links to the developer tools. Automation can read the [registry index](https://drguptavivek.github.io/emr-ui/registry/index.json).
 
 ## Packages
 

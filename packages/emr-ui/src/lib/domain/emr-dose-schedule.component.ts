@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output } from '@angular/core';
 import type { DoseForm, DoseScheduleIntent, DoseScheduleViewModel, DoseSlot } from '@drguptavivek/emr-controller';
 import { EmrBadgeComponent } from '../primitives/emr-feedback.component';
-import { EmrButtonComponent } from '../primitives/emr-button.component';
+import { EmrButton } from '../primitives/emr-button.component';
 
 let nextDoseScheduleId = 0;
 
@@ -15,7 +15,7 @@ const FRACTION_WORD: Record<number, string> = { 0.25: 'a quarter', 0.5: 'half', 
 @Component({
   selector: 'emr-dose-schedule',
   standalone: true,
-  imports: [EmrBadgeComponent, EmrButtonComponent],
+  imports: [EmrBadgeComponent, EmrButton],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="ds" [attr.aria-labelledby]="titleId()">

@@ -32,6 +32,7 @@ import {
   EmrLateralityField,
   EmrMacroTextField,
   EmrNumericStepper,
+  EmrNumberInput,
   EmrPagination,
   EmrPairedField,
   EmrPartialDateField,
@@ -43,6 +44,7 @@ import {
   EmrRefractionField,
   EmrScaleField,
   EmrSearchInput,
+  EmrSearchSelect,
   EmrSegmentedControl,
   EmrSelect,
   EmrSignatureCaptureField,
@@ -84,6 +86,33 @@ import {
 } from './typed-field.logic';
 
 describe('L1 controlled draft reversion & readOnly rollback', () => {
+  it('keeps React Web search and password fields editable unless explicitly read-only', () => {
+    const render = (readOnly: boolean) => {
+      const input = { value: 'alpha', readOnly, onValueChange: () => {} };
+      return [
+        renderToStaticMarkup(createElement(EmrSearchInput, input)),
+        renderToStaticMarkup(createElement(EmrSearchSelect, { ...input, options: [] })),
+        renderToStaticMarkup(createElement(EmrPasswordInput, input)),
+      ];
+    };
+    const nativeReadonly = /<input[^>]*\sreadonly(?=[\s=>])/i;
+    for (const markup of render(false)) expect(markup).not.toMatch(nativeReadonly);
+    for (const markup of render(true)) expect(markup).toMatch(nativeReadonly);
+  });
+
+  it('keeps the simple number input compact with optional EMR steppers and no character cap', () => {
+    const render = (showSteppers = false, inputChars = 5) => renderToStaticMarkup(createElement(EmrNumberInput, {
+      label: 'Value', value: 12.5, inputChars, showSteppers, onValueChange: () => {},
+    }));
+    const simple = render();
+    expect(simple).toContain('width:68px');
+    expect(simple).not.toContain('Increase value');
+    expect(simple).not.toContain('maxlength');
+    const stepped = render(true, 8);
+    expect(stepped).toContain('Increase value');
+    expect(stepped).toContain('width:182px');
+  });
+
   it('reverts rejected numeric drafts on blur and immediately when locked readOnly', () => {
     // While actively editing, keep in-progress draft (e.g. "12.")
     expect(
@@ -232,13 +261,20 @@ describe('Precision -> step & ISO date bounds', () => {
 describe('L1 visual contrast, avatar initials, and icon registry', () => {
   it('ensures outline and ghost EmrButton variants use legible foreground colors in both light and dark themes', () => {
     for (const theme of [emrLightTokens, emrDarkTokens]) {
+      expect(resolveButtonPalette(theme, 'primary', false).backgroundColor).toBe(theme.primarySoft);
+      expect(resolveButtonPalette(theme, 'primary', true).backgroundColor).toBe(theme.primaryHover);
+      expect(resolveButtonPalette(theme, 'secondary', true).backgroundColor).toBe(theme.surfaceRaised);
       const outline = resolveButtonPalette(theme, 'outline', false);
+      expect(outline.backgroundColor).toBe(theme.surface);
       expect(outline.textColor).toBe(theme.primary);
       expect(outline.textColor).not.toBe(theme.primaryContrast);
+      expect(resolveButtonPalette(theme, 'outline', true).backgroundColor).toBe(theme.surfaceSoft);
 
       const ghost = resolveButtonPalette(theme, 'ghost', false);
+      expect(ghost.backgroundColor).toBe('transparent');
       expect(ghost.textColor).toBe(theme.text);
       expect(ghost.textColor).not.toBe(theme.primaryContrast);
+      expect(resolveButtonPalette(theme, 'ghost', true).backgroundColor).toBe(theme.surfaceSoft);
 
       const danger = resolveButtonPalette(theme, 'danger', false);
       expect(danger.textColor).toBe(theme.danger);
@@ -385,6 +421,8 @@ describe('SSR HTML & ARIA smoke suite across all L1 primitives and L2 fields', (
           controlId: 'iop-od',
           label: 'IOP OD',
           hint: 'Applanation tonometry in mmHg',
+          note: 'Use calibrated equipment.',
+          help: 'Explain the pressure check before starting.',
           warning: 'Above 21 mmHg',
           error: 'Confirm repeat reading',
           messages: [{ code: 'I1', severity: 'info', message: 'Baseline 16 mmHg' }],
@@ -393,9 +431,28 @@ describe('SSR HTML & ARIA smoke suite across all L1 primitives and L2 fields', (
       )
     );
     expect(html).toContain('Applanation tonometry in mmHg');
+    expect(html).toContain('Use calibrated equipment.');
+    expect(html).toContain('aria-expanded="false"');
+    expect(html).not.toContain('Explain the pressure check before starting.');
     expect(html).toContain('Above 21 mmHg');
     expect(html).toContain('Confirm repeat reading');
     expect(html).toContain('Baseline 16 mmHg');
+  });
+
+  it('keeps canonical field instructions visible in Typed Field', () => {
+    const html = renderToStaticMarkup(
+      createElement(EmrTypedField, {
+        definition: {
+          schemaVersion: '1.0',
+          contract: { linkId: 'allergy', valueType: 'text', cardinality: { min: 0, max: 1 }, terminology: [], validation: [] },
+          presentation: { label: 'Allergy', hint: 'Known allergies', instructions: 'Ask about medication and food reactions.' },
+        },
+        model: { value: null },
+        onValueChange: () => {},
+      }),
+    );
+    expect(html).toContain('Known allergies');
+    expect(html).toContain('Ask about medication and food reactions.');
   });
 
   it('renders all 16 new L1 primitives and upgraded existing L1 primitives cleanly', () => {

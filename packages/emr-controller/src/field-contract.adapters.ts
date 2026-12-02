@@ -122,6 +122,7 @@ export function toGeneratedFieldDefinition(d: EmrFieldDefinition): EmrGeneratedF
 }
 
 export function fromClinicalFieldDefinition(f: ClinicalFieldDefinition): EmrFieldDefinition {
+  if (f.fieldDefinition) return f.fieldDefinition;
   return {
     schemaVersion: '1.0',
     contract: {

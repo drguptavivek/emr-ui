@@ -47,11 +47,13 @@ it('renders the supplied annotation and proposes a layer visibility change witho
 it('preserves reconciliation paths, decisions and read-only restrictions', async () => {
   const model = { id: 'r', title: 'Reconcile', leftLabel: 'Home', rightLabel: 'Ward', rows: [{ id: 'one', path: ['medications', 0], left: { id: 'med', nameLabel: 'Medicine', doseSummary: 'One daily' }, decisionOptions: [{ value: 'continue', label: 'Continue' }], reasonRequired: true }], emptyMessage: 'No medicines', canComplete: false };
   const element = await mount<EmrMedicationReconciliationElement>('emr-medication-reconciliation', { model }); const events = intents(element);
-  const select = element.shadowRoot!.querySelector('select')!; select.value = 'continue'; select.dispatchEvent(new Event('change'));
+  const select = element.shadowRoot!.querySelector<HTMLElement & { options: readonly { value: string }[]; value: string; disabled: boolean }>('emr-select')!;
+  expect(select.options).toBe(model.rows[0].decisionOptions);
+  select.dispatchEvent(new CustomEvent('valueChange', { detail: 'continue', bubbles: true, composed: true }));
   const reason = element.shadowRoot!.querySelector('textarea')!; reason.value = 'Confirmed'; reason.dispatchEvent(new Event('input'));
   expect(events).toEqual([{ type: 'decisionChangeRequested', path: ['medications', 0], decision: 'continue' }, { type: 'reasonChangeRequested', path: ['medications', 0], reason: 'Confirmed' }]);
   expect([...element.shadowRoot!.querySelectorAll('button')].find(b => b.textContent === 'Complete reconciliation')!.disabled).toBe(true);
-  element.model = { ...model, readOnly: true }; await element.updateComplete; expect(element.shadowRoot!.querySelector('select')!.disabled).toBe(true);
+  element.model = { ...model, readOnly: true }; await element.updateComplete; expect(select.disabled).toBe(true);
 });
 
 it('renders diagnostic loading and retry instead of stale result data', async () => {

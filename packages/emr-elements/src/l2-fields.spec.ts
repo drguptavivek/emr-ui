@@ -85,6 +85,39 @@ describe('Lit L2 field adapters', () => {
     }
   });
 
+  it('shows a configuration error and blocks selections for a canonical-only coded binding', async () => {
+    registerAllEmrElements();
+    const el = document.createElement('emr-typed-field') as EmrTypedFieldElement;
+    el.definition = {
+      schemaVersion: '1.0',
+      contract: {
+        linkId: 'diagnosis',
+        valueType: 'coded',
+        cardinality: { min: 0, max: 1 },
+        terminology: [{ role: 'answer-value-set', valueSetCanonical: 'http://example.test/ValueSet/diagnoses' }],
+        validation: [],
+      },
+      presentation: { label: 'Diagnosis', widget: 'select', options: [{ value: 'x', label: 'Example' }] },
+    };
+    el.model = { value: null, enabled: true, messages: [] };
+    const details: unknown[] = [];
+    el.addEventListener('valueChange', event => details.push((event as CustomEvent).detail));
+    document.body.append(el);
+    try {
+      await el.updateComplete;
+      const frame = el.shadowRoot!.querySelector('emr-field-frame') as EmrFieldFrameElement;
+      await frame.updateComplete;
+      expect(frame.shadowRoot!.querySelector('.frame-messages')?.textContent).toContain('needs a coding system or terminology search source');
+      const selector = el.shadowRoot!.querySelector('emr-select') as EmrSelectElement;
+      await selector.updateComplete;
+      expect(selector.disabled).toBe(true);
+      selector.dispatchEvent(new CustomEvent('valueChange', { detail: 'x', bubbles: true, composed: true }));
+      expect(details).toEqual([]);
+    } finally {
+      el.remove();
+    }
+  });
+
   it('locks disabled native controls and suppresses synthetic child changes', async () => {
     registerAllEmrElements();
     const el = document.createElement('emr-typed-field') as EmrTypedFieldElement;
@@ -899,6 +932,7 @@ describe('Lit L2 field adapters', () => {
     ff.label = 'IOP';
     ff.unit = 'mmHg';
     ff.note = 'Calibrated';
+    ff.help = 'Explain the pressure check before starting.';
     ff.warning = 'Duplicate warning';
     ff.messages = [
       { severity: 'warning', message: 'Duplicate warning' },
@@ -917,6 +951,17 @@ describe('Lit L2 field adapters', () => {
       expect(ff.shadowRoot!.querySelector('.frame-unit')!.textContent).toBe('mmHg');
       expect(ff.shadowRoot!.querySelectorAll('.emr-warning').length).toBe(1);
       expect(ff.shadowRoot!.querySelectorAll('.emr-info').length).toBe(1);
+      const helpButton = ff.shadowRoot!.querySelector<HTMLButtonElement>('.frame-help button')!;
+      expect(helpButton.type).toBe('button');
+      expect(helpButton.getAttribute('aria-expanded')).toBe('false');
+      helpButton.click();
+      await ff.updateComplete;
+      expect(helpButton.getAttribute('aria-expanded')).toBe('true');
+      expect(ff.shadowRoot!.querySelector('[role="region"]')?.textContent).toContain('Explain the pressure check before starting.');
+      helpButton.click();
+      await ff.updateComplete;
+      expect(helpButton.getAttribute('aria-expanded')).toBe('false');
+      expect(ff.shadowRoot!.querySelector('[role="region"]')?.hasAttribute('hidden')).toBe(true);
       const chips = ff.shadowRoot!.querySelectorAll<HTMLButtonElement>('[role="radio"]');
       chips[1]!.click();
       expect(ffIntents).toEqual([{ type: 'statusChangeRequested', status: 'unable-to-assess' }]);
@@ -957,6 +1002,33 @@ describe('Lit L2 field adapters', () => {
       await tf.updateComplete;
       await frame.updateComplete;
       expect(frame.shadowRoot!.querySelector('.frame-unit')).toBeNull();
+    } finally {
+      tf.remove();
+    }
+  });
+
+  it('emits the canonical unit code for a quantity while displaying its authored label', async () => {
+    registerAllEmrElements();
+    const tf = document.createElement('emr-typed-field') as EmrTypedFieldElement;
+    tf.definition = {
+      schemaVersion: '1.0',
+      contract: { linkId: 'weight', valueType: 'quantity', cardinality: { min: 0, max: 1 }, terminology: [], validation: [], unit: { system: 'http://unitsofmeasure.org', code: 'kg' } },
+      presentation: { label: 'Weight', hint: 'Helpful hint', instructions: 'Additional instructions', unitDisplay: 'kilograms' },
+    };
+    tf.model = { value: { value: 3, unit: 'old-label' } };
+    const values: unknown[] = [];
+    tf.addEventListener('valueChange', e => values.push((e as CustomEvent).detail));
+    document.body.append(tf);
+    try {
+      await tf.updateComplete;
+      const input = tf.shadowRoot!.querySelector('emr-number-input') as EmrNumberInputElement;
+      expect(input.unit).toBe('kilograms');
+      const frame = tf.shadowRoot!.querySelector('emr-field-frame') as EmrFieldFrameElement;
+      await frame.updateComplete;
+      expect(frame.shadowRoot!.querySelector('.frame-messages')?.textContent).toContain('Helpful hint');
+      expect(frame.shadowRoot!.querySelector('.frame-messages')?.textContent).toContain('Additional instructions');
+      input.dispatchEvent(new CustomEvent('valueChange', { detail: 4, bubbles: true, composed: true }));
+      expect(values).toEqual([{ value: 4, unit: 'kg' }]);
     } finally {
       tf.remove();
     }

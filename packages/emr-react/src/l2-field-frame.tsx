@@ -1,7 +1,7 @@
 'use client';
 
-import { useId, type ReactNode } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { useId, useState, type ReactNode } from 'react';
+import { StyleSheet, Text, View } from 'react-native';
 import type {
   ClinicalAssessmentStatus,
   ClinicalAssessmentStatusOption,
@@ -14,6 +14,7 @@ import type {
 import { mergeFieldFrameMessages, normalizeFieldFrameLayout } from './l2-fields.logic';
 import { FieldChrome } from './l1-field-chrome';
 import { useEmrLabels } from './labels';
+import { fontFamily, useEmrTheme } from './theme';
 import { EmrBadgeView, EmrButton, EmrOptionChip, EmrRow } from './primitives';
 
 /**
@@ -30,6 +31,7 @@ export function EmrFieldFrame({
   required,
   unit,
   note,
+  help,
   showMetadata = true,
   readOnly,
   layout,
@@ -52,6 +54,7 @@ export function EmrFieldFrame({
   required?: boolean;
   unit?: string;
   note?: string;
+  help?: string;
   showMetadata?: boolean;
   readOnly?: boolean;
   layout?: FieldFrameLayout;
@@ -67,6 +70,9 @@ export function EmrFieldFrame({
 }) {
   const autoId = useId();
   const controlId = controlIdProp || autoId;
+  const [helpOpen, setHelpOpen] = useState(false);
+  const helpId = `${controlId}-help`;
+  const theme = useEmrTheme();
   const resolvedLabel = label ?? definition?.label ?? '';
   const resolvedRequired = required ?? Boolean(definition?.required);
   const resolvedReadOnly = readOnly ?? false;
@@ -81,33 +87,52 @@ export function EmrFieldFrame({
     info,
     messages,
   );
+  const labels = useEmrLabels();
   const showStrip =
     showMetadata && (Boolean(resolvedStatus) || (!resolvedReadOnly && resolvedStatusOptions.length > 0));
 
   return (
-    <FieldChrome
-      label={resolvedLabel}
-      labelHidden={labelHidden}
-      labelNamesControl={labelNamesControl}
-      controlId={controlId}
-      required={resolvedRequired}
-      unit={resolvedUnit}
-      note={note}
-      layout={normalizeFieldFrameLayout(layout)}
-      hint={resolvedHint}
-      messages={mergedMessages.map(m => ({ severity: m.severity, message: m.message }))}
-    >
-      {children}
-      {showStrip ? (
-        <AssessmentStatusStrip
-          fieldLabel={resolvedLabel}
-          status={resolvedStatus}
-          statusOptions={resolvedStatusOptions}
-          readOnly={resolvedReadOnly}
-          onStatusChange={status => onIntent?.({ type: 'statusChangeRequested', status })}
-        />
+    <View style={styles.frame}>
+      <FieldChrome
+        label={resolvedLabel}
+        labelHidden={labelHidden}
+        labelNamesControl={labelNamesControl}
+        controlId={controlId}
+        required={resolvedRequired}
+        unit={resolvedUnit}
+        note={note}
+        layout={normalizeFieldFrameLayout(layout)}
+        hint={resolvedHint}
+        messages={mergedMessages.map(m => ({ severity: m.severity, message: m.message }))}
+      >
+        {children}
+        {showStrip ? (
+          <AssessmentStatusStrip
+            fieldLabel={resolvedLabel}
+            status={resolvedStatus}
+            statusOptions={resolvedStatusOptions}
+            readOnly={resolvedReadOnly}
+            onStatusChange={status => onIntent?.({ type: 'statusChangeRequested', status })}
+          />
+        ) : null}
+      </FieldChrome>
+      {help?.trim() ? (
+        <View style={styles.help}>
+          <EmrButton
+            label={labels.help}
+            variant="ghost"
+            size="sm"
+            expanded={helpOpen}
+            onPress={() => setHelpOpen(open => !open)}
+          />
+          {helpOpen ? (
+            <View nativeID={helpId} role="region" accessibilityLabel={labels.help}>
+              <Text style={{ color: theme.textMuted, fontFamily: fontFamily(theme), fontSize: theme.textXs, lineHeight: 16 }}>{help}</Text>
+            </View>
+          ) : null}
+        </View>
       ) : null}
-    </FieldChrome>
+    </View>
   );
 }
 
@@ -173,6 +198,8 @@ export function AssessmentStatusStrip({
 }
 
 const styles = StyleSheet.create({
+  frame: { gap: 6, minWidth: 0 },
+  help: { alignItems: 'flex-start', gap: 4 },
   statusWrap: { gap: 6, marginTop: 6 },
   statusHeader: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 },
 });

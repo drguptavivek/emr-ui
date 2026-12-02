@@ -30,6 +30,9 @@ export interface EmrTokens {
   dangerHoverText: string;
   neutralSoft: string;
   shadow: string;
+  radius: number;
+  radiusSm: number;
+  radiusLg: number;
   controlHeight: number;
   compactHeight: number;
   pairedControlWidth: number;
@@ -78,6 +81,9 @@ export const emrLightTokens: EmrTokens = {
   dangerHoverText: "#ffffff",
   neutralSoft: "#e8eef1",
   shadow: "0 8px 24px rgb(15 23 42 / 0.09)",
+  radius: 8,
+  radiusSm: 5,
+  radiusLg: 12,
   controlHeight: 44,
   compactHeight: 32,
   pairedControlWidth: 132,
@@ -126,6 +132,9 @@ export const emrDarkTokens: EmrTokens = {
   dangerHoverText: "#ffffff",
   neutralSoft: "#334155",
   shadow: "0 10px 28px rgb(0 0 0 / 0.35)",
+  radius: 8,
+  radiusSm: 5,
+  radiusLg: 12,
   controlHeight: 44,
   compactHeight: 32,
   pairedControlWidth: 132,

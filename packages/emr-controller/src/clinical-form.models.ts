@@ -1,5 +1,5 @@
 import type { ClinicalAssessmentStatus, ClinicalOption, ClinicalQuantityValue, EmrBadge } from './models.js';
-import type { EmrCodedValue, EmrPartialDate, EmrWidgetHint } from './field-contract.models.js';
+import type { EmrCodedValue, EmrFieldDefinition, EmrPartialDate, EmrWidgetHint } from './field-contract.models.js';
 import type {
   EmrAttachmentRef,
   EmrDurationValue,
@@ -58,6 +58,22 @@ export interface ClinicalFieldDefinition {
   options?: readonly ClinicalOption[];
   assessmentStatusOptions?: readonly ClinicalAssessmentStatusOption[];
   customRendererKey?: string;
+  /** Canonical field metadata retained when legacy form containers render authored fields. */
+  fieldDefinition?: EmrFieldDefinition;
+}
+
+/** Default L3 grid span by field semantics; an authored legacy or canonical span always wins. */
+export function clinicalFormFieldSpan(field: ClinicalFieldDefinition): number {
+  const explicit = field.span ?? field.fieldDefinition?.presentation.span;
+  if (explicit !== undefined) return explicit;
+
+  const type = field.fieldDefinition?.contract.valueType ?? field.type;
+  const widget = field.fieldDefinition?.presentation.widget ?? field.widget;
+  if (type === 'coded' || type === 'attachment' || type === 'annotation' || type === 'custom' || type === 'multiline' || widget === 'textarea') return 12;
+  if (widget === 'search' || widget === 'search-select') return 9;
+  if (type === 'select' || type === 'multiselect' || type === 'scale' || widget === 'radio' || widget === 'chips' || widget === 'likert' || widget === 'vas') return 6;
+  if (type === 'text' || type === 'integer' || type === 'decimal' || type === 'quantity' || type === 'boolean' || type === 'date' || type === 'time' || type === 'datetime' || type === 'partial-date') return 3;
+  return 6;
 }
 
 export interface RepeatableGroupDefinition {

@@ -1,10 +1,11 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest';
+import type { EmrIconButtonAction } from '@drguptavivek/emr-controller';
 import { localDateTimeToUtcIso, toLocalDateTimeInputValue } from '@drguptavivek/emr-controller';
 import {
   registerL1Elements,
   type EmrAvatarElement,
-  type EmrButtonElement,
+  type EmrButton,
   type EmrCardElement,
   type EmrCheckboxElement,
   type EmrCheckboxGroupElement,
@@ -15,7 +16,7 @@ import {
   type EmrDialogElement,
   type EmrFieldValueRowElement,
   type EmrFileTriggerElement,
-  type EmrIconButtonElement,
+  type EmrIconButton,
   type EmrLikertElement,
   type EmrNumberInputElement,
   type EmrNumericStepperElement,
@@ -85,6 +86,30 @@ describe('controlled L1 primitives', () => {
     el.remove();
   });
 
+  it('uses a five-character viewport by default and renders steppers only when requested', async () => {
+    const el = await mount<EmrNumberInputElement>('emr-number-input');
+    const initial = el.shadowRoot!.querySelector('input')!;
+    expect(initial.classList.contains('emr-control')).toBe(true);
+    expect(initial.getAttribute('style')).toContain('calc(5ch + 26px)');
+    expect(initial.hasAttribute('maxlength')).toBe(false);
+    expect(el.shadowRoot!.querySelectorAll('button')).toHaveLength(0);
+    const changes: unknown[] = [];
+    el.addEventListener('valueChange', event => changes.push((event as CustomEvent).detail));
+    initial.value = '123456.78';
+    initial.dispatchEvent(new Event('input'));
+    expect(changes).toEqual([123456.78]);
+
+    el.inputChars = 8;
+    el.showSteppers = true;
+    await el.updateComplete;
+    expect(el.shadowRoot!.querySelector('[part="stepper"]')?.getAttribute('style')).toContain('calc(8ch + 114px)');
+    expect(el.shadowRoot!.querySelectorAll('button')).toHaveLength(2);
+    el.showSteppers = false;
+    await el.updateComplete;
+    expect(el.shadowRoot!.querySelectorAll('button')).toHaveLength(0);
+    el.remove();
+  });
+
   it('restores a rejected numeric draft on blur and when locked', async () => {
     const el = await mount<EmrNumberInputElement>('emr-number-input');
     el.value = 12; await el.updateComplete;
@@ -131,6 +156,7 @@ describe('controlled L1 primitives', () => {
     trigger.click();
     await el.updateComplete;
     expect(trigger.getAttribute('aria-expanded')).toBe('true');
+    expect(el.shadowRoot!.querySelector('[role="listbox"]')?.getAttribute('popover')).toBe('manual');
     const options = el.shadowRoot!.querySelectorAll<HTMLButtonElement>('[role="option"]');
     expect(options).toHaveLength(2);
     options[0]!.click();
@@ -549,7 +575,7 @@ describe('controlled L1 primitives', () => {
   });
 
   it('supports canonical display/layout props, legacy aliases, focusable readOnly, and emr-toast in L1', async () => {
-    const btn = await mount<EmrButtonElement>('emr-button');
+    const btn = await mount<EmrButton>('emr-button');
     btn.variant = 'ghost';
     btn.size = 'lg';
     btn.block = true;
@@ -734,7 +760,7 @@ describe('controlled L1 primitives', () => {
     ta.remove();
 
     // 2. emr-icon-button
-    const ib = await mount<EmrIconButtonElement>('emr-icon-button');
+    const ib = await mount<EmrIconButton>('emr-icon-button');
     ib.icon = 'camera';
     ib.ariaLabel = 'Capture';
     await ib.updateComplete;
@@ -743,6 +769,32 @@ describe('controlled L1 primitives', () => {
     ib.shadowRoot!.querySelector('button')!.click();
     expect(ibClicked).toBe(1);
     ib.remove();
+
+    const actionButton = await mount<EmrIconButton>('emr-icon-button');
+    actionButton.action = 'delete';
+    await actionButton.updateComplete;
+    const requested: unknown[] = [];
+    let actionClicked = 0;
+    actionButton.addEventListener('clicked', () => { actionClicked += 1; });
+    actionButton.addEventListener('actionRequested', e => requested.push((e as CustomEvent).detail));
+    const nativeActionButton = actionButton.shadowRoot!.querySelector<HTMLButtonElement>('button')!;
+    expect(nativeActionButton.getAttribute('aria-label')).toBe('Delete');
+    expect(nativeActionButton.className).toContain('emr-btn--danger');
+    nativeActionButton.click();
+    expect(actionClicked).toBe(1);
+    expect(requested).toEqual(['delete']);
+    actionButton.disabled = true;
+    await actionButton.updateComplete;
+    actionButton.shadowRoot!.querySelector<HTMLButtonElement>('button')!.click();
+    expect(actionClicked).toBe(1);
+    expect(requested).toEqual(['delete']);
+    actionButton.disabled = false;
+    actionButton.action = 'unsupported' as EmrIconButtonAction;
+    await actionButton.updateComplete;
+    actionButton.shadowRoot!.querySelector<HTMLButtonElement>('button')!.click();
+    expect(actionClicked).toBe(2);
+    expect(requested).toEqual(['delete']);
+    actionButton.remove();
 
     // 3. emr-segmented-control
     const seg = await mount<EmrSegmentedControlElement>('emr-segmented-control');

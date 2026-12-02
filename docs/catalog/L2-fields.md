@@ -30,6 +30,7 @@ export class EmrFieldFrameComponent {
   readonly labelNamesControl = input(true);
   readonly unit = input<string>();
   readonly note = input<string>();
+  readonly help = input<string>();
   readonly showMetadata = input(true);
   readonly readOnly = input(false);
   readonly layout = input<'vertical' | 'horizontal' | 'inline'>('vertical');
@@ -54,6 +55,7 @@ export class EmrFieldFrameComponent {
 | `required` | `boolean` | `false` | Shows `*` and `emr-sr-only` "Required" announcement |
 | `labelHidden` / `labelNamesControl` | `boolean` | `false` / `true` | Visually hides label (`emr-sr-only`) / associates `<label for>` |
 | `unit` / `note` / `showMetadata` | `string` / `boolean` | `undefined` / `true` | Unit badge, clinical note, and status strip visibility |
+| `help` | `string` | `undefined` | Optional explanation or tip shown when the user opens the Help disclosure |
 | `layout` | `'vertical' \| 'horizontal' \| 'inline'` | `'vertical'` | Desktop horizontal/inline layout collapsing to vertical at `<=480px` |
 | `readOnly` | `boolean` | `false` | Marks read-only and hides interactive assessment-status chips |
 | `assessmentStatus` / `assessmentStatusOptions` | `ClinicalAssessmentStatus` / array | `undefined` / `[]` | Six-state assessment status pill & interactive chips |
@@ -232,43 +234,6 @@ export class EmrCodedInputComponent {
 **Depends on** — `EmrFieldFrameComponent`, `EmrSearchSelectComponent`.
 
 **Used by** — none yet (intended for `EmrTypedField` coded fields with a `search` widget and for diagnosis and observation capture).
-
----
-
-### EmrAttestation
-**Layer** L2 · **Selector** `emr-attestation` · **Status** stable · **Story** `EMR / Capture / Attestation`
-
-**Need** - signing, witnessing and co-signing recur across inpatient records (MAR witness, transfusion two-person check, swab counts, controlled drugs, consent, discharge sign-off). The status bar and staged checklist each carried a private version.
-
-**Purpose** - renders the caller-supplied attestation statement, one row per `CaptureSignatory` (name, role, status badge, signed-at label or "Not supplied") and Sign / Amend buttons (`>=44px`) shown only when `canSign` / `canAmend` and not `readOnly`. When `readOnly` and unsigned (and no `error`), displays `"Not completed."` and keeps signatory names non-interactive. Zero `disabled` above L2; action buttons are hidden in print.
-
-**API**
-```ts
-export class EmrAttestationComponent {
-  readonly model = input.required<AttestationViewModel>();
-  readonly controlId = input<string>();
-  readonly headingId = input<string>();
-  readonly readOnly = input(false);
-  readonly intent = output<AttestationIntent>();
-}
-// AttestationIntent = signRequested(signatoryId?) | amendRequested | signatorySelected(signatoryId)
-```
-
-**Attributes**
-
-| name | type | default | notes |
-|---|---|---|---|
-| `model` | `AttestationViewModel` (required) | - | title, statement, signatories, canSign, signLabel, canAmend, amendLabel, readOnly, error |
-| `controlId` | `string` | generated | DOM id of the `<section>` region and prefix for `${id}-error` |
-| `headingId` | `string` | `${controlId}-title` | id of the title heading, used for `aria-labelledby` |
-| `readOnly` | `boolean` | `false` | hides Sign/Amend buttons, makes signatory names non-interactive, shows `"Not completed."` when unsigned |
-
-**Example**
-```html
-<emr-attestation [model]="witnessModel" (intent)="onAttest($event)" />
-```
-
-**Depends on** - none. **Used by** - none yet (status bar and staged checklist not retrofitted).
 
 ---
 
@@ -814,3 +779,62 @@ export class EmrDurationInputComponent {
 **Depends on** — `EmrFieldFrameComponent`, `EmrImageUploadComponent`.
 **Used by** — `EmrTypedFieldComponent` (`widget: 'image-upload'`) and clinical photo capture forms.
 
+---
+
+### EmrRadioGroup
+**Layer** L2 · **Selector** `emr-radio-group` · **Status** stable · **Story** `foundations-primitives--controls`
+
+**Need** — Mutually-exclusive single-choice sets (urgency: routine/urgent/STAT) need a native `<fieldset>`/radio group with correct grouping semantics.
+
+**Purpose** — Renders a `<fieldset>` with a `<legend>` and one radio per `EmrOption`. It does not support option-level custom rendering beyond `label`.
+
+**API**
+```ts
+interface EmrRadioGroupProps {
+  controlId?: string;
+  name?: string;
+  label: string;
+  ariaLabel?: string;
+  labelHidden?: boolean;
+  value: string | null; // default null
+  options: readonly EmrOption[]; // supports description, disabled, readOnly, badge, tone, group
+  orientation?: 'vertical' | 'horizontal' | 'grid'; // default 'vertical'
+  columns?: number; // default 2 (when orientation='grid')
+  variant?: 'tile' | 'inline' | 'card' | 'pill' | 'segmented'; // default 'tile'
+  size?: 'md' | 'sm'; // default 'md'
+  labelPlacement?: 'end' | 'start' | 'space-between'; // default 'end'
+  clearable?: boolean; // default false
+  clearLabel?: string; // default 'Clear'
+  allowDeselect?: boolean; // default false
+  required?: boolean;
+  readOnly?: boolean;
+  disabled?: boolean;
+  invalid?: boolean;
+  hint?: string;
+  warning?: string;
+  error?: string;
+}
+// Outputs: valueChange, cleared, focused, blurred
+```
+
+**Attributes**
+
+| name | type | default | notes |
+|---|---|---|---|
+| value | `string \| null` | `null` | `null` when unselected or cleared |
+| options | `readonly EmrOption[]` | `[]` | supports `description`, `disabled`, `readOnly`, `badge`, `tone`, `group` |
+| orientation / columns | `'vertical' \| 'horizontal' \| 'grid'` / `number` | `'vertical'` / `2` | grid collapses to 1 col on mobile |
+| variant / size | `'tile' \| 'inline' \| 'card' \| 'pill' \| 'segmented'` / `'md' \| 'sm'` | `'tile'` / `'md'` | `>=44px` hit target on all options |
+| clearable / allowDeselect | `boolean` | `false` | optional reset to `null` |
+| valueChange / cleared / focused / blurred | outputs | — | |
+
+**Example**
+```html
+<emr-radio-group controlId="triage" label="Referral triage priority" [value]="priority" [options]="priorityOptions"
+  (valueChange)="priority = $event" />
+```
+
+**Depends on** — L0 tokens only
+**Used by** — not consumed internally
+
+---

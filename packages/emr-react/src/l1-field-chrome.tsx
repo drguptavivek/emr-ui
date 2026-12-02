@@ -14,6 +14,7 @@ export interface FieldChromeProps {
   readonly label?: string;
   readonly labelNamesControl?: boolean;
   readonly labelHidden?: boolean;
+  readonly labelActions?: ReactNode;
   readonly controlId: string;
   readonly required?: boolean;
   readonly unit?: string;
@@ -35,6 +36,7 @@ export function FieldChrome({
   label,
   labelNamesControl,
   labelHidden,
+  labelActions,
   controlId,
   required,
   unit,
@@ -67,7 +69,7 @@ export function FieldChrome({
   const horizontal = layout === 'horizontal' || layout === 'inline';
 
   const labelEl = showLabel ? (
-    <View style={[styles.labelRow, horizontal && Platform.OS === 'web' ? { minWidth: 120, maxWidth: 170, paddingTop: 10 } : undefined]}>
+    <View style={[styles.labelRow, labelActions ? styles.labelRowWithActions : undefined, horizontal && Platform.OS === 'web' ? { minWidth: 120, maxWidth: 170, paddingTop: 10 } : undefined]}>
       <Text
         nativeID={`${controlId}-label`}
         numberOfLines={horizontal ? 2 : 1}
@@ -97,6 +99,7 @@ export function FieldChrome({
           </Text>
         </View>
       ) : null}
+      {labelActions}
     </View>
   ) : null;
 
@@ -185,6 +188,7 @@ const styles = StyleSheet.create({
   controlCol: { minWidth: 0, gap: 6 },
   controlColHorizontal: { flex: 1, minWidth: 180 },
   labelRow: { flexDirection: 'row', alignItems: 'center', gap: 6, minWidth: 0, flexWrap: 'wrap' },
+  labelRowWithActions: { justifyContent: 'space-between' },
   unitBadge: { paddingHorizontal: 6, paddingVertical: 1, borderRadius: 999, borderWidth: 1 },
   footer: { gap: 3 },
   lines: { gap: 2 },

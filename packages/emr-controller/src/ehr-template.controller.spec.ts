@@ -37,6 +37,25 @@ describe('EhrTemplateController', () => {
     expect(preview.repeatableGroups).toEqual({ weight: [] });
   });
 
+  it('carries authored validation, terminology, and UCUM unit code into the preview field contract', () => {
+    const authored = field('temperature');
+    authored.type = 'quantity';
+    authored.unit = 'degrees C';
+    authored.unitSystem = 'http://unitsofmeasure.org';
+    authored.unitCode = 'Cel';
+    authored.validationRules = [{ id: 'range', kind: 'maximum', value: 45 }];
+    authored.terminologyBindings = [{ id: 'answer', role: 'answer-value-set', valueSetCanonical: 'https://example.org/vs' }];
+    const value = { ...template, sections: [{ id: 'exam', label: 'Exam', fields: [{ id: 'temperature-placement', sourceFieldId: 'temperature', sourceFieldRevision: 1, field: authored }] }] };
+    const preview = derivePreview(value);
+    const projected = preview.schema.sections[0].blocks[0] as { fieldDefinition: { contract: { linkId: string; unit?: { system: string; code: string }; validation: readonly unknown[]; terminology: readonly unknown[] } } };
+    expect(projected.fieldDefinition.contract).toMatchObject({
+      linkId: 'temperature-placement',
+      unit: { system: 'http://unitsofmeasure.org', code: 'Cel' },
+      validation: [{ id: 'range', kind: 'maximum', value: 45 }],
+      terminology: [{ id: 'answer', role: 'answer-value-set', valueSetCanonical: 'https://example.org/vs' }],
+    });
+  });
+
   it('assigns section and placement identities in the controller when the UI supplies none', () => {
     const controller = new EhrTemplateController(view());
     controller.dispatch({ type: 'sectionAdded', section: { id: '', label: 'Examination', fields: [] } });

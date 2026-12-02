@@ -1,5 +1,6 @@
 'use client';
 
+import { ButtonLoadingIndicator } from './l1-button-loading-indicator';
 import { Children, useEffect, useId, useRef, useState, type ComponentRef, type ReactElement, type ReactNode } from 'react';
 import {
   ActivityIndicator,
@@ -43,6 +44,7 @@ import {
   resolveEmrToggleChecked,
 } from './l1-controller.logic';
 import { SvgIcon, type EmrIconName } from './icons';
+import { ButtonSurface } from './l1-button-surface';
 import { FieldChrome } from './l1-field-chrome';
 import {
   buildEmrSelectTriggerSummary,
@@ -252,13 +254,13 @@ export function resolveButtonPalette(
       };
     case 'secondary':
       return {
-        backgroundColor: pressed ? t.primaryHover : t.surfaceBlue,
+        backgroundColor: pressed ? t.surfaceRaised : t.surfaceBlue,
         borderColor: t.border,
         textColor: t.text,
       };
     case 'outline':
       return {
-        backgroundColor: pressed ? t.primaryHover : t.surface,
+        backgroundColor: pressed ? t.surfaceSoft : t.surface,
         borderColor: t.primaryBorder,
         textColor: t.primary,
       };
@@ -279,6 +281,7 @@ export function resolveButtonPalette(
 
 /** L1. `disabled` is allowed here (below L2), and is the only way a button leaves the flow. */
 export function EmrButton({
+  controlId,
   label,
   children,
   onPress,
@@ -291,11 +294,13 @@ export function EmrButton({
   small,
   loading,
   block,
-  type,
+  type = 'button',
   disabled,
+  ariaLabel,
   accessibilityLabel,
   expanded,
 }: {
+  controlId?: string;
   label?: string;
   children?: ReactNode;
   onPress?: () => void;
@@ -308,8 +313,10 @@ export function EmrButton({
   small?: boolean;
   loading?: boolean;
   block?: boolean;
+  /** HTML form behavior on web. Expo emits onPress for the host to handle the action. */
   type?: 'button' | 'submit' | 'reset';
   disabled?: boolean;
+  ariaLabel?: string;
   accessibilityLabel?: string;
   expanded?: boolean;
 }) {
@@ -320,22 +327,37 @@ export function EmrButton({
   const horizontalPad = resolvedSize === 'sm' ? 12 : resolvedSize === 'lg' ? 20 : 16;
   const textSize = resolvedSize === 'sm' ? t.textSm : resolvedSize === 'lg' ? t.textLg : t.textMd;
   const inert = Boolean(disabled || loading);
+  const isWeb = Platform.OS === 'web';
+  const typography = {
+    fontSize: textSize,
+    fontWeight: fontWeight(t.weightBold),
+    fontFamily: fontFamily(t),
+    ...(isWeb ? {
+      overflowWrap: 'anywhere',
+      whiteSpace: 'normal',
+      fontFeatureSettings: 'var(--emr-font-features, "cv05" 1, "cv08" 1, "ss03" 1)',
+      fontVariantNumeric: 'tabular-nums',
+      lineHeight: textSize * t.leadingNormal,
+    } : {}),
+  };
+  const nativeLoadingLabel = loading && Platform.OS !== 'web'
+    ? label ?? (typeof children === 'string' || typeof children === 'number' ? String(children) : undefined)
+    : undefined;
 
   return (
-    <Pressable
-      role="button"
-      aria-label={accessibilityLabel}
-      aria-disabled={inert || undefined}
-      aria-busy={loading || undefined}
-      aria-expanded={expanded}
-      aria-pressed={ariaPressed}
-      disabled={disabled}
+    <ButtonSurface
+      controlId={controlId}
+      ariaLabel={ariaLabel ?? accessibilityLabel ?? nativeLoadingLabel}
+      busy={loading || undefined}
+      expanded={expanded}
+      pressed={ariaPressed}
+      type={type}
+      disabled={inert}
       onPress={inert ? undefined : onPress}
       onFocus={onFocus}
       onBlur={onBlur}
-      {...(Platform.OS === 'web' && type ? ({ type } as object) : null)}
       style={({ pressed, hovered, focused }: PressState & { hovered?: boolean }) => {
-        const palette = resolveButtonPalette(t, variant, Boolean((pressed || hovered) && !inert));
+        const palette = resolveButtonPalette(t, variant, ariaPressed === true || (!inert && Boolean(pressed || hovered)));
         return [
           styles.button,
           focusRing(t, focused),
@@ -343,53 +365,52 @@ export function EmrButton({
             minHeight: height,
             minWidth: 44,
             paddingHorizontal: horizontalPad,
-            borderRadius: shape === 'pill' ? 999 : 8,
+            paddingVertical: 6,
+            maxWidth: '100%',
+            borderRadius: shape === 'pill' ? 999 : t.radius,
             alignSelf: block ? 'stretch' : undefined,
             width: block ? '100%' : undefined,
             backgroundColor: palette.backgroundColor,
             borderColor: palette.borderColor,
-            opacity: disabled ? 0.6 : 1,
+            opacity: inert ? 0.52 : 1,
+            ...(isWeb ? {
+              ...typography,
+              color: palette.textColor,
+              lineHeight: (textSize * t.leadingNormal) + 'px',
+              textAlign: 'center',
+            } : null),
           },
         ];
       }}
     >
       {({ pressed, hovered }: PressState & { hovered?: boolean }) => {
-        const { textColor } = resolveButtonPalette(t, variant, Boolean((pressed || hovered) && !inert));
+        const { textColor } = resolveButtonPalette(t, variant, ariaPressed === true || (!inert && Boolean(pressed || hovered)));
+        const labelStyle = { ...typography, color: textColor, flexShrink: 1, textAlign: 'center' as const };
         return (
-          <View style={styles.buttonInner}>
-            {loading ? <ActivityIndicator size="small" color={textColor} /> : null}
-            {label !== undefined ? (
-              <Text
-                numberOfLines={1}
-                style={{
-                  color: textColor,
-                  fontSize: textSize,
-                  fontWeight: fontWeight(650),
-                  fontFamily: fontFamily(t),
-                }}
-              >
-                {label}
-              </Text>
-            ) : null}
-            {typeof children === 'string' || typeof children === 'number' ? (
-              <Text
-                numberOfLines={1}
-                style={{
-                  color: textColor,
-                  fontSize: textSize,
-                  fontWeight: fontWeight(650),
-                  fontFamily: fontFamily(t),
-                }}
-              >
-                {children}
-              </Text>
-            ) : (
-              children
-            )}
-          </View>
+          <>
+            <View style={[styles.buttonInner, loading && styles.buttonLoadingLabel]}>
+              {label !== undefined ? (
+                <Text
+                  style={labelStyle}
+                >
+                  {label}
+                </Text>
+              ) : null}
+              {typeof children === 'string' || typeof children === 'number' ? (
+                <Text
+                  style={labelStyle}
+                >
+                  {children}
+                </Text>
+              ) : (
+                children
+              )}
+            </View>
+            {loading ? <ButtonLoadingIndicator color={textColor} /> : null}
+          </>
         );
       }}
-    </Pressable>
+    </ButtonSurface>
   );
 }
 
@@ -1067,6 +1088,7 @@ export function EmrSelect(props: EmrSelectProps): ReactElement {
 
   const baseAriaLabel = (ariaLabel ?? '').trim() || label;
 
+  const triggerRadius = Math.max(0, t.radius - 1);
   const combobox = (
     <View ref={triggerWrapRef} collapsable={false}>
       <View
@@ -1074,6 +1096,7 @@ export function EmrSelect(props: EmrSelectProps): ReactElement {
           styles.selectShell,
           {
             minHeight,
+            borderRadius: t.radius,
             borderColor: shellBorder,
             backgroundColor: shellBg,
             borderStyle: readOnly ? 'dashed' : 'solid',
@@ -1172,6 +1195,10 @@ export function EmrSelect(props: EmrSelectProps): ReactElement {
             styles.selectTrigger,
             focusRing(t, focused),
             {
+              borderTopLeftRadius: triggerRadius,
+              borderBottomLeftRadius: triggerRadius,
+              borderTopRightRadius: canClear ? 0 : triggerRadius,
+              borderBottomRightRadius: canClear ? 0 : triggerRadius,
               minHeight: Math.max(44, minHeight),
               backgroundColor: hovered && !disabled && !readOnly ? t.surfaceSoft : undefined,
             },
@@ -1215,6 +1242,8 @@ export function EmrSelect(props: EmrSelectProps): ReactElement {
               styles.clearBtn,
               focusRing(t, focused),
               {
+                borderTopRightRadius: triggerRadius,
+                borderBottomRightRadius: triggerRadius,
                 minWidth: 44,
                 minHeight,
                 borderLeftColor: t.border,
@@ -1492,13 +1521,6 @@ function BooleanRow({
     p.onValueChange?.(next);
   };
 
-  const handleWebKeyDown = (event: { key?: string; preventDefault?: () => void }) => {
-    if (event.key === ' ' || event.key === 'Spacebar' || event.key === 'Enter') {
-      event.preventDefault?.();
-      handleToggle();
-    }
-  };
-
   const labelNode = p.labelHidden ? null : (
     <View style={[(variant === 'tile' || placement === 'space-between') && styles.flex, { minWidth: 0, flexShrink: 1, gap: 2 }]}>
       <Text
@@ -1556,7 +1578,7 @@ function BooleanRow({
         accessibilityRole={role}
         accessibilityState={{
           checked: isMixed ? 'mixed' : checked,
-          disabled: !!p.disabled,
+          disabled: !!(p.disabled || p.loading),
           busy: !!p.loading,
         }}
         aria-checked={ariaChecked}
@@ -1565,9 +1587,9 @@ function BooleanRow({
         aria-describedby={describedByIds}
         aria-invalid={isInvalid || undefined}
         aria-busy={p.loading || undefined}
-        aria-disabled={p.disabled || undefined}
+        aria-disabled={p.disabled || p.loading || undefined}
         aria-readonly={p.readOnly || undefined}
-        disabled={p.disabled}
+        disabled={p.disabled || p.loading}
         onFocus={() => {
           p.onFocus?.();
           p.onFocused?.();
@@ -1576,8 +1598,15 @@ function BooleanRow({
           p.onBlur?.();
           p.onBlurred?.();
         }}
-        onPress={Platform.OS === 'web' ? undefined : handleToggle}
-        {...(Platform.OS === 'web' ? ({ onClick: handleToggle, onKeyDown: handleWebKeyDown } as object) : {})}
+        {...(Platform.OS === 'web' ? ({
+          onKeyDown: (event: { key: string; repeat?: boolean; preventDefault: () => void }) => {
+            // React Native Web handles Enter via onPress, but not Space for switches or checkboxes.
+            if (event.key !== ' ') return;
+            event.preventDefault();
+            if (!event.repeat) handleToggle();
+          },
+        } as Record<string, unknown>) : {})}
+        onPress={handleToggle}
         style={({ focused, hovered }: PressState & { hovered?: boolean }) => [
           styles.booleanRow,
           variant === 'inline' && {
@@ -1621,7 +1650,7 @@ function BooleanRow({
                     : hovered && canMutate
                       ? t.surfaceSoft
                       : t.surface,
-            opacity: p.disabled ? 0.6 : 1,
+            opacity: p.disabled || p.loading ? 0.52 : 1,
           },
           Platform.OS === 'web' && p.loading ? ({ cursor: 'progress' } as Record<string, unknown>) : undefined,
         ]}
@@ -2239,7 +2268,8 @@ const styles = StyleSheet.create({
   badgeWrap: { flexDirection: 'row' },
   badge: { borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2 },
   button: { borderWidth: 1, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
-  buttonInner: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },
+  buttonInner: { minWidth: 0, maxWidth: '100%', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: Platform.OS === 'web' ? 8 : 6 },
+  buttonLoadingLabel: { opacity: 0 },
   chip: { flexDirection: 'row', gap: 8, borderRadius: 8, paddingHorizontal: 12, justifyContent: 'flex-start', alignItems: 'center' },
   chipCard: { paddingVertical: 10, paddingHorizontal: 14, alignItems: 'flex-start' },
   chipIndicator: { width: 16, height: 16, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center', flexShrink: 0 },

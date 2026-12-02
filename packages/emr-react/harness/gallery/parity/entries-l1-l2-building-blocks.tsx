@@ -1,6 +1,9 @@
 'use client';
 
-import { Text, View } from 'react-native';
+import type { ReactNode } from 'react';
+import type { EmrIconButtonAction } from '@drguptavivek/emr-controller';
+
+import { Platform, Text, View } from 'react-native';
 import type {
   AddressFieldViewModel,
   AttachmentFieldViewModel,
@@ -57,15 +60,26 @@ import { expandMacroTriggerAtCursor, validateRangeField } from '../../../src/l2-
 import { LitElementHost } from './lit-element-host';
 import { defineParityEntry, type ParityEntry } from './types';
 
+function IconButtonFormFixture({ children }: { children: ReactNode }) {
+  if (Platform.OS !== 'web') return children;
+  return (
+    <form data-emr-icon-button-form onSubmit={event => event.preventDefault()}>
+      <fieldset style={{ border: 0, margin: 0, padding: 0, minWidth: 0 }}>
+        <input name="reference" defaultValue="initial" hidden />
+        {children}
+      </fieldset>
+    </form>
+  );
+}
+
 function ParityNote({ children }: { children: string }) {
   const t = useEmrTheme();
   return <Text style={{ color: t.text, fontSize: t.textSm, fontFamily: t.fontFamily }}>{children}</Text>;
 }
 
-const EYE_SEGMENTS = [
-  { value: 'OD', label: 'OD (Right)' },
-  { value: 'OS', label: 'OS (Left)' },
-  { value: 'OU', label: 'OU (Both)' },
+const VIEW_SEGMENTS = [
+  { value: 'summary', label: 'Summary' },
+  { value: 'details', label: 'Details' },
 ] as const;
 
 const PREOP_CHECKS = [
@@ -112,36 +126,92 @@ export const PARITY_ENTRIES_L1_L2_BUILDING_BLOCKS: readonly ParityEntry[] = [
     ),
   }),
 
-  defineParityEntry<{ pinned: boolean; clicks: number }>({
+  defineParityEntry<{
+    action: EmrIconButtonAction | 'none';
+    clicks: number;
+    disabled: boolean;
+    loading: boolean;
+    pressed: boolean | null;
+    type: 'button' | 'submit' | 'reset';
+    variant: 'preset' | 'primary' | 'secondary' | 'outline' | 'ghost' | 'danger';
+    size: 'sm' | 'md' | 'lg';
+    ariaLabel: string;
+    icon: string;
+    customContent: boolean;
+    fixtureStatus: { activations: number; lastAction: string };
+  }>({
     selector: 'emr-icon-button',
-    createInitialState: () => ({ pinned: true, clicks: 0 }),
-    renderReact: ({ state, readOnly, update }) => (
-      <EmrIconButton
-        ariaLabel="Pin patient banner"
-        icon={state.pinned ? '★' : '☆'}
-        variant="secondary"
-        pressed={state.pinned}
-        disabled={readOnly}
-        onPress={() =>
-          update('react', 'onPress', !state.pinned, (s) => ({ pinned: !s.pinned, clicks: s.clicks + 1 }))
-        }
-      />
-    ),
+    createInitialState: () => ({
+      action: 'edit', clicks: 0, disabled: false, loading: false,
+      pressed: null, type: 'button', variant: 'preset', size: 'md', ariaLabel: '', icon: '',
+      customContent: false, fixtureStatus: { activations: 0, lastAction: '' },
+    }),
+    renderReact: ({ state, readOnly, update }) => {
+      const actionProps = state.action === 'none'
+        ? { action: undefined, ariaLabel: state.ariaLabel || 'Custom clinical action' }
+        : {
+            action: state.action,
+            ariaLabel: state.ariaLabel,
+            onActionRequested: (action: EmrIconButtonAction) =>
+              update('react', 'actionRequested', action, (s) => ({
+                ...s, clicks: s.clicks + 1, fixtureStatus: { ...s.fixtureStatus, lastAction: action },
+              })),
+          };
+      const dataSet = {
+        'icon-activation-count': String(state.fixtureStatus.activations),
+        'icon-action-payload': state.fixtureStatus.lastAction,
+      };
+      return (
+        <IconButtonFormFixture>
+          <View {...(Platform.OS === 'web' ? ({ dataSet } as object) : null)}>
+            <EmrIconButton
+              {...actionProps}
+              controlId="parity-iconbtn-react"
+              variant={state.variant === 'preset' ? undefined : state.variant}
+              size={state.size}
+              pressed={state.pressed ?? undefined}
+              loading={state.loading}
+              type={state.type}
+              icon={state.icon || undefined}
+              disabled={readOnly || state.disabled}
+              onPress={() => update('react', 'onPress', null, s => ({
+                ...s, fixtureStatus: { ...s.fixtureStatus, activations: s.fixtureStatus.activations + 1 },
+              }))}
+            >
+              {state.customContent ? '★' : undefined}
+            </EmrIconButton>
+          </View>
+        </IconButtonFormFixture>
+      );
+    },
     renderLit: ({ state, readOnly, update }) => (
-      <LitElementHost
-        tag="emr-icon-button"
-        props={{
-          ariaLabel: 'Pin patient banner',
-          icon: state.pinned ? 'star-filled' : 'star',
-          variant: 'secondary',
-          pressed: state.pinned,
-          disabled: readOnly,
-        }}
-        events={{
-          clicked: () =>
-            update('lit', 'clicked', !state.pinned, (s) => ({ pinned: !s.pinned, clicks: s.clicks + 1 })),
-        }}
-      />
+      <IconButtonFormFixture>
+        <LitElementHost
+          tag="emr-icon-button"
+          slotHtml={state.customContent ? '<span aria-hidden="true">★</span>' : ''}
+          props={{
+            controlId: 'parity-iconbtn-lit',
+            action: state.action === 'none' ? undefined : state.action,
+            variant: state.variant === 'preset' ? undefined : state.variant,
+            size: state.size,
+            pressed: state.pressed ?? undefined,
+            loading: state.loading,
+            type: state.type,
+            ariaLabel: state.action === 'none' ? state.ariaLabel || 'Custom clinical action' : state.ariaLabel,
+            icon: state.icon || undefined,
+            disabled: readOnly || state.disabled,
+          }}
+          events={{
+            clicked: () => update('lit', 'clicked', null, s => ({
+              ...s, fixtureStatus: { ...s.fixtureStatus, activations: s.fixtureStatus.activations + 1 },
+            })),
+            actionRequested: (action) =>
+              update('lit', 'actionRequested', action, (s) => ({
+                ...s, clicks: s.clicks + 1, fixtureStatus: { ...s.fixtureStatus, lastAction: String(action) },
+              })),
+          }}
+        />
+      </IconButtonFormFixture>
     ),
   }),
 
@@ -164,7 +234,7 @@ export const PARITY_ENTRIES_L1_L2_BUILDING_BLOCKS: readonly ParityEntry[] = [
   }>({
     selector: 'emr-segmented-control',
     createInitialState: () => ({
-      value: 'OD',
+      value: 'summary',
       size: 'md',
       variant: 'default',
       shape: 'default',
@@ -181,69 +251,67 @@ export const PARITY_ENTRIES_L1_L2_BUILDING_BLOCKS: readonly ParityEntry[] = [
       error: '',
     }),
     renderReact: ({ state, readOnly, update }) => (
-      <EmrSegmentedControl
-        controlId="parity-seg-react"
-        label="Operative eye & verification"
-        options={[
-          { value: 'OD', label: 'OD', description: 'Right eye', icon: 'eye', tone: 'info', badge: { label: 'Primary', tone: 'info' } },
-          { value: 'OS', label: 'OS', description: 'Left eye', icon: 'eye', badge: 2 },
-          { value: 'OU', label: 'OU', description: 'Both eyes', readOnly: true, badge: { label: 'Locked', tone: 'warning' } },
-          { value: 'NA', label: 'Defer', disabled: true },
-        ]}
-        size={state.size}
-        variant={state.variant}
-        shape={state.shape}
-        orientation={state.orientation}
-        fullWidth={state.fullWidth}
-        clearable={state.clearable}
-        allowDeselect={state.allowDeselect}
-        required={state.required}
-        invalid={state.invalid}
-        readOnly={readOnly || state.readOnly}
-        disabled={state.disabled}
-        labelHidden={state.labelHidden}
-        hint="Select operative eye laterality"
-        warning={state.warning}
-        error={state.error}
-        value={state.value}
-        onValueChange={(v) => update('react', 'onValueChange', v, (prev) => ({ ...prev, value: v }))}
-        onCleared={() => update('react', 'onCleared', null, (prev) => ({ ...prev, value: null }))}
-      />
+      <View style={{ gap: 8 }}>
+        <EmrSegmentedControl
+          controlId="parity-seg-react"
+          label="Review queue view"
+          options={VIEW_SEGMENTS}
+          size={state.size}
+          variant={state.variant}
+          shape={state.shape}
+          orientation={state.orientation}
+          fullWidth={state.fullWidth}
+          clearable={state.clearable}
+          allowDeselect={state.allowDeselect}
+          required={state.required}
+          invalid={state.invalid}
+          readOnly={readOnly || state.readOnly}
+          disabled={state.disabled}
+          labelHidden={state.labelHidden}
+          hint="Choose how much information to show"
+          warning={state.warning}
+          error={state.error}
+          value={state.value}
+          onValueChange={(v) => update('react', 'onValueChange', v, (prev) => ({ ...prev, value: v }))}
+          onCleared={() => update('react', 'onCleared', null, (prev) => ({ ...prev, value: null }))}
+        />
+        <ParityNote>2 follow-ups today</ParityNote>
+        {state.value === 'details' ? <ParityNote>09:00 post-operative review · 11:30 pressure check</ParityNote> : null}
+      </View>
     ),
     renderLit: ({ state, readOnly, update }) => (
-      <LitElementHost
-        tag="emr-segmented-control"
-        props={{
-          controlId: 'parity-seg-lit',
-          label: 'Operative eye & verification',
-          options: [
-            { value: 'OD', label: 'OD', description: 'Right eye', icon: 'eye', tone: 'info', badge: { label: 'Primary', tone: 'info' } },
-            { value: 'OS', label: 'OS', description: 'Left eye', icon: 'eye', badge: 2 },
-            { value: 'OU', label: 'OU', description: 'Both eyes', readOnly: true, badge: { label: 'Locked', tone: 'warning' } },
-            { value: 'NA', label: 'Defer', disabled: true },
-          ],
-          size: state.size,
-          variant: state.variant,
-          shape: state.shape,
-          orientation: state.orientation,
-          fullWidth: state.fullWidth,
-          clearable: state.clearable,
-          allowDeselect: state.allowDeselect,
-          required: state.required,
-          invalid: state.invalid,
-          readOnly: readOnly || state.readOnly,
-          disabled: state.disabled,
-          labelHidden: state.labelHidden,
-          hint: 'Select operative eye laterality',
-          warning: state.warning,
-          error: state.error,
-          value: state.value,
-        }}
-        events={{
-          valueChange: (v) => update('lit', 'valueChange', v, (prev) => ({ ...prev, value: (v as string | null) ?? null })),
-          cleared: () => update('lit', 'cleared', null, (prev) => ({ ...prev, value: null })),
-        }}
-      />
+      <View style={{ gap: 8 }}>
+        <LitElementHost
+          tag="emr-segmented-control"
+          props={{
+            controlId: 'parity-seg-lit',
+            label: 'Review queue view',
+            options: VIEW_SEGMENTS,
+            size: state.size,
+            variant: state.variant,
+            shape: state.shape,
+            orientation: state.orientation,
+            fullWidth: state.fullWidth,
+            clearable: state.clearable,
+            allowDeselect: state.allowDeselect,
+            required: state.required,
+            invalid: state.invalid,
+            readOnly: readOnly || state.readOnly,
+            disabled: state.disabled,
+            labelHidden: state.labelHidden,
+            hint: 'Choose how much information to show',
+            warning: state.warning,
+            error: state.error,
+            value: state.value,
+          }}
+          events={{
+            valueChange: (v) => update('lit', 'valueChange', v, (prev) => ({ ...prev, value: (v as string | null) ?? null })),
+            cleared: () => update('lit', 'cleared', null, (prev) => ({ ...prev, value: null })),
+          }}
+        />
+        <ParityNote>2 follow-ups today</ParityNote>
+        {state.value === 'details' ? <ParityNote>09:00 post-operative review · 11:30 pressure check</ParityNote> : null}
+      </View>
     ),
   }),
 
@@ -484,18 +552,18 @@ export const PARITY_ENTRIES_L1_L2_BUILDING_BLOCKS: readonly ParityEntry[] = [
     ),
   }),
 
-  defineParityEntry<{ open: boolean }>({
+  defineParityEntry<{ open: boolean; openBy?: 'react' | 'lit' | 'angular' }>({
     selector: 'emr-dialog',
     createInitialState: () => ({ open: false }),
     renderReact: ({ state, update }) => (
       <View style={{ gap: 8 }}>
         <EmrButton
           variant="outline"
-          label={state.open ? 'Dialog open' : 'Open override dialog'}
-          onPress={() => update('react', 'open', true, () => ({ open: true }))}
+          label="Open override dialog"
+          onPress={() => update('react', 'open', true, () => ({ open: true, openBy: 'react' }))}
         />
         <EmrDialog
-          open={state.open}
+          open={state.open && (!state.openBy || state.openBy === 'react')}
           title="Confirm allergy override"
           description="Document clinical rationale before signing order."
           onCloseRequested={() => update('react', 'onCloseRequested', false, () => ({ open: false }))}
@@ -508,17 +576,17 @@ export const PARITY_ENTRIES_L1_L2_BUILDING_BLOCKS: readonly ParityEntry[] = [
       <View style={{ gap: 8 }}>
         <EmrButton
           variant="outline"
-          label={state.open ? 'Dialog open' : 'Open override dialog'}
-          onPress={() => update('lit', 'open', true, () => ({ open: true }))}
+          label="Open override dialog"
+          onPress={() => update('lit', 'open', true, () => ({ open: true, openBy: 'lit' }))}
         />
         <LitElementHost
           tag="emr-dialog"
           props={{
-            open: state.open,
+            open: state.open && state.openBy === 'lit',
             title: 'Confirm allergy override',
             description: 'Document clinical rationale before signing order.',
           }}
-          slotHtml="<p>Penicillin cross-reactivity reviewed with inpatient pharmacist.</p>"
+          slotHtml="Penicillin cross-reactivity reviewed with inpatient pharmacist."
           events={{
             closeRequested: () => update('lit', 'closeRequested', false, () => ({ open: false })),
           }}
@@ -529,11 +597,12 @@ export const PARITY_ENTRIES_L1_L2_BUILDING_BLOCKS: readonly ParityEntry[] = [
 
   defineParityEntry<{ open: boolean }>({
     selector: 'emr-popover',
-    createInitialState: () => ({ open: true }),
+    createInitialState: () => ({ open: false }),
     renderReact: ({ state, update }) => (
       <EmrPopover
         open={state.open}
         label="Reference range details"
+        inline
         onOpenChange={(open) => update('react', 'onOpenChange', open, () => ({ open }))}
         trigger={
           <EmrButton

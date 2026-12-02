@@ -80,6 +80,11 @@ const l2Styles = css`
     display: grid;
     gap: 3px;
   }
+  .frame-help {
+    display: grid;
+    justify-items: start;
+    gap: 4px;
+  }
   .slot-line {
     display: flex;
     gap: 8px;
@@ -412,11 +417,15 @@ interface NormalizedFieldDef {
   readonly widget?: EmrWidgetHint;
   readonly placeholder: string;
   readonly hint: string;
+  readonly instructions?: string;
   readonly required: boolean;
   readonly repeats: boolean;
   readonly readOnly: boolean;
   readonly defaultValue: ClinicalFieldValue;
   readonly unit: string;
+  readonly unitValue: string;
+  readonly codedSystem?: string;
+  readonly codedBound: boolean;
   readonly precision?: number;
   readonly min?: number;
   readonly max?: number;
@@ -463,6 +472,7 @@ function isContractFieldState(model: EmrTypedFieldModel | undefined): model is E
 }
 
 function normalizeFieldDef(def: EmrTypedFieldDefinition): NormalizedFieldDef {
+  if (!isContractFieldDef(def) && def.fieldDefinition) return normalizeFieldDef(def.fieldDefinition);
   if (isContractFieldDef(def)) {
     const { contract, presentation } = def;
     return {
@@ -471,12 +481,16 @@ function normalizeFieldDef(def: EmrTypedFieldDefinition): NormalizedFieldDef {
       valueType: contract.valueType,
       widget: presentation.widget,
       placeholder: presentation.placeholder ?? '',
-      hint: presentation.hint ?? presentation.instructions ?? '',
+      hint: presentation.hint ?? '',
+      instructions: presentation.instructions,
       required: contract.cardinality.min >= 1,
       repeats: contract.cardinality.max === null || contract.cardinality.max > 1,
       readOnly: Boolean(contract.readOnly),
       defaultValue: contract.defaultValue ?? null,
       unit: presentation.unitDisplay ?? contract.unit?.code ?? '',
+      unitValue: contract.unit?.code ?? '',
+      codedSystem: (contract.terminology ?? []).find(b => b.role === 'answer-value-set')?.concept?.system,
+      codedBound: (contract.terminology ?? []).some(b => b.role === 'answer-value-set'),
       precision: presentation.precision,
       min: presentation.min,
       max: presentation.max,
@@ -503,6 +517,9 @@ function normalizeFieldDef(def: EmrTypedFieldDefinition): NormalizedFieldDef {
     readOnly: false,
     defaultValue: null,
     unit: def.unit ?? '',
+    unitValue: def.unit ?? '',
+    codedSystem: undefined,
+    codedBound: false,
     precision: def.precision,
     min: def.min,
     max: def.max,
@@ -589,6 +606,8 @@ export class EmrFieldFrameElement extends EmrLitElement {
   @property({ type: Boolean }) labelNamesControl = false;
   @property({ type: String }) unit = '';
   @property({ type: String }) note = '';
+  @property({ type: String }) help = '';
+  @state() private helpOpen = false;
   @property({ type: Boolean }) showMetadata = true;
   @property({ type: Boolean }) readOnly = false;
   @property({ type: String }) layout: FieldFrameLayout = 'vertical';
@@ -604,6 +623,8 @@ export class EmrFieldFrameElement extends EmrLitElement {
   override render() {
     const id = this.controlId || this.fallbackId;
     const labelId = `${id}-label`;
+    const helpId = `${id}-help`;
+    const helpToggleId = `${id}-help-toggle`;
     const resolvedLabel = this.label || this.definition?.label || '';
     const resolvedRequired = this.required || Boolean(this.definition?.required);
     const resolvedReadOnly = this.readOnly;
@@ -693,6 +714,19 @@ export class EmrFieldFrameElement extends EmrLitElement {
               })}
             </div>`
           : nothing}
+        ${this.help.trim()
+          ? html`<div class="frame-help">
+              <button
+                id=${helpToggleId}
+                type="button"
+                class="emr-btn emr-btn--ghost emr-btn--sm"
+                aria-expanded=${String(this.helpOpen)}
+                aria-controls=${helpId}
+                @click=${() => (this.helpOpen = !this.helpOpen)}
+              >Help</button>
+              <div id=${helpId} role="region" aria-labelledby=${helpToggleId} class="emr-hint" ?hidden=${!this.helpOpen}>${this.help}</div>
+            </div>`
+          : nothing}
       </div>
     </div>`;
   }
@@ -751,7 +785,8 @@ export class EmrTypedFieldElement extends EmrLitElement {
     if (single) {
       if (def.valueType === 'coded') {
         const matched = def.options.find(o => o.value === optionValue);
-        const system = def.contractDef.contract.terminology[0]?.concept?.system ?? 'urn:emr:local';
+        const system = def.codedSystem ?? (def.codedBound ? undefined : 'urn:emr:local');
+        if (!system) return;
         this.change(
           def,
           state,
@@ -766,13 +801,14 @@ export class EmrTypedFieldElement extends EmrLitElement {
       const current = Array.isArray(state.value)
         ? (state.value.filter(isCodedValueObject) as readonly EmrCodedValue[])
         : [];
-      const exists = current.some(c => c.code === optionValue);
+      const system = def.codedSystem ?? (def.codedBound ? undefined : 'urn:emr:local');
+      if (!system) return;
+      const exists = current.some(c => c.code === optionValue && c.system === system);
       if (exists) {
-        this.change(def, state, current.filter(c => c.code !== optionValue));
+        this.change(def, state, current.filter(c => c.code !== optionValue || c.system !== system));
       } else {
         const matched = def.options.find(o => o.value === optionValue);
         if (matched) {
-          const system = def.contractDef.contract.terminology[0]?.concept?.system ?? 'urn:emr:local';
           this.change(def, state, [...current, { system, code: matched.value, display: matched.label }]);
         }
       }
@@ -798,11 +834,17 @@ export class EmrTypedFieldElement extends EmrLitElement {
 
   private renderControl(def: NormalizedFieldDef, state: NormalizedFieldModel, id: string) {
     const locked = this.computeLocked(def, state);
-    const modelDisabled = this.computeDisabled(state);
+    const codedBindingError = def.valueType === 'coded' && def.codedBound && !def.codedSystem
+      ? 'This coded field needs a coding system or terminology search source before selections can be saved.'
+      : undefined;
+    const modelDisabled = this.computeDisabled(state) || Boolean(codedBindingError);
+    const fieldMessages = codedBindingError && !state.messages.some(message => message.severity === 'error')
+      ? [...state.messages, { path: [def.id], severity: 'error' as const, message: codedBindingError }]
+      : state.messages;
     const value = state.value;
     const label = def.label;
-    const hasErr = Boolean(state.error || state.messages.some(m => m.severity === 'error'));
-    const errFlag = hasErr ? state.error || 'Invalid' : '';
+    const hasErr = Boolean(state.error || state.messages.some(m => m.severity === 'error') || codedBindingError);
+    const errFlag = hasErr ? state.error || codedBindingError || 'Invalid' : '';
     const numericStep =
       def.step ??
       (def.valueType === 'integer'
@@ -1430,12 +1472,14 @@ export class EmrTypedFieldElement extends EmrLitElement {
             .disabled=${modelDisabled}
             @valueChange=${(e: CustomEvent<readonly string[]>) => {
               e.stopPropagation();
-              const system = def.contractDef.contract.terminology[0]?.concept?.system ?? 'urn:emr:local';
-              const mapped: EmrCodedValue[] = e.detail.flatMap(code => {
-                const opt = def.options.find(o => o.value === code);
-                return opt ? [{ system, code: opt.value, display: opt.label }] : [];
-              });
-              this.change(def, state, mapped);
+              const system = def.codedSystem ?? (def.codedBound ? undefined : 'urn:emr:local');
+              if (system) {
+                const mapped: EmrCodedValue[] = e.detail.flatMap(code => {
+                  const opt = def.options.find(o => o.value === code);
+                  return opt ? [{ system, code: opt.value, display: opt.label }] : [];
+                });
+                this.change(def, state, mapped);
+              }
             }}
             @focusin=${this.onFocus}
           ></emr-checkbox-group>`;
@@ -1454,17 +1498,18 @@ export class EmrTypedFieldElement extends EmrLitElement {
               type="button"
               class="emr-btn emr-btn--secondary"
               aria-pressed=${String(pressed)}
-              ?disabled=${locked || !!option.disabled}
+              ?disabled=${locked || modelDisabled || !!option.disabled}
               @click=${() => this.selectChoiceOption(def, state, option.value, !def.repeats)}
             >${option.label}</button>`;
           })}
         </div>`;
       }
 
-      const system = def.contractDef.contract.terminology[0]?.concept?.system ?? 'urn:emr:local';
+      const system = def.codedSystem ?? (def.codedBound ? undefined : 'urn:emr:local');
       const filteredConcepts: EmrCodedValue[] = def.options
+        .filter(() => Boolean(system))
         .filter(o => !this.searchQuery || o.label.toLowerCase().includes(this.searchQuery.toLowerCase()) || o.value.toLowerCase().includes(this.searchQuery.toLowerCase()))
-        .map(o => ({ system, code: o.value, display: o.label }));
+        .map(o => ({ system: system!, code: o.value, display: o.label }));
 
       return html`<emr-coded-input
         .controlId=${id}
@@ -1476,8 +1521,8 @@ export class EmrTypedFieldElement extends EmrLitElement {
           options: filteredConcepts,
           open: this.searchOpen,
           loading: false,
-          messages: [],
-          readOnly: locked,
+          messages: fieldMessages,
+          readOnly: locked || modelDisabled,
           emptyMessage: 'No matches',
         }}
         @intent=${(e: CustomEvent<CodedInputIntent>) => {
@@ -1675,7 +1720,7 @@ export class EmrTypedFieldElement extends EmrLitElement {
         value && typeof value === 'object' && !Array.isArray(value) && 'value' in value && 'unit' in value
           ? (value as { value: number | null; unit: string })
           : null;
-      const unitStr = q?.unit ?? def.unit;
+      const unitStr = def.unit || q?.unit || '';
       return html`<div class="field-stack">
         <emr-number-input
           .controlId=${id}
@@ -1691,7 +1736,7 @@ export class EmrTypedFieldElement extends EmrLitElement {
           .disabled=${modelDisabled}
           @valueChange=${(e: CustomEvent<number | null>) => {
             e.stopPropagation();
-            this.change(def, state, { value: e.detail, unit: unitStr });
+            this.change(def, state, { value: e.detail, unit: def.contractDef.contract.unit?.code ?? q?.unit ?? def.unitValue });
           }}
           @focusin=${this.onFocus}
         ></emr-number-input>
@@ -1736,6 +1781,12 @@ export class EmrTypedFieldElement extends EmrLitElement {
     const id = this.controlId || def.id || this.fallbackId;
     const locked = this.computeLocked(def, state);
     const required = state.requiredOverride ?? def.required;
+    const codedBindingError = def.valueType === 'coded' && def.codedBound && !def.codedSystem
+      ? 'This coded field needs a coding system or terminology search source before selections can be saved.'
+      : undefined;
+    const frameMessages = codedBindingError && !state.messages.some(message => message.severity === 'error')
+      ? [...state.messages, { path: [def.id], severity: 'error' as const, message: codedBindingError }]
+      : state.messages;
 
     if (
       def.valueType === 'scale' ||
@@ -1757,10 +1808,11 @@ export class EmrTypedFieldElement extends EmrLitElement {
       .assessmentStatus=${state.status}
       .assessmentStatusOptions=${def.assessmentStatusOptions}
       .hint=${def.hint}
+      .note=${def.instructions ?? ''}
       .info=${state.info}
       .warning=${state.warning}
       .error=${state.error}
-      .messages=${state.messages}
+      .messages=${frameMessages}
       ?required=${required}
       @focusout=${this.onBlur}
       @intent=${(e: CustomEvent<{ type?: string; status?: ClinicalAssessmentStatus }>) => {

@@ -1,18 +1,23 @@
 'use client';
 
+import { EMR_ICON_BUTTON_ACTION_PRESETS } from '@drguptavivek/emr-controller';
+import Link from 'next/link';
 import { Component, createElement, useCallback, useEffect, useMemo, useRef, useState, type ErrorInfo, type ReactNode } from 'react';
 import { Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
-import { EmrBadgeView, EmrThemeProvider, useEmrTheme, type EmrColorScheme } from '../../src';
+import { EmrBadgeView, EmrSelect, EmrThemeProvider, useEmrTheme, type EmrColorScheme } from '../../src';
+import { COMPONENT_GUIDANCE, COMPONENT_LAYER_NAMES, COMPONENT_PATTERNS, componentSubgroup } from './component-concepts';
 import { EMR_COMPONENT_API } from './component-api-manifest';
+import { ComponentUsage, type SnippetFramework } from './component-usage';
+import { GalleryCodeBlock } from './gallery-code-block';
 import { PARITY_BY_SELECTOR } from './parity';
 import { resolveSitePublicUrl } from './parity/lit-element-host';
 import type { ParityEntry, ParityRenderContext, ParitySource } from './parity/types';
 import { EMR_REGISTRY_MANIFEST } from './registry-manifest';
+import { GalleryThemeStudio, useGalleryTheme } from './theme-studio';
 
-type FrameworkView = 'all' | 'react' | 'lit' | 'angular';
+type FrameworkView = 'all' | 'stacked' | 'react' | 'lit' | 'angular';
 type LayerFilter = 'all' | 1 | 2 | 3 | 4 | 6;
-type ViewportPreset = 'auto' | '768' | '390';
-type SnippetFramework = 'react' | 'angular' | 'lit' | 'expo';
+type ViewportPreset = 'auto' | 390 | 768 | 820 | 1180 | 1920 | 2560;
 
 interface CatalogComponentItem {
   readonly selector: string;
@@ -21,10 +26,9 @@ interface CatalogComponentItem {
   readonly angularName: string;
   readonly litName: string;
   readonly layer: number;
-  readonly layerName: string;
+  readonly subgroup: string;
   readonly description: string;
   readonly categories: readonly string[];
-  readonly stories: readonly string[];
   readonly reactImport: string;
   readonly angularImport: string;
   readonly litImport: string;
@@ -37,14 +41,6 @@ interface CatalogComponentItem {
   };
   readonly entry: ParityEntry | undefined;
 }
-
-const LAYER_LABELS: Readonly<Record<number, string>> = {
-  1: 'L1 · Primitives',
-  2: 'L2 · Clinical Fields',
-  3: 'L3 · Structures',
-  4: 'L4 · Clinical Domain',
-  6: 'L6 · Authoring',
-};
 
 const LAYER_ORDER: readonly number[] = [1, 2, 3, 4, 6];
 
@@ -151,29 +147,16 @@ class CardErrorBoundary extends Component<CardErrorBoundaryProps, CardErrorBound
 }
 
 export function ComponentsDocsPage() {
-  const [colorScheme, setColorScheme] = useState<EmrColorScheme>('light');
-
-  useEffect(() => {
-    if (Platform.OS !== 'web' || typeof document === 'undefined') return;
-    const root = document.documentElement;
-    root.classList.remove('emr-theme-light', 'emr-theme-dark');
-    root.classList.add(colorScheme === 'dark' ? 'emr-theme-dark' : 'emr-theme-light');
-  }, [colorScheme]);
-
+  const theme = useGalleryTheme();
   return (
-    <EmrThemeProvider scheme={colorScheme}>
-      <ComponentsDocsInner colorScheme={colorScheme} onToggleTheme={() => setColorScheme((s) => (s === 'light' ? 'dark' : 'light'))} />
+    <EmrThemeProvider scheme={theme.scheme} overrides={theme.overrides}>
+      <ComponentsDocsInner theme={theme} />
     </EmrThemeProvider>
   );
 }
 
-function ComponentsDocsInner({
-  colorScheme,
-  onToggleTheme,
-}: {
-  readonly colorScheme: EmrColorScheme;
-  readonly onToggleTheme: () => void;
-}) {
+function ComponentsDocsInner({ theme }: { readonly theme: ReturnType<typeof useGalleryTheme> }) {
+  const { scheme: colorScheme, setScheme, customTheme, setCustomTheme, cssVariables } = theme;
   const t = useEmrTheme();
 
   const items = useMemo<readonly CatalogComponentItem[]>(() => {
@@ -190,7 +173,7 @@ function ComponentsDocsInner({
       const lit = (raw['lit'] as Record<string, unknown> | undefined) ?? {};
       const expo = (raw['expo'] as Record<string, unknown> | undefined) ?? {};
       const install = (raw['installCommand'] as Record<string, string> | undefined) ?? {};
-      const stories = Array.isArray(raw['stories']) ? (raw['stories'] as string[]) : [];
+      const categories = Array.isArray(raw['categories']) ? (raw['categories'] as string[]) : [];
       out.push({
         selector,
         displayName: formatDisplayName(reactName, selector),
@@ -198,10 +181,9 @@ function ComponentsDocsInner({
         angularName: typeof angular['component'] === 'string' ? angular['component'] : reactName,
         litName: typeof raw['litName'] === 'string' ? raw['litName'] : selector,
         layer,
-        layerName: typeof raw['layerName'] === 'string' ? raw['layerName'] : '',
         description: typeof raw['description'] === 'string' ? raw['description'] : '',
-        categories: Array.isArray(raw['categories']) ? (raw['categories'] as string[]) : [],
-        stories,
+        categories,
+        subgroup: componentSubgroup(selector, layer, categories, EMR_REGISTRY_MANIFEST.categories),
         reactImport: typeof react['import'] === 'string' ? react['import'] : '',
         angularImport: typeof angular['import'] === 'string' ? angular['import'] : '',
         litImport: typeof lit['import'] === 'string' ? lit['import'] : '',
@@ -218,17 +200,25 @@ function ComponentsDocsInner({
     return out;
   }, []);
 
+  const componentOptions = useMemo(() => LAYER_ORDER.flatMap((layer) => items
+    .filter((item) => item.layer === layer)
+    .map((item) => ({ value: item.selector, label: item.displayName, group: layer === 1 ? item.subgroup : COMPONENT_LAYER_NAMES[layer] }))), [items]);
+
   const [selectedSelector, setSelectedSelector] = useState<string>('emr-button');
   const [search, setSearch] = useState('');
   const [layerFilter, setLayerFilter] = useState<LayerFilter>('all');
+  const [pattern, setPattern] = useState<(typeof COMPONENT_PATTERNS)[number] | null>(null);
   const [frameworkView, setFrameworkView] = useState<FrameworkView>('all');
   const [viewport, setViewport] = useState<ViewportPreset>('auto');
   const [snippetTab, setSnippetTab] = useState<SnippetFramework>('react');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [lastIntent, setLastIntent] = useState<{ source: ParitySource; event: string; payload: string } | null>(null);
+  const [desktopMenuOpen, setDesktopMenuOpen] = useState(true);
+  const [lastIntent, setLastIntent] = useState<{ source: ParitySource | 'angular'; event: string; payload: string } | null>(null);
   const [isNarrowViewport, setIsNarrowViewport] = useState(false);
   const [mounted, setMounted] = useState(false);
-  const [angularIframeHeight, setAngularIframeHeight] = useState<number | null>(null);
+  const [studioOpen, setStudioOpen] = useState(false);
+  const [angularMeasurement, setAngularMeasurement] = useState<{ selector: string; height: number }>();
+  const menuOpen = isNarrowViewport ? mobileMenuOpen : desktopMenuOpen;
 
   useEffect(() => {
     setMounted(true);
@@ -272,6 +262,7 @@ function ComponentsDocsInner({
   const filteredItems = useMemo(() => {
     const q = search.trim().toLowerCase();
     return items.filter((item) => {
+      if (pattern && !pattern.selectors.test(item.selector)) return false;
       if (layerFilter !== 'all' && item.layer !== layerFilter) return false;
       if (!q) return true;
       return (
@@ -279,27 +270,27 @@ function ComponentsDocsInner({
         item.selector.toLowerCase().includes(q) ||
         item.reactName.toLowerCase().includes(q) ||
         item.description.toLowerCase().includes(q) ||
+        item.subgroup.toLowerCase().includes(q) ||
         item.categories.some((c) => c.toLowerCase().includes(q))
       );
     });
-  }, [items, layerFilter, search]);
+  }, [items, layerFilter, pattern, search]);
 
-  const groupedItems = useMemo(() => {
-    const map = new Map<number, CatalogComponentItem[]>();
-    for (const layer of LAYER_ORDER) {
-      map.set(layer, []);
-    }
+  const groupedItems = useMemo(() => LAYER_ORDER.flatMap((layer) => {
+    const bySubgroup = new Map<string, CatalogComponentItem[]>();
     for (const item of filteredItems) {
-      const bucket = map.get(item.layer) ?? [];
-      bucket.push(item);
-      map.set(item.layer, bucket);
+      if (item.layer !== layer) continue;
+      const existing = bySubgroup.get(item.subgroup);
+      if (existing) existing.push(item);
+      else bySubgroup.set(item.subgroup, [item]);
     }
-    return LAYER_ORDER.map((layer) => ({
-      layer,
-      title: LAYER_LABELS[layer] ?? `L${layer}`,
-      items: map.get(layer) ?? [],
-    })).filter((g) => g.items.length > 0);
-  }, [filteredItems]);
+    return Array.from(bySubgroup.entries(), ([subgroup, groupItems], index) => ({
+      id: `${layer}-${subgroup}`,
+      layerTitle: index === 0 ? COMPONENT_LAYER_NAMES[layer] : undefined,
+      title: subgroup,
+      items: groupItems,
+    }));
+  }), [filteredItems]);
 
   const activeItem = useMemo(
     () => items.find((i) => i.selector === selectedSelector) ?? items[0],
@@ -351,6 +342,9 @@ function ComponentsDocsInner({
     void stateRevision;
     return getComponentState();
   }, [getComponentState, stateRevision]);
+  const dialogOwner = activeSelector === 'emr-dialog' && currentState && typeof currentState === 'object' &&
+    'open' in currentState && currentState.open && 'openBy' in currentState ? currentState.openBy : null;
+  const previewData = Platform.OS === 'web' ? { dataSet: { 'emr-preview': activeSelector } } : {};
 
   const ctx = useMemo<ParityRenderContext<unknown>>(
     () => ({
@@ -366,7 +360,8 @@ function ComponentsDocsInner({
     [currentState, setComponentState],
   );
 
-  const paneMaxWidth = viewport === '390' ? 390 : viewport === '768' ? 768 : undefined;
+  const previewWidth = viewport === 'auto' ? undefined : viewport;
+  const previewPadding = 24;
 
   const chipStyle = (active: boolean) => ({
     paddingHorizontal: 10,
@@ -379,6 +374,7 @@ function ComponentsDocsInner({
 
   const renderSidebar = () => (
     <View
+      nativeID="emr-component-menu"
       style={{
         width: 268,
         borderRightWidth: 1,
@@ -441,25 +437,44 @@ function ComponentsDocsInner({
             <Pressable
               key={String(lvl)}
               role="button"
-              onPress={() => setLayerFilter(lvl)}
+              aria-pressed={!pattern && layerFilter === lvl}
+              onPress={() => { setLayerFilter(lvl); setPattern(null); }}
               style={{
                 paddingHorizontal: 8,
                 paddingVertical: 3,
                 borderRadius: 5,
                 borderWidth: 1,
-                borderColor: layerFilter === lvl ? t.primary : t.border,
-                backgroundColor: layerFilter === lvl ? t.primarySoft : t.background,
+                borderColor: !pattern && layerFilter === lvl ? t.primary : t.border,
+                backgroundColor: !pattern && layerFilter === lvl ? t.primarySoft : t.background,
               }}
             >
               <Text
                 style={{
-                  color: layerFilter === lvl ? t.primaryContrast : t.textMuted,
+                  color: !pattern && layerFilter === lvl ? t.primaryContrast : t.textMuted,
                   fontSize: 11,
                   fontWeight: '600',
                   fontFamily: t.fontMono,
                 }}
               >
-                {lvl === 'all' ? 'All' : `L${lvl}`}
+                {lvl === 'all' ? 'All' : COMPONENT_LAYER_NAMES[lvl]}
+              </Text>
+            </Pressable>
+          ))}
+        </View>
+        <Text role="heading" aria-level={2} style={{ color: t.text, fontWeight: '700', fontSize: t.textSm, fontFamily: t.fontFamily }}>
+          Patterns
+        </Text>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 4 }}>
+          {COMPONENT_PATTERNS.map((entry) => (
+            <Pressable
+              key={entry.name}
+              role="button"
+              aria-pressed={pattern === entry}
+              onPress={() => { setLayerFilter('all'); setPattern(pattern === entry ? null : entry); }}
+              style={chipStyle(pattern === entry)}
+            >
+              <Text style={{ color: pattern === entry ? t.primaryContrast : t.textMuted, fontSize: t.textXs, fontFamily: t.fontFamily }}>
+                {entry.name}
               </Text>
             </Pressable>
           ))}
@@ -477,8 +492,13 @@ function ComponentsDocsInner({
           </Text>
         ) : (
           groupedItems.map((group) => (
-            <View key={group.layer} style={{ gap: 2 }}>
-              <Text
+            <View key={group.id} style={{ gap: 2 }}>
+              {group.layerTitle ? (
+                <Text role="heading" aria-level={2} style={{ paddingHorizontal: 10, color: t.text, fontWeight: '700', fontSize: t.textMd, fontFamily: t.fontFamily }}>
+                  {group.layerTitle}
+                </Text>
+              ) : null}
+              <Text role="heading" aria-level={3}
                 style={{
                   color: t.textMuted,
                   fontSize: 11,
@@ -537,13 +557,14 @@ function ComponentsDocsInner({
     const target = angularIframeRef.current?.contentWindow;
     if (!target) return;
     let state = currentState;
+    if (activeSelector === 'emr-dialog') state = { open: dialogOwner === 'angular' };
     if (state && typeof state === 'object' && 'controller' in state) {
       // The controller belongs to the React/Lit host. Only send its view state.
       const { controller: _controller, ...viewState } = state;
       state = viewState;
     }
-    target.postMessage({ type: 'emr-preview', selector: activeSelector, theme: colorScheme, state }, '*');
-  }, [activeSelector, colorScheme, currentState]);
+    target.postMessage({ type: 'emr-preview', selector: activeSelector, theme: colorScheme, state, cssVariables }, '*');
+  }, [activeSelector, colorScheme, currentState, cssVariables, dialogOwner]);
 
   useEffect(() => {
     if (mounted) syncAngularPreview();
@@ -552,33 +573,98 @@ function ComponentsDocsInner({
   useEffect(() => {
     if (Platform.OS !== 'web' || typeof window === 'undefined') return;
     const onMsg = (event: MessageEvent) => {
-      const data = event.data as { type?: string; selector?: string; state?: Record<string, unknown>; height?: number } | null;
+      if (event.source !== angularIframeRef.current?.contentWindow) return;
+      const data = event.data as {
+        type?: string;
+        selector?: string;
+        state?: Record<string, unknown>;
+        height?: number;
+        event?: string;
+        payload?: unknown;
+      } | null;
       if (!data) return;
-      if (data.type === 'emr-preview-height' && typeof data.height === 'number' && data.height > 0) {
-        setAngularIframeHeight(Math.max(220, data.height));
+      if (data.type === 'emr-preview-height' && data.selector === activeSelector && typeof data.height === 'number' && data.height > 0) {
+        setAngularMeasurement({ selector: activeSelector, height: data.height });
+        return;
+      }
+      if (data.type === 'emr-preview-event' && data.selector === activeSelector && typeof data.event === 'string') {
+        setLastIntent({ source: 'angular', event: data.event, payload: safeFormatPayload(data.payload) });
         return;
       }
       if (data.type !== 'emr-preview-state' || data.selector !== activeSelector || !data.state) return;
-      const patch = data.state;
+      const patch = activeSelector === 'emr-dialog' ? { ...data.state, openBy: 'angular' } : data.state;
       setComponentState((prev) =>
         prev && typeof prev === 'object' ? { ...(prev as Record<string, unknown>), ...patch } : patch,
       );
-      setLastIntent({ source: 'react', event: 'angularSync', payload: safeFormatPayload(patch) });
+      setLastIntent({ source: 'angular', event: 'angularSync', payload: safeFormatPayload(data.state) });
     };
     window.addEventListener('message', onMsg);
     return () => window.removeEventListener('message', onMsg);
   }, [activeSelector, setComponentState]);
 
-  const primaryStoryId = activeItem?.stories[0];
-  const storybookUrl =
-    mounted && primaryStoryId
-      ? `http://localhost:6006/?path=/story/${encodeURIComponent(primaryStoryId)}`
-      : null;
-  const galleryUrl = mounted ? resolveSitePublicUrl('theme-studio/') : 'theme-studio/';
+  const angularIframeHeight = angularMeasurement?.selector === activeSelector ? angularMeasurement.height : undefined;
+  const showAll = frameworkView === 'all' || frameworkView === 'stacked';
+  const showReact = showAll || frameworkView === 'react';
+  const showLit = showAll || frameworkView === 'lit';
+  const showAngular = showAll || frameworkView === 'angular';
+  const sideBySide = frameworkView === 'all' && !isNarrowViewport && viewport === 'auto';
+  const previewStyle = {
+    flex: sideBySide ? 1 : undefined,
+    width: previewWidth !== undefined ? previewWidth + 2 * (previewPadding + 1) : sideBySide ? undefined : '100%',
+    minWidth: sideBySide ? 320 : 0,
+    maxWidth: previewWidth === undefined ? '100%' : undefined,
+    gap: 8,
+  } as const;
 
-  const showReact = frameworkView === 'all' || frameworkView === 'react';
-  const showLit = frameworkView === 'all' || frameworkView === 'lit';
-  const showAngular = frameworkView === 'all' || frameworkView === 'angular';
+  const isButtonPreview = activeSelector === 'emr-button' || activeSelector === 'emr-icon-button';
+  const isActionMenuPreview = activeSelector === 'emr-menu' || activeSelector === 'emr-split-button';
+  const hasStableActionFeedback = isButtonPreview || isActionMenuPreview;
+  // Menu stages are 242px in component-preview.css. The frame reports the stage plus 2px.
+  const initialAngularHeight = isActionMenuPreview ? 244 : isButtonPreview ? 220 : undefined;
+  const angularPreviewHeight = angularIframeHeight ?? initialAngularHeight;
+  const eventFeedback = (
+    <View
+      nativeID={hasStableActionFeedback ? 'emr-component-feedback' : undefined}
+      role={hasStableActionFeedback ? 'status' : undefined}
+      aria-label={hasStableActionFeedback ? 'Latest event' : undefined}
+      aria-live={hasStableActionFeedback ? 'polite' : undefined}
+      style={[lastIntent ? {
+        flexDirection: 'row',
+        alignItems: 'center',
+        flexWrap: 'wrap',
+        gap: 8,
+        paddingHorizontal: 12,
+        paddingVertical: 8,
+        borderRadius: 8,
+        borderWidth: 1,
+        borderColor: t.primaryBorder,
+        backgroundColor: t.surfaceSoft,
+      } : { position: 'absolute', width: 1, height: 1, overflow: 'hidden' },
+        isActionMenuPreview && { position: 'relative', width: '100%', height: 44, flexWrap: 'nowrap' },
+      ]}
+    >
+      {lastIntent ? (
+        <>
+          <EmrBadgeView badge={{ label: lastIntent.source.toUpperCase(), tone: 'info' }} />
+          <Text style={{ color: t.text, fontSize: 12, fontWeight: '700', fontFamily: t.fontMono }}>
+            {lastIntent.event}
+          </Text>
+          <Text
+            selectable
+            numberOfLines={isActionMenuPreview ? 1 : undefined}
+            style={{
+              color: t.textMuted,
+              fontSize: 12,
+              fontFamily: t.fontMono,
+              ...(hasStableActionFeedback ? { minWidth: 0, flexShrink: 1, overflowWrap: 'anywhere' } : null),
+            }}
+          >
+            {lastIntent.payload}
+          </Text>
+        </>
+      ) : null}
+    </View>
+  );
 
   return (
     <View
@@ -589,8 +675,7 @@ function ComponentsDocsInner({
         width: '100%',
       }}
     >
-      {/* Fixed Left Menu (desktop always visible; mobile drawer when open) */}
-      {!isNarrowViewport || mobileMenuOpen ? renderSidebar() : null}
+      {menuOpen ? renderSidebar() : null}
 
       {/* Mobile backdrop */}
       {isNarrowViewport && mobileMenuOpen && Platform.OS === 'web'
@@ -624,19 +709,59 @@ function ComponentsDocsInner({
           }}
         >
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap', maxWidth: '100%' }}>
-            {isNarrowViewport ? (
-              <Pressable role="button" onPress={() => setMobileMenuOpen(true)} style={chipStyle(false)}>
-                <Text style={{ color: t.text, fontSize: 12, fontWeight: '600', fontFamily: t.fontFamily }}>
-                  ☰ Menu
-                </Text>
-              </Pressable>
+            <Pressable
+              role="button"
+              aria-expanded={menuOpen}
+              aria-controls={menuOpen ? 'emr-component-menu' : undefined}
+              onPress={() => {
+                if (isNarrowViewport) setMobileMenuOpen((open) => !open);
+                else setDesktopMenuOpen((open) => !open);
+              }}
+              style={chipStyle(false)}
+            >
+              <Text style={{ color: t.text, fontSize: 12, fontWeight: '600', fontFamily: t.fontFamily }}>
+                {isNarrowViewport ? '☰ Menu' : menuOpen ? 'Hide menu' : 'Show menu'}
+              </Text>
+            </Pressable>
+
+            {!menuOpen && Platform.OS === 'web' ? (
+              <View style={{ width: 230, maxWidth: '100%', minWidth: 0 }}>
+                <EmrSelect
+                  label="Select component"
+                  labelHidden
+                  options={componentOptions}
+                  value={activeSelector}
+                  onValueChange={(selector) => { if (selector) selectComponent(selector); }}
+                />
+              </View>
             ) : null}
 
+            <Link href="/concepts/" className="emr-button emr-button--outline" style={{ textDecoration: 'none' }}>
+              Concepts
+            </Link>
+            <Pressable
+              role="button"
+              aria-expanded={studioOpen}
+              onPress={() => setStudioOpen((open) => !open)}
+              style={chipStyle(studioOpen)}
+            >
+              <Text style={{ color: t.text, fontSize: t.textSm, fontWeight: '600', fontFamily: t.fontFamily }}>
+                Theme &amp; typography
+              </Text>
+            </Pressable>
+
             {/* Framework Focus Tabs */}
-            {(['all', 'react', 'lit', 'angular'] as const).map((fw) => (
+            {([
+              ['all', 'All Frameworks'],
+              ['stacked', 'Stacked'],
+              ['react', 'React'],
+              ['lit', 'Lit'],
+              ['angular', 'Angular'],
+            ] as const).map(([fw, label]) => (
               <Pressable
                 key={fw}
                 role="button"
+                aria-pressed={frameworkView === fw}
                 onPress={() => setFrameworkView(fw)}
                 style={chipStyle(frameworkView === fw)}
               >
@@ -648,7 +773,7 @@ function ComponentsDocsInner({
                     fontFamily: t.fontFamily,
                   }}
                 >
-                  {fw === 'all' ? 'All Frameworks' : fw === 'react' ? 'React' : fw === 'lit' ? 'Lit' : 'Angular'}
+                  {label}
                 </Text>
               </Pressable>
             ))}
@@ -656,10 +781,19 @@ function ComponentsDocsInner({
 
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap', maxWidth: '100%' }}>
             {/* Viewport Width Toggle */}
-            {(['auto', '768', '390'] as const).map((vp) => (
+            {([
+              ['auto', 'Auto'],
+              [390, 'iPhone · 390px'],
+              [768, '768px'],
+              [820, 'iPad Portrait · 820px'],
+              [1180, 'iPad Landscape · 1180px'],
+              [1920, 'FHD · 1920px'],
+              [2560, 'QHD · 2560px'],
+            ] as const).map(([vp, label]) => (
               <Pressable
                 key={vp}
                 role="button"
+                aria-pressed={viewport === vp}
                 onPress={() => setViewport(vp)}
                 style={chipStyle(viewport === vp)}
               >
@@ -671,12 +805,12 @@ function ComponentsDocsInner({
                     fontFamily: t.fontMono,
                   }}
                 >
-                  {vp === 'auto' ? 'Auto' : `${vp}px`}
+                  {label}
                 </Text>
               </Pressable>
             ))}
 
-            <Pressable role="button" onPress={onToggleTheme} style={chipStyle(colorScheme === 'dark')}>
+            <Pressable role="button" onPress={() => setScheme(colorScheme === 'light' ? 'dark' : 'light')} style={chipStyle(colorScheme === 'dark')}>
               <Text
                 style={{
                   color: colorScheme === 'dark' ? t.primaryContrast : t.text,
@@ -695,52 +829,18 @@ function ComponentsDocsInner({
               </Text>
             </Pressable>
 
-            {Platform.OS === 'web' && storybookUrl
-              ? createElement(
-                  'a',
-                  {
-                    href: storybookUrl,
-                    target: '_blank',
-                    rel: 'noreferrer',
-                    style: {
-                      fontSize: '12px',
-                      fontWeight: 600,
-                      color: t.textMuted,
-                      textDecoration: 'none',
-                      padding: '5px 10px',
-                      borderRadius: '6px',
-                      border: `1px solid ${t.border}`,
-                    },
-                  },
-                  'Angular Storybook ↗',
-                )
-              : null}
-
-            {Platform.OS === 'web'
-              ? createElement(
-                  'a',
-                  {
-                    href: galleryUrl,
-                    style: {
-                      fontSize: '12px',
-                      fontWeight: 600,
-                      color: t.primaryContrast,
-                      textDecoration: 'none',
-                      padding: '5px 10px',
-                      borderRadius: '6px',
-                      border: `1px solid ${t.border}`,
-                    },
-                  },
-                  'Theme Studio & Registry ↗',
-                )
-              : null}
           </View>
         </View>
 
+        {studioOpen ? (
+          <View style={{ paddingHorizontal: isNarrowViewport ? 12 : 24, paddingTop: 16, minWidth: 0 }}>
+            <GalleryThemeStudio customTheme={customTheme} onCustomTheme={setCustomTheme} />
+          </View>
+        ) : null}
+
         {/* Component Documentation & Multi-Framework Preview */}
         {activeItem ? (
-          <View style={{ padding: 24, gap: 20, maxWidth: 1440, width: '100%' }}>
-            {/* Title & Summary */}
+          <View style={{ padding: 24, gap: 20, maxWidth: desktopMenuOpen ? 1440 : undefined, width: '100%' }}>
             {/* Title & Summary */}
             <View style={{ gap: 8 }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
@@ -754,10 +854,19 @@ function ComponentsDocsInner({
                 <Text style={{ color: t.textMuted, fontSize: 13, fontFamily: t.fontMono }}>
                   {`<${activeItem.selector}>`}
                 </Text>
-                <EmrBadgeView badge={{ label: LAYER_LABELS[activeItem.layer] ?? `L${activeItem.layer}`, tone: 'neutral' }} />
+                <EmrBadgeView badge={{ label: activeItem.layer === 1 ? activeItem.subgroup : COMPONENT_LAYER_NAMES[activeItem.layer] ?? `L${activeItem.layer}`, tone: 'neutral' }} />
+                <Pressable
+                  role="button"
+                  onPress={() => document.getElementById('emr-component-usage')?.scrollIntoView({ block: 'start' })}
+                  style={chipStyle(false)}
+                >
+                  <Text style={{ color: t.primaryContrast, fontSize: t.textSm, fontWeight: '600', fontFamily: t.fontFamily }}>
+                    Usage and install
+                  </Text>
+                </Pressable>
               </View>
               <Text style={{ color: t.textMuted, fontSize: 15, lineHeight: 22, maxWidth: 720, fontFamily: t.fontFamily }}>
-                {activeItem.description}
+                {COMPONENT_GUIDANCE[activeItem.selector] ?? activeItem.description}
               </Text>
             </View>
 
@@ -768,8 +877,10 @@ function ComponentsDocsInner({
                   Active Props:
                 </Text>
                 {Object.entries(currentState as Record<string, unknown>)
-                  .filter(
-                    ([, v]) => {
+                    .filter(
+                    ([key, v]) => {
+                      if (key === 'focused' || key === 'cleared') return false;
+                      if (activeSelector === 'emr-dialog' && key === 'openBy') return false;
                       if (v === undefined || typeof v === 'function') return false;
                       // Keep Active Props compact: omit raw JSON object/array payloads across all components
                       if (typeof v === 'object' && v !== null) return false;
@@ -779,8 +890,16 @@ function ComponentsDocsInner({
                   .slice(0, 24)
                   .map(([k, v]) => {
                     const enumCycles: Record<string, readonly string[]> = {
+                      ...(activeSelector === 'emr-icon-button' ? {
+                        action: [...Object.keys(EMR_ICON_BUTTON_ACTION_PRESETS), 'none'],
+                        ariaLabel: ['', 'Edit encounter note'],
+                        icon: ['', 'edit', 'calendar'],
+                        type: ['button', 'submit', 'reset'],
+                      } : null),
                       variant:
-                        activeItem?.selector === 'emr-checkbox-group'
+                        activeSelector === 'emr-icon-button'
+                          ? ['preset', 'primary', 'secondary', 'outline', 'ghost', 'danger']
+                          : activeItem?.selector === 'emr-checkbox-group'
                           ? ['tile', 'inline', 'card', 'chip']
                           : activeItem?.selector === 'emr-toggle-group'
                             ? ['tile', 'inline', 'card']
@@ -841,7 +960,7 @@ function ComponentsDocsInner({
                           : ['sm', 'md', 'lg'],
                       checkStrategy: ['cascade', 'all', 'leaf'],
                       displayMode: ['path', 'leaf'],
-                      shape: activeItem?.selector === 'emr-segmented-control' ? ['default', 'pill'] : ['pill', 'rounded'],
+                      shape: activeItem?.selector === 'emr-button' || activeItem?.selector === 'emr-segmented-control' ? ['default', 'pill'] : ['pill', 'rounded'],
                       padding: ['md', 'lg', 'sm', 'none'],
                       align:
                         activeItem?.selector === 'emr-menu' || activeItem?.selector === 'emr-split-button'
@@ -1180,6 +1299,7 @@ function ComponentsDocsInner({
                           : ['horizontal', 'vertical'],
                     };
                     const numCycles: Record<string, readonly number[]> = {
+                      ...(activeSelector === 'emr-number-input' ? { inputChars: [5, 8, 12] } : null),
                       count: [3, 2, 1],
                       gap: [12, 24, 8],
                       maxSelections: [3, 2, 1],
@@ -1223,15 +1343,22 @@ function ComponentsDocsInner({
                           }
                         : {}),
                     };
+                    const isButtonPressed = (activeSelector === 'emr-button' || activeSelector === 'emr-icon-button') && k === 'pressed';
                     const isBool = typeof v === 'boolean';
                     const cycle = typeof v === 'string' ? enumCycles[k] : undefined;
                     const numCycle = typeof v === 'number' ? numCycles[k] : undefined;
-                    const interactive = isBool || Boolean(cycle) || Boolean(numCycle);
+                    const interactive = isButtonPressed || isBool || Boolean(cycle) || Boolean(numCycle);
                     const onToggleProp = () => {
-                      if (isBool) {
+                      if (isButtonPressed) {
+                        setComponentState((prev) => ({ ...(prev as Record<string, unknown>), pressed: v === null ? false : v === false ? true : null }));
+                      } else if (isBool) {
                         setComponentState((prev) => {
                           if (!prev || typeof prev !== 'object') return prev;
                           const obj = prev as Record<string, unknown>;
+                          if (activeSelector === 'emr-dialog' && k === 'open') {
+                            const openBy = frameworkView === 'lit' || frameworkView === 'angular' ? frameworkView : 'react';
+                            return { ...obj, open: !v, openBy };
+                          }
                           if (
                             activeItem?.selector === 'emr-terminology-search' &&
                             k === 'loading' &&
@@ -1461,19 +1588,19 @@ function ComponentsDocsInner({
             {/* Framework Previews */}
             <View
               style={{
-                flexDirection: frameworkView === 'all' && !isNarrowViewport && viewport === 'auto' ? 'row' : 'column',
-                flexWrap: 'wrap',
+                flexDirection: sideBySide ? 'row' : 'column',
+                flexWrap: sideBySide ? 'wrap' : 'nowrap',
                 gap: 24,
                 alignItems: 'stretch',
                 width: '100%',
-                maxWidth: paneMaxWidth,
                 minWidth: 0,
                 zIndex: 50,
+                ...(Platform.OS === 'web' && previewWidth !== undefined ? { overflowX: 'auto' } : null),
               }}
             >
               {/* 1. React Preview */}
               {showReact ? (
-                <View style={{ flex: isNarrowViewport ? undefined : 1, width: isNarrowViewport ? '100%' : undefined, minWidth: isNarrowViewport ? 0 : 320, maxWidth: '100%', gap: 8, zIndex: 40 }}>
+                <View style={[previewStyle, { zIndex: 40 }]}>
                   <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', paddingHorizontal: 2 }}>
                     <Text style={{ color: t.text, fontSize: 12, fontWeight: '600', letterSpacing: 0.4, textTransform: 'uppercase', fontFamily: t.fontFamily }}>
                       React
@@ -1485,7 +1612,7 @@ function ComponentsDocsInner({
                   <View
                     style={{
                       flex: isNarrowViewport ? undefined : 1,
-                      padding: 24,
+                      padding: previewPadding,
                       borderRadius: 10,
                       borderWidth: 1,
                       borderColor: t.border,
@@ -1493,7 +1620,7 @@ function ComponentsDocsInner({
                       alignItems: 'flex-start',
                     }}
                   >
-                    <View style={{ width: '100%', maxWidth: paneMaxWidth }}>
+                    <View {...previewData} style={{ width: '100%' }}>
                       {activeItem.entry ? (
                         <CardErrorBoundary
                           label="React"
@@ -1514,7 +1641,7 @@ function ComponentsDocsInner({
 
               {/* 2. Lit Web Component Preview */}
               {showLit ? (
-                <View style={{ flex: isNarrowViewport ? undefined : 1, width: isNarrowViewport ? '100%' : undefined, minWidth: isNarrowViewport ? 0 : 320, maxWidth: '100%', gap: 8, zIndex: 20 }}>
+                <View style={[previewStyle, { zIndex: dialogOwner === 'lit' ? 45 : 20 }]}>
                   <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', paddingHorizontal: 2 }}>
                     <Text style={{ color: t.text, fontSize: 12, fontWeight: '600', letterSpacing: 0.4, textTransform: 'uppercase', fontFamily: t.fontFamily }}>
                       Lit Web Component
@@ -1526,7 +1653,7 @@ function ComponentsDocsInner({
                   <View
                     style={{
                       flex: isNarrowViewport ? undefined : 1,
-                      padding: 24,
+                      padding: previewPadding,
                       borderRadius: 10,
                       borderWidth: 1,
                       borderColor: t.border,
@@ -1534,7 +1661,7 @@ function ComponentsDocsInner({
                       alignItems: 'flex-start',
                     }}
                   >
-                    <View style={{ width: '100%', maxWidth: paneMaxWidth }}>
+                    <View {...previewData} style={{ width: '100%' }}>
                       {activeItem.entry ? (
                         <CardErrorBoundary
                           label="Lit"
@@ -1553,9 +1680,9 @@ function ComponentsDocsInner({
                 </View>
               ) : null}
 
-              {/* 3. Angular (Storybook iframe) */}
+              {/* 3. Angular Preview */}
               {showAngular ? (
-                <View style={{ flex: isNarrowViewport ? undefined : 1, width: isNarrowViewport ? '100%' : undefined, minWidth: isNarrowViewport ? 0 : 320, maxWidth: '100%', gap: 8 }}>
+                <View style={previewStyle}>
                   <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', paddingHorizontal: 2 }}>
                     <Text style={{ color: t.text, fontSize: 12, fontWeight: '600', letterSpacing: 0.4, textTransform: 'uppercase', fontFamily: t.fontFamily }}>
                       Angular
@@ -1564,29 +1691,12 @@ function ComponentsDocsInner({
                       <Text style={{ color: t.textMuted, fontSize: 12, fontFamily: t.fontMono }}>
                         {activeItem.angularName}
                       </Text>
-                      {Platform.OS === 'web' && storybookUrl
-                        ? createElement(
-                            'a',
-                            {
-                              href: storybookUrl,
-                              target: '_blank',
-                              rel: 'noreferrer',
-                              style: {
-                                fontSize: '11px',
-                                fontWeight: 600,
-                                color: t.primaryContrast,
-                                textDecoration: 'none',
-                              },
-                            },
-                            'Open ↗',
-                          )
-                        : null}
                     </View>
                   </View>
                   <View
                     style={{
                       flex: 1,
-                      padding: 16,
+                      padding: previewPadding,
                       borderRadius: 10,
                       borderWidth: 1,
                       borderColor: t.border,
@@ -1594,17 +1704,19 @@ function ComponentsDocsInner({
                       alignItems: 'flex-start',
                     }}
                   >
-                    <View style={{ width: '100%', maxWidth: paneMaxWidth }}>
+                    <View style={{ width: '100%' }}>
                       {Platform.OS === 'web' && mounted && initialAngularSrcRef.current ? (
                         createElement('iframe', {
                           ref: angularIframeRef,
                           src: initialAngularSrcRef.current,
                           title: `${activeItem.angularName} Angular preview`,
+                          'data-emr-measured-preview': angularIframeHeight ? activeSelector : undefined,
                           onLoad: syncAngularPreview,
                           style: {
                             width: '100%',
-                            height: angularIframeHeight ? `${angularIframeHeight}px` : undefined,
-                            minHeight: frameworkView === 'angular' ? '320px' : '220px',
+                            height: angularPreviewHeight ? `${angularPreviewHeight}px` : undefined,
+                            minHeight: angularPreviewHeight ? undefined : '100px',
+                            display: 'block',
                             border: 'none',
                             borderRadius: '4px',
                             backgroundColor: 'transparent',
@@ -1622,35 +1734,13 @@ function ComponentsDocsInner({
 
             </View>
 
-            {/* Live Intent Feedback Strip */}
-            {lastIntent ? (
-              <View
-                style={{
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  flexWrap: 'wrap',
-                  gap: 8,
-                  paddingHorizontal: 12,
-                  paddingVertical: 8,
-                  borderRadius: 8,
-                  borderWidth: 1,
-                  borderColor: t.primaryBorder,
-                  backgroundColor: t.surfaceSoft,
-                }}
-              >
-                <EmrBadgeView badge={{ label: lastIntent.source.toUpperCase(), tone: 'info' }} />
-                <Text style={{ color: t.text, fontSize: 12, fontWeight: '700', fontFamily: t.fontMono }}>
-                  {lastIntent.event}
-                </Text>
-                <Text selectable style={{ color: t.textMuted, fontSize: 12, fontFamily: t.fontMono }}>
-                  {lastIntent.payload}
-                </Text>
-              </View>
-            ) : null}
+            {!hasStableActionFeedback && lastIntent ? eventFeedback : null}
 
-            {/* Compact Usage / Install Card */}
+            {/* Usage and installation */}
             <View
+              nativeID="emr-component-usage"
               style={{
+                ...(Platform.OS === 'web' ? { scrollMarginTop: 180 } : null),
                 width: '100%',
                 maxWidth: '100%',
                 minWidth: 0,
@@ -1678,7 +1768,7 @@ function ComponentsDocsInner({
                   Usage
                 </Text>
                 {(['react', 'angular', 'lit', 'expo'] as const).map((fw) => (
-                  <Pressable key={fw} role="button" onPress={() => setSnippetTab(fw)} style={chipStyle(snippetTab === fw)}>
+                  <Pressable key={fw} role="button" aria-pressed={snippetTab === fw} onPress={() => setSnippetTab(fw)} style={chipStyle(snippetTab === fw)}>
                     <Text
                       style={{
                         color: snippetTab === fw ? t.primaryContrast : t.textMuted,
@@ -1692,44 +1782,16 @@ function ComponentsDocsInner({
                   </Pressable>
                 ))}
               </View>
-              <View
-                style={{
-                  padding: 14,
-                  gap: 6,
-                  minWidth: 0,
-                  maxWidth: '100%',
-                  ...(Platform.OS === 'web' ? ({ overflowX: 'auto' } as object) : {}),
-                }}
-              >
-                <Text
-                  selectable
-                  style={{
-                    color: t.text,
-                    fontSize: 12,
-                    fontFamily: t.fontMono,
-                    ...(Platform.OS === 'web' ? ({ overflowWrap: 'anywhere', wordBreak: 'break-word' } as object) : {}),
-                  }}
-                >
-                  {snippetTab === 'react'
-                    ? activeItem.reactImport
-                    : snippetTab === 'angular'
-                      ? activeItem.angularImport
-                      : snippetTab === 'lit'
-                        ? activeItem.litImport
-                        : activeItem.expoImport}
-                </Text>
-                <Text
-                  selectable
-                  style={{
-                    color: t.textMuted,
-                    fontSize: 12,
-                    fontFamily: t.fontMono,
-                    ...(Platform.OS === 'web' ? ({ overflowWrap: 'anywhere', wordBreak: 'break-word' } as object) : {}),
-                  }}
-                >
-                  {activeItem.installCommands[snippetTab]}
-                </Text>
+              <View style={{ padding: 14, gap: 6, minWidth: 0 }}>
+                <GalleryCodeBlock
+                  code={{ react: activeItem.reactImport, angular: activeItem.angularImport, lit: activeItem.litImport, expo: activeItem.expoImport }[snippetTab]}
+                  label="import statement"
+                  language="typescript"
+                  compact
+                />
+                <GalleryCodeBlock code={activeItem.installCommands[snippetTab]} label="install command" language="bash" compact />
               </View>
+              <ComponentUsage selector={activeItem.selector} framework={snippetTab} />
             </View>
 
             {/* Properties & Events (API Docs) */}
@@ -1871,6 +1933,8 @@ function ComponentsDocsInner({
                 </View>
               );
             })()}
+
+            {hasStableActionFeedback ? eventFeedback : null}
           </View>
         ) : null}
       </View>

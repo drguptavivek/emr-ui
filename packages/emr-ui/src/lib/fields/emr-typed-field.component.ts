@@ -24,6 +24,7 @@ import type {
   EmrFieldState,
   EmrFileSelectionItem,
   EmrOption,
+  EmrSelectValue,
   EmrPartialDate,
   EmrSegmentedOption,
   EmrSignatureStroke,
@@ -39,7 +40,7 @@ import {
 } from '../primitives/emr-action-controls.component';
 import { EmrRadioGroupComponent, EmrToggleComponent } from '../primitives/emr-choice.component';
 import { EmrChipComponent } from '../primitives/emr-feedback.component';
-import { EmrDateInputComponent } from '../primitives/emr-inputs.component';
+import { EmrDateInputComponent, EmrSelectComponent } from '../primitives/emr-inputs.component';
 import {
   emptyToNull,
   localDateTimeToUtcIso,
@@ -120,6 +121,7 @@ let nextTypedFieldId = 0;
     EmrChipComponent,
     EmrSearchSelectComponent,
     EmrDateInputComponent,
+    EmrSelectComponent,
     EmrLikertComponent,
     EmrVasComponent,
     EmrFileTriggerComponent,
@@ -161,9 +163,10 @@ let nextTypedFieldId = 0;
       [controlId]="resolvedId()"
       [required]="isRequired()"
       [hint]="d.hint"
+      [note]="d.instructions"
       [info]="s.info"
       [warning]="s.warning"
-      [error]="s.error"
+      [error]="displayedError()"
       [messages]="s.messages"
     >
       <div (focusin)="onFocusIn()">
@@ -328,29 +331,20 @@ let nextTypedFieldId = 0;
             </div>
           }
           @case ('select') {
-            <select
-              #nativeSelect
-              class="emr-select"
-              [id]="resolvedId()"
-              [value]="singleSelectedCode()"
-              [disabled]="isDisabled()"
-              [attr.aria-readonly]="isReadOnly() || null"
-              [attr.aria-invalid]="hasError() ? 'true' : null"
-              [attr.aria-describedby]="describedBy()"
-              (change)="singleSelectChanged($event)"
-              (blur)="syncNativeControls()"
-            >
-              <option value="" [selected]="!singleSelectedCode()">Select</option>
-              @for (option of d.options; track option.value) {
-                <option
-                  [value]="option.value"
-                  [selected]="option.value === singleSelectedCode()"
-                  [disabled]="option.disabled"
-                >
-                  {{ option.label }}
-                </option>
-              }
-            </select>
+            <emr-select
+              [controlId]="resolvedId()"
+              [label]="d.label"
+              [labelHidden]="true"
+              [options]="choiceOptions()"
+              [value]="singleSelectedCode() || null"
+              [required]="isRequired()"
+              [disabled]="isDisabled() || invalidCodedBinding()"
+              [readOnly]="isReadOnly()"
+              [invalid]="hasError() || invalidCodedBinding()"
+              [ariaDescribedBy]="describedBy()"
+              placeholder="Select"
+              (valueChange)="singleSelectChanged($event)"
+            />
           }
           @case ('radio') {
             <emr-radio-group
@@ -400,28 +394,20 @@ let nextTypedFieldId = 0;
             />
           }
           @case ('multiselect') {
-            <select
-              #nativeMultiSelect
-              class="emr-select"
-              multiple
-              [id]="resolvedId()"
-              [disabled]="isDisabled()"
-              [attr.aria-readonly]="isReadOnly() || null"
-              [attr.aria-invalid]="hasError() ? 'true' : null"
-              [attr.aria-describedby]="describedBy()"
-              (change)="multiChanged($event)"
-              (blur)="syncNativeControls()"
-            >
-              @for (option of d.options; track option.value) {
-                <option
-                  [value]="option.value"
-                  [selected]="isMultiSelected(option.value)"
-                  [disabled]="option.disabled"
-                >
-                  {{ option.label }}
-                </option>
-              }
-            </select>
+            <emr-select
+              [controlId]="resolvedId()"
+              [label]="d.label"
+              [labelHidden]="true"
+              [options]="choiceOptions()"
+              [multiple]="true"
+              [value]="multiSelectedCodes()"
+              [required]="isRequired()"
+              [disabled]="isDisabled() || invalidCodedBinding()"
+              [readOnly]="isReadOnly()"
+              [invalid]="hasError() || invalidCodedBinding()"
+              [ariaDescribedBy]="describedBy()"
+              (valueChange)="multiChanged($event)"
+            />
           }
           @case ('checkbox-group') {
             <emr-checkbox-group
@@ -521,7 +507,7 @@ let nextTypedFieldId = 0;
             <div class="emr-typed-field__stack">
               @if (codedChips().length > 0) {
                 <div class="emr-chip-row">
-                  @for (concept of codedChips(); track concept.code) {
+                  @for (concept of codedChips(); track concept.system + '|' + concept.code) {
                     <emr-chip
                       tone="info"
                       [removable]="!isReadOnly() && !isDisabled()"
@@ -763,23 +749,17 @@ let nextTypedFieldId = 0;
             <span [class]="'emr-badge ' + statusToneClass()" role="status">{{ statusLabel() }}</span>
           }
           @if (d.assessmentStatusOptions.length > 0) {
-            <select
-              #statusSelect
-              class="emr-select emr-typed-field__status-select"
-              [attr.aria-label]="d.label + ' assessment status'"
+            <emr-select
+              class="emr-typed-field__status-select"
+              [controlId]="resolvedId() + '-status'"
+              [ariaLabel]="d.label + ' assessment status'"
+              [options]="statusSelectOptions()"
+              [value]="s.status ?? null"
               [disabled]="isDisabled()"
-              [attr.aria-readonly]="isReadOnly() || null"
-              [value]="s.status ?? ''"
-              (change)="statusChanged($event)"
-              (blur)="syncNativeControls()"
-            >
-              <option value="" [selected]="!s.status">Status not set</option>
-              @for (option of d.assessmentStatusOptions; track option.value) {
-                <option [value]="option.value" [selected]="option.value === s.status">
-                  {{ option.label }}
-                </option>
-              }
-            </select>
+              [readOnly]="isReadOnly()"
+              placeholder="Status not set"
+              (valueChange)="statusChanged($event)"
+            />
           }
         </div>
       }
@@ -848,10 +828,20 @@ export class EmrTypedFieldComponent implements AfterViewChecked {
   protected readonly renderer = computed(() =>
     resolveTypedFieldRenderer(this.def().valueType, this.def().widget),
   );
+  protected readonly invalidCodedBinding = computed(
+    () => this.def().valueType === 'coded' && this.def().codedBound && !this.def().codedSystem,
+  );
+  protected readonly displayedError = computed(
+    () => this.state().error ?? (this.invalidCodedBinding()
+      ? 'This coded field needs a coding system or terminology search source before selections can be saved.'
+      : undefined),
+  );
 
   readonly messageId = computed(() => `${this.resolvedId()}-message`);
-  readonly hasMessage = computed(() => typedFieldHasMessage(this.def(), this.state()));
-  readonly hasError = computed(() => typedFieldHasError(this.state()));
+  readonly hasMessage = computed(() =>
+    this.invalidCodedBinding() || typedFieldHasMessage(this.def(), this.state()),
+  );
+  readonly hasError = computed(() => typedFieldHasError(this.state()) || this.invalidCodedBinding());
   protected readonly errorFlag = computed(() => (this.hasError() ? 'invalid' : ''));
   protected readonly describedBy = computed(() => (this.hasMessage() ? this.messageId() : null));
 
@@ -885,11 +875,8 @@ export class EmrTypedFieldComponent implements AfterViewChecked {
   protected readonly draftPartialPrecision = signal<EmrPartialDate['precision']>('day');
 
   private readonly nativeControlRef = viewChild<ElementRef<HTMLInputElement>>('nativeControl');
-  private readonly nativeSelectRef = viewChild<ElementRef<HTMLSelectElement>>('nativeSelect');
-  private readonly nativeMultiRef = viewChild<ElementRef<HTMLSelectElement>>('nativeMultiSelect');
   private readonly nativeCheckRef = viewChild<ElementRef<HTMLInputElement>>('nativeCheckbox');
   private readonly nativeQtyRef = viewChild<ElementRef<HTMLInputElement>>('nativeQuantity');
-  private readonly statusSelectRef = viewChild<ElementRef<HTMLSelectElement>>('statusSelect');
   private needsDomSync = false;
 
   ngAfterViewChecked(): void {
@@ -988,6 +975,10 @@ export class EmrTypedFieldComponent implements AfterViewChecked {
       label: o.label,
       disabled: o.disabled,
     }));
+  }
+
+  protected statusSelectOptions(): readonly EmrOption[] {
+    return this.def().assessmentStatusOptions.map((option) => ({ value: option.value, label: option.label }));
   }
 
   protected segmentedOptions(): readonly EmrSegmentedOption[] {
@@ -1274,7 +1265,12 @@ export class EmrTypedFieldComponent implements AfterViewChecked {
         numeric !== null && vt === 'integer' ? Math.trunc(numeric) : numeric;
       this.scheduleDomSync();
       this.valueChange.emit(
-        vt === 'quantity' ? { value: normalized, unit: this.def().unit ?? '' } : normalized,
+        vt === 'quantity'
+          ? {
+              value: normalized,
+              unit: this.def().unitValue ?? this.currentQuantityUnit(),
+            }
+          : normalized,
       );
       return;
     }
@@ -1283,21 +1279,27 @@ export class EmrTypedFieldComponent implements AfterViewChecked {
     this.valueChange.emit(emptyToNull(target.value));
   }
 
-  protected singleSelectChanged(event: Event): void {
-    const target = event.target as HTMLSelectElement;
+  protected currentQuantityUnit(): string {
+    const value = this.state().value;
+    if (typeof value !== 'object' || value === null || Array.isArray(value) || !('unit' in value)) return '';
+    const unit = (value as { unit?: unknown }).unit;
+    return typeof unit === 'string' ? unit : '';
+  }
+
+  protected singleSelectChanged(value: EmrSelectValue): void {
     if (this.isReadOnly() || this.isDisabled()) {
-      this.syncNativeControls();
       return;
     }
-    const raw = emptyToNull(target.value);
-    this.scheduleDomSync();
+    const raw = typeof value === 'string' ? emptyToNull(value) : null;
     if (this.def().valueType === 'coded') {
       if (raw === null) {
         this.valueChange.emit(null);
       } else {
+        const system = this.def().codedSystem ?? (this.def().codedBound ? undefined : 'local');
+        if (!system) return;
         const opt = this.def().options.find((o) => o.value === raw);
         this.valueChange.emit({
-          system: 'local',
+          system,
           code: raw,
           display: opt?.label ?? raw,
         });
@@ -1317,9 +1319,11 @@ export class EmrTypedFieldComponent implements AfterViewChecked {
       if (next === null) {
         this.valueChange.emit(null);
       } else {
+        const system = this.def().codedSystem ?? (this.def().codedBound ? undefined : 'local');
+        if (!system) return;
         const opt = this.def().options.find((o) => o.value === next);
         this.valueChange.emit({
-          system: 'local',
+          system,
           code: next,
           display: opt?.label ?? next,
         });
@@ -1329,23 +1333,22 @@ export class EmrTypedFieldComponent implements AfterViewChecked {
     this.valueChange.emit(next);
   }
 
-  protected multiChanged(event: Event): void {
-    const target = event.target as HTMLSelectElement;
+  protected multiChanged(value: EmrSelectValue): void {
     if (this.isReadOnly() || this.isDisabled()) {
-      this.syncNativeControls();
       return;
     }
-    const codes = Array.from(target.selectedOptions).map((opt) => opt.value);
-    this.scheduleDomSync();
+    const codes = Array.isArray(value) ? value : [];
     this.valueChange.emit(codes);
   }
 
   protected onMultiCodeChange(codes: readonly string[]): void {
     if (this.isReadOnly() || this.isDisabled()) return;
     if (this.def().valueType === 'coded') {
+      const system = this.def().codedSystem ?? (this.def().codedBound ? undefined : 'local');
+      if (!system) return;
       const concepts: EmrCodedValue[] = codes.map((code) => {
         const opt = this.def().options.find((o) => o.value === code);
-        return { system: 'local', code, display: opt?.label ?? code };
+        return { system, code, display: opt?.label ?? code };
       });
       this.valueChange.emit(concepts);
       return;
@@ -1382,9 +1385,11 @@ export class EmrTypedFieldComponent implements AfterViewChecked {
 
   protected onCodedOptionSelected(code: string): void {
     if (this.isReadOnly() || this.isDisabled()) return;
+    const system = this.def().codedSystem ?? (this.def().codedBound ? undefined : 'local');
+    if (!system) return;
     const opt = this.def().options.find((o) => o.value === code);
     const concept: EmrCodedValue = {
-      system: 'local',
+      system,
       code,
       display: opt?.label ?? code,
     };
@@ -1392,7 +1397,7 @@ export class EmrTypedFieldComponent implements AfterViewChecked {
     this.localSearchOpen.set(false);
     const current = this.codedChips();
     if (Array.isArray(this.state().value)) {
-      if (!current.some((c) => c.code === code)) {
+      if (!current.some((c) => c.code === code && c.system === system)) {
         this.valueChange.emit([...current, concept]);
       }
     } else {
@@ -1403,7 +1408,7 @@ export class EmrTypedFieldComponent implements AfterViewChecked {
   protected removeCodedConcept(concept: EmrCodedValue): void {
     if (this.isReadOnly() || this.isDisabled()) return;
     if (Array.isArray(this.state().value)) {
-      this.valueChange.emit(this.codedChips().filter((c) => c.code !== concept.code));
+      this.valueChange.emit(this.codedChips().filter((c) => c.code !== concept.code || c.system !== concept.system));
     } else {
       this.valueChange.emit(null);
     }
@@ -1444,14 +1449,11 @@ export class EmrTypedFieldComponent implements AfterViewChecked {
     this.valueChange.emit(this.attachmentItems().filter((item) => item.id !== id));
   }
 
-  protected statusChanged(event: Event): void {
-    const target = event.target as HTMLSelectElement;
+  protected statusChanged(value: EmrSelectValue): void {
     if (this.isReadOnly() || this.isDisabled()) {
-      this.syncNativeControls();
       return;
     }
-    const raw = (target.value || undefined) as ClinicalAssessmentStatus | undefined;
-    this.scheduleDomSync();
+    const raw = (typeof value === 'string' && value ? value : undefined) as ClinicalAssessmentStatus | undefined;
     this.statusChange.emit(raw);
   }
 
@@ -1468,20 +1470,6 @@ export class EmrTypedFieldComponent implements AfterViewChecked {
       if (inputEl.value !== expected) inputEl.value = expected;
     }
 
-    const selectEl = this.nativeSelectRef()?.nativeElement;
-    if (selectEl) {
-      const expected = this.singleSelectedCode();
-      if (selectEl.value !== expected) selectEl.value = expected;
-    }
-
-    const multiEl = this.nativeMultiRef()?.nativeElement;
-    if (multiEl) {
-      for (const option of Array.from(multiEl.options)) {
-        const expected = this.isMultiSelected(option.value);
-        if (option.selected !== expected) option.selected = expected;
-      }
-    }
-
     const checkEl = this.nativeCheckRef()?.nativeElement;
     if (checkEl) {
       const expected = this.state().value === true;
@@ -1494,11 +1482,6 @@ export class EmrTypedFieldComponent implements AfterViewChecked {
       if (qtyEl.value !== expected) qtyEl.value = expected;
     }
 
-    const statusEl = this.statusSelectRef()?.nativeElement;
-    if (statusEl) {
-      const expected = this.state().status ?? '';
-      if (statusEl.value !== expected) statusEl.value = expected;
-    }
   }
 
   private scheduleDomSync(): void {

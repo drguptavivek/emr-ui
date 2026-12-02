@@ -3,7 +3,7 @@ import { NgIcon, provideIcons } from '@ng-icons/core';
 import { heroArrowPath, heroCheckCircle, heroClock } from '@ng-icons/heroicons/outline';
 import type { EmrOption, QueueCard, QueueStation, WorkQueueIntent, WorkQueueViewModel } from '@drguptavivek/emr-controller';
 import { EmrBadgeComponent } from '../primitives/emr-feedback.component';
-import { EmrButtonComponent } from '../primitives/emr-button.component';
+import { EmrButton } from '../primitives/emr-button.component';
 import { EmrTabsComponent } from '../primitives/emr-tabs.component';
 
 let nextWorkQueueId = 0;
@@ -11,7 +11,7 @@ let nextWorkQueueId = 0;
 @Component({
   selector: 'emr-work-queue',
   standalone: true,
-  imports: [EmrBadgeComponent, EmrButtonComponent, EmrTabsComponent, NgIcon],
+  imports: [EmrBadgeComponent, EmrButton, EmrTabsComponent, NgIcon],
   providers: [...provideIcons({ heroArrowPath, heroCheckCircle, heroClock })],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `

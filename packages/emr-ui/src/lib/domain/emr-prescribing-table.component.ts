@@ -10,7 +10,7 @@ import {
   type PrescribingTableViewModel,
 } from '@drguptavivek/emr-controller';
 import { EmrBadgeComponent } from '../primitives/emr-feedback.component';
-import { EmrButtonComponent } from '../primitives/emr-button.component';
+import { EmrButton } from '../primitives/emr-button.component';
 
 export type PrescribingTableViewMode = 'grid' | 'sig' | 'patient';
 
@@ -258,7 +258,7 @@ export const calculateDispenseQuantity = calculateFixedScheduleDispenseQuantity;
 @Component({
   selector: 'emr-prescribing-table',
   standalone: true,
-  imports: [EmrBadgeComponent, EmrButtonComponent],
+  imports: [EmrBadgeComponent, EmrButton],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section

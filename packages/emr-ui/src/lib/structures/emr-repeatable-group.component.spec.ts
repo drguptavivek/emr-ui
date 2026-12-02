@@ -9,6 +9,7 @@ import type {
   RepeatableItemState,
 } from '@drguptavivek/emr-controller';
 import * as repeatableLogic from './emr-repeatable-group.logic';
+import { clinicalFieldSpan } from './emr-clinical-form.logic';
 
 const componentPath = join(
   process.cwd(),
@@ -87,6 +88,9 @@ function loadRepeatableGroupClass() {
     }
     if (id === './emr-repeatable-group.logic') {
       return repeatableLogic;
+    }
+    if (id === './emr-clinical-form.logic') {
+      return { clinicalFieldSpan };
     }
     throw new Error(`Unexpected require: ${id}`);
   };
@@ -281,7 +285,7 @@ describe('EmrRepeatableGroupComponent (Angular)', () => {
     expect(componentSource).toContain('role="region"');
     expect(componentSource).toContain('[attr.aria-labelledby]="resolvedHeadingId()"');
     expect(componentSource).toContain("[attr.aria-label]=\"'Remove ' + itemLabel(item, $index)\"");
-    expect(componentSource).toContain("[style.grid-column]=\"'span ' + (field.span ?? 6)\"");
+    expect(componentSource).toContain("[style.grid-column]=\"'span ' + fieldSpan(field)\"");
     expect(componentSource).toContain('role="alert"');
     expect(componentSource).toContain('role="status"');
     expect(componentSource).toContain('<emr-badge [badge]="badge" />');
