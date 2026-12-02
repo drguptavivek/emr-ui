@@ -340,6 +340,47 @@ export function canStepNumberInput(
   return !params.locked && stepNumberInputValue(params) !== (params.current ?? null);
 }
 
+// Paired Input policy: mirror of the controller helpers of the same name (parity asserted in emr-paired-input.logic.spec.ts).
+export type EmrPairedSideType = 'text' | 'integer' | 'decimal' | 'select';
+
+export interface EmrPairedSideEdit {
+  readonly kind: EmrNumberInputEditKind;
+  readonly next: string | null;
+  readonly restore: string;
+}
+
+/** One typed edit of a text, integer or decimal side: numeric sides draft until complete and in range; locked never emits. */
+export function resolvePairedSideEdit(params: {
+  readonly locked: boolean;
+  readonly accepted: string | null | undefined;
+  readonly proposed: string;
+  readonly type: EmrPairedSideType;
+  readonly min?: number;
+  readonly max?: number;
+}): EmrPairedSideEdit {
+  const accepted = params.accepted ?? null;
+  const restore = accepted ?? '';
+  if (params.locked) return { kind: 'locked', next: accepted, restore };
+  if (params.type === 'integer' || params.type === 'decimal') {
+    const edit = resolveNumberInputEdit({
+      locked: false,
+      accepted: null,
+      proposed: params.proposed,
+      mode: params.type,
+      min: params.min,
+      max: params.max,
+    });
+    if (edit.kind !== 'commit') return { kind: 'draft', next: accepted, restore };
+    return { kind: 'commit', next: edit.next === null ? null : formatNumberInputText(edit.next), restore };
+  }
+  return { kind: 'commit', next: params.proposed.trim() === '' ? null : params.proposed, restore };
+}
+
+/** Options for one select side. An explicit side list wins even when empty; only an unset side list inherits the common one. */
+export function resolvePairedSideOptions<T>(side: readonly T[] | undefined, common: readonly T[] | undefined): readonly T[] {
+  return side ?? common ?? [];
+}
+
 /**
  * Mechanically derives up to 2 uppercase initials from a display name when explicit `initials` are omitted.
  */

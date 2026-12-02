@@ -262,6 +262,29 @@ const numberStepOf = (state: NumberInputState): number | undefined => (state.ste
 const numberRangeOf = (state: NumberInputState): [number | undefined, number | undefined] =>
   state.range === 'none' ? [undefined, undefined] : [-3, 0];
 
+type PairedSideKind = 'inherit' | 'text' | 'integer' | 'decimal' | 'select';
+type PairedInputState = {
+  od: string | null;
+  os: string | null;
+  inputType: 'text' | 'integer' | 'decimal' | 'select';
+  /** Per-side override of `inputType`; 'inherit' leaves the side prop unset. */
+  firstType: PairedSideKind;
+  secondType: PairedSideKind;
+  bounds: 'none' | '0 to 20';
+  /** 'empty' passes an explicit `[]` for the first side (must not fall back to the shared options). */
+  firstOptions: 'inherit' | 'empty';
+  firstError: string;
+  secondError: string;
+  blurs: number;
+};
+const PAIRED_VA_OPTIONS = ['6/5', '6/6', '6/9', '6/12', '6/18', '6/24', '6/36', '6/60', 'CF', 'HM', 'PL+', 'NPL'].map((v) => ({
+  value: v,
+  label: v,
+}));
+const pairedSideType = (kind: PairedSideKind) => (kind === 'inherit' ? undefined : kind);
+const pairedBounds = (state: PairedInputState): [number | undefined, number | undefined] =>
+  state.bounds === 'none' ? [undefined, undefined] : [0, 20];
+
 export const PARITY_ENTRIES_L1_L2: readonly ParityEntry[] = [
   // ---- L1 (27) ---------------------------------------------------------------------------
   defineParityEntry<{
@@ -762,62 +785,73 @@ export const PARITY_ENTRIES_L1_L2: readonly ParityEntry[] = [
     ),
   }),
 
-  defineParityEntry<{
-    od: string | null;
-    os: string | null;
-    inputType: 'text' | 'integer' | 'decimal' | 'select';
-  }>({
+  defineParityEntry<PairedInputState>({
     selector: 'emr-paired-input',
-    createInitialState: () => ({ od: '6/6', os: '6/9', inputType: 'text' }),
-    renderReact: ({ state, readOnly, update }) => {
-      const vaOpts = ['6/5', '6/6', '6/9', '6/12', '6/18', '6/24', '6/36', '6/60', 'CF', 'HM', 'PL+', 'NPL'].map((v) => ({
-        value: v,
-        label: v,
-      }));
-      return (
-        <EmrPairedInput
-          controlId="parity-pair-react"
-          label="Presenting visual acuity (OD / OS)"
-          firstLabel="OD"
-          secondLabel="OS"
-          separator="/"
-          inputType={state.inputType}
-          options={state.inputType === 'select' ? vaOpts : undefined}
-          readOnly={readOnly}
-          firstValue={state.od}
-          secondValue={state.os}
-          onFirstValueChange={(v) => update('react', 'onFirstValueChange', v, (s) => ({ ...s, od: v }))}
-          onSecondValueChange={(v) => update('react', 'onSecondValueChange', v, (s) => ({ ...s, os: v }))}
-        />
-      );
-    },
-    renderLit: ({ state, readOnly, update }) => {
-      const vaOpts = ['6/5', '6/6', '6/9', '6/12', '6/18', '6/24', '6/36', '6/60', 'CF', 'HM', 'PL+', 'NPL'].map((v) => ({
-        value: v,
-        label: v,
-      }));
-      return (
-        <LitElementHost
-          tag="emr-paired-input"
-          props={{
-            controlId: 'parity-pair-lit',
-            label: 'Presenting visual acuity (OD / OS)',
-            firstLabel: 'OD',
-            secondLabel: 'OS',
-            separator: '/',
-            inputType: state.inputType,
-            options: state.inputType === 'select' ? vaOpts : [],
-            readOnly,
-            firstValue: state.od,
-            secondValue: state.os,
-          }}
-          events={{
-            firstValueChange: (v) => update('lit', 'firstValueChange', v, (s) => ({ ...s, od: (v as string | null) ?? null })),
-            secondValueChange: (v) => update('lit', 'secondValueChange', v, (s) => ({ ...s, os: (v as string | null) ?? null })),
-          }}
-        />
-      );
-    },
+    createInitialState: () => ({
+      od: '6/6',
+      os: '6/9',
+      inputType: 'text',
+      firstType: 'inherit',
+      secondType: 'inherit',
+      bounds: 'none',
+      firstOptions: 'inherit',
+      firstError: '',
+      secondError: '',
+      blurs: 0,
+    }),
+    renderReact: ({ state, readOnly, update }) => (
+      <EmrPairedInput
+        controlId="parity-pair-react"
+        label="Presenting visual acuity (OD / OS)"
+        firstLabel="OD"
+        secondLabel="OS"
+        separator="/"
+        inputType={state.inputType}
+        firstInputType={pairedSideType(state.firstType)}
+        secondInputType={pairedSideType(state.secondType)}
+        options={PAIRED_VA_OPTIONS}
+        firstOptions={state.firstOptions === 'empty' ? [] : undefined}
+        min={pairedBounds(state)[0]}
+        max={pairedBounds(state)[1]}
+        firstError={state.firstError || undefined}
+        secondError={state.secondError || undefined}
+        readOnly={readOnly}
+        firstValue={state.od}
+        secondValue={state.os}
+        onFirstValueChange={(v) => update('react', 'onFirstValueChange', v, (s) => ({ ...s, od: v }))}
+        onSecondValueChange={(v) => update('react', 'onSecondValueChange', v, (s) => ({ ...s, os: v }))}
+        onBlurred={() => update('react', 'onBlurred', null, (s) => ({ ...s, blurs: s.blurs + 1 }))}
+      />
+    ),
+    renderLit: ({ state, readOnly, update }) => (
+      <LitElementHost
+        tag="emr-paired-input"
+        props={{
+          controlId: 'parity-pair-lit',
+          label: 'Presenting visual acuity (OD / OS)',
+          firstLabel: 'OD',
+          secondLabel: 'OS',
+          separator: '/',
+          inputType: state.inputType,
+          firstInputType: pairedSideType(state.firstType),
+          secondInputType: pairedSideType(state.secondType),
+          options: PAIRED_VA_OPTIONS,
+          firstOptions: state.firstOptions === 'empty' ? [] : undefined,
+          min: pairedBounds(state)[0],
+          max: pairedBounds(state)[1],
+          firstError: state.firstError,
+          secondError: state.secondError,
+          readOnly,
+          firstValue: state.od,
+          secondValue: state.os,
+        }}
+        events={{
+          firstValueChange: (v) => update('lit', 'firstValueChange', v, (s) => ({ ...s, od: (v as string | null) ?? null })),
+          secondValueChange: (v) => update('lit', 'secondValueChange', v, (s) => ({ ...s, os: (v as string | null) ?? null })),
+          blurred: () => update('lit', 'blurred', null, (s) => ({ ...s, blurs: s.blurs + 1 })),
+        }}
+      />
+    ),
   }),
 
   defineParityEntry<{

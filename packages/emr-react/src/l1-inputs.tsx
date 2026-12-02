@@ -1,6 +1,6 @@
 'use client';
 
-import { useId, useRef, type ComponentRef } from 'react';
+import { useId, useRef, useState, type ComponentRef } from 'react';
 import { Platform, Pressable, StyleSheet, Text, TextInput, View, type PressableStateCallbackType } from 'react-native';
 import type {
   EmrDateTimeDisplayFormat,
@@ -8,13 +8,21 @@ import type {
   EmrDateTimeSize,
   EmrDateTimeWireFormat,
   EmrOption,
+  EmrPairedSideType,
   EmrQuantityNumericMode,
   EmrQuantitySize,
   EmrTimeHourCycle,
   EmrTimePrecision,
   EmrTimeSize,
 } from '@drguptavivek/emr-controller';
-import { formatTextInputCount, resolveQuantityStep, resolveTextInputEdit, resolveTimePlaceholder } from './l1-inputs.logic';
+import {
+  formatTextInputCount,
+  resolvePairedSideEdit,
+  resolvePairedSideOptions,
+  resolveQuantityStep,
+  resolveTextInputEdit,
+  resolveTimePlaceholder,
+} from './l1-inputs.logic';
 import { SvgIcon } from './icons';
 import { EmrDateTimeText, EmrTypedText, NumberInput, ThemedInput } from './inputs-core';
 import { FieldChrome } from './l1-field-chrome';
@@ -509,7 +517,55 @@ export function EmrQuantityInput(
 }
 
 /** Two inputs or dropdowns sharing one label (e.g. OD / OS), joined by `separator`. */
-export type PairedSideInputType = 'text' | 'integer' | 'decimal' | 'select';
+export type PairedSideInputType = EmrPairedSideType;
+
+/**
+ * One text, integer or decimal side. The typed text stays on screen while the host keeps the last accepted value:
+ * only an edit the shared policy accepts is emitted, and a rejected edit shows as `aria-invalid` until blur snaps back.
+ */
+function PairedTextSide(p: {
+  id: string;
+  label: string;
+  value: string | null;
+  type: Exclude<EmrPairedSideType, 'select'>;
+  min?: number;
+  max?: number;
+  placeholder?: string;
+  required?: boolean;
+  invalid: boolean;
+  readOnly: boolean;
+  disabled: boolean;
+  describedBy?: string;
+  onChange: (value: string | null) => void;
+  onBlurred?: () => void;
+}) {
+  const [draft, setDraft] = useState<{ text: string; base: string | null; emitted?: string | null; ok: boolean } | null>(null);
+  const live = draft && (p.value === draft.base || p.value === draft.emitted) ? draft : null;
+  return (
+    <ThemedInput
+      id={p.id}
+      placeholder={p.placeholder}
+      invalid={p.invalid || Boolean(live && !live.ok)}
+      aria-required={p.required}
+      aria-describedby={p.describedBy}
+      inputMode={p.type === 'integer' ? 'numeric' : p.type === 'decimal' ? 'decimal' : undefined}
+      aria-label={p.label}
+      readOnly={p.readOnly}
+      editable={!p.disabled && !p.readOnly}
+      value={live ? live.text : (p.value ?? '')}
+      onChangeText={text => {
+        const edit = resolvePairedSideEdit({ locked: p.readOnly || p.disabled, accepted: p.value, proposed: text, type: p.type, min: p.min, max: p.max });
+        if (edit.kind === 'locked') return;
+        setDraft({ text, base: p.value, emitted: edit.kind === 'commit' ? edit.next : undefined, ok: edit.kind === 'commit' });
+        if (edit.kind === 'commit') p.onChange(edit.next);
+      }}
+      onBlur={() => {
+        setDraft(null);
+        p.onBlurred?.();
+      }}
+    />
+  );
+}
 
 export function EmrPairedInput(
   p: EmrFieldProps & {
@@ -522,9 +578,11 @@ export function EmrPairedInput(
     inputType?: PairedSideInputType;
     firstInputType?: PairedSideInputType;
     secondInputType?: PairedSideInputType;
+    /** Shared select options. A side's own list wins, even when empty. */
     options?: readonly EmrOption[];
     firstOptions?: readonly EmrOption[];
     secondOptions?: readonly EmrOption[];
+    /** Bounds for integer and decimal sides; a side's own bound wins. */
     min?: number;
     max?: number;
     firstMin?: number;
@@ -538,16 +596,14 @@ export function EmrPairedInput(
     separator?: string;
     onFirstValueChange: (value: string | null) => void;
     onSecondValueChange: (value: string | null) => void;
+    onBlurred?: () => void;
   },
 ) {
-  const combinedError = [p.error, p.firstError, p.secondError].filter(Boolean).join(' · ') || undefined;
-  const frameProps: EmrFieldProps = { ...p, error: combinedError };
-  const { id, input } = useControl(frameProps);
+  // The shared `error` goes through the frame; each side's own error renders under the row with its own id.
+  const { id, input } = useControl(p);
   const t = useEmrTheme();
-  const { 'aria-labelledby': _labelledBy, placeholder: _placeholder, ...rest } = input;
   const resolvedFirstType = p.firstInputType ?? p.inputType ?? 'text';
   const resolvedSecondType = p.secondInputType ?? p.inputType ?? 'text';
-  const hasSelect = resolvedFirstType === 'select' || resolvedSecondType === 'select';
   const side = (
     key: 'first' | 'second',
     sideLabel: string,
@@ -558,44 +614,68 @@ export function EmrPairedInput(
     sideError: string | undefined,
     sideRequired: boolean | undefined,
     sidePlaceholder: string | undefined,
-  ) => (
-    <View style={styles.pair}>
-      <Text aria-hidden style={{ color: t.textMuted, fontSize: t.textSm, fontWeight: fontWeight(t.weightBold), fontFamily: fontFamily(t) }}>
-        {sideLabel}
-      </Text>
-      <View style={styles.flex}>
-        {sideType === 'select' ? (
-          <EmrSelect
-            controlId={`${id}-${key}`}
-            label={`${p.label}, ${sideLabel}`}
-            labelHidden
-            placeholder={sidePlaceholder ?? p.placeholder ?? 'Select…'}
-            options={sideOptions ?? []}
-            value={value}
-            required={Boolean(sideRequired ?? p.required)}
-            invalid={Boolean(sideError || p.error)}
-            readOnly={Boolean(p.readOnly)}
-            disabled={Boolean(p.disabled)}
-            onChange={(next) => change(next)}
-          />
-        ) : (
-          <ThemedInput
-            {...rest}
-            id={`${id}-${key}`}
-            placeholder={sidePlaceholder ?? p.placeholder}
-            invalid={Boolean(sideError || p.error)}
-            aria-required={sideRequired ?? p.required}
-            inputMode={sideType === 'integer' ? 'numeric' : sideType === 'decimal' ? 'decimal' : undefined}
-            aria-label={`${p.label}, ${sideLabel}`}
-            value={value ?? ''}
-            onChangeText={text => change(text === '' ? null : text)}
-          />
-        )}
+    sideMin: number | undefined,
+    sideMax: number | undefined,
+  ) => {
+    const sideId = `${id}-${key}`;
+    const describedBy = [p.error || p.warning || p.hint ? `${id}-message` : '', sideError ? `${sideId}-error` : ''].filter(Boolean).join(' ') || undefined;
+    return (
+      <View style={styles.pair}>
+        <Text aria-hidden style={{ color: t.textMuted, fontSize: t.textSm, fontWeight: fontWeight(t.weightBold), fontFamily: fontFamily(t) }}>
+          {sideLabel}
+        </Text>
+        <View style={styles.flex}>
+          {sideType === 'select' ? (
+            <EmrSelect
+              controlId={sideId}
+              label={`${p.label}, ${sideLabel}`}
+              labelHidden
+              placeholder={sidePlaceholder ?? p.placeholder ?? 'Select…'}
+              options={resolvePairedSideOptions(sideOptions, p.options)}
+              value={value}
+              required={Boolean(sideRequired ?? p.required)}
+              invalid={Boolean(sideError || p.error)}
+              ariaDescribedBy={describedBy}
+              readOnly={Boolean(p.readOnly)}
+              disabled={Boolean(p.disabled)}
+              onChange={(next) => change(typeof next === 'string' ? next : null)}
+              onBlurred={p.onBlurred}
+            />
+          ) : (
+            <PairedTextSide
+              id={sideId}
+              label={`${p.label}, ${sideLabel}`}
+              value={value}
+              type={sideType}
+              min={sideMin ?? p.min}
+              max={sideMax ?? p.max}
+              placeholder={sidePlaceholder ?? p.placeholder}
+              required={sideRequired ?? p.required}
+              invalid={Boolean(sideError || p.error)}
+              readOnly={Boolean(p.readOnly)}
+              disabled={Boolean(p.disabled)}
+              describedBy={describedBy}
+              onChange={change}
+              onBlurred={p.onBlurred}
+            />
+          )}
+        </View>
       </View>
-    </View>
-  );
+    );
+  };
+  const sideError = (key: 'first' | 'second', message: string | undefined) =>
+    message ? (
+      <Text
+        key={key}
+        role="alert"
+        nativeID={`${id}-${key}-error`}
+        style={{ color: t.danger, fontSize: t.textXs, lineHeight: 16, fontWeight: fontWeight(600), fontFamily: fontFamily(t) }}
+      >
+        {message}
+      </Text>
+    ) : null;
   return (
-    <Frame id={id} p={frameProps}>
+    <Frame id={id} p={p}>
       <View
         role="group"
         aria-labelledby={p.labelHidden ? undefined : `${id}-label`}
@@ -603,35 +683,17 @@ export function EmrPairedInput(
         style={[styles.pair, { flexWrap: 'wrap', width: '100%', minWidth: 0 }]}
       >
         <View style={styles.flex}>
-          {side(
-            'first',
-            p.firstLabel,
-            p.firstValue,
-            p.onFirstValueChange,
-            resolvedFirstType,
-            p.firstOptions ?? p.options,
-            p.firstError,
-            p.firstRequired,
-            p.firstPlaceholder,
-          )}
+          {side('first', p.firstLabel, p.firstValue, p.onFirstValueChange, resolvedFirstType, p.firstOptions, p.firstError, p.firstRequired, p.firstPlaceholder, p.firstMin, p.firstMax)}
         </View>
         <Text aria-hidden style={{ color: t.textMuted, fontSize: t.textMd, fontFamily: fontFamily(t) }}>
           {p.separator ?? '/'}
         </Text>
         <View style={styles.flex}>
-          {side(
-            'second',
-            p.secondLabel,
-            p.secondValue,
-            p.onSecondValueChange,
-            resolvedSecondType,
-            p.secondOptions ?? p.options,
-            p.secondError,
-            p.secondRequired,
-            p.secondPlaceholder,
-          )}
+          {side('second', p.secondLabel, p.secondValue, p.onSecondValueChange, resolvedSecondType, p.secondOptions, p.secondError, p.secondRequired, p.secondPlaceholder, p.secondMin, p.secondMax)}
         </View>
       </View>
+      {sideError('first', p.firstError)}
+      {sideError('second', p.secondError)}
     </Frame>
   );
 }

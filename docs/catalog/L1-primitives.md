@@ -502,15 +502,15 @@ interface EmrQuantityInputProps extends EmrFieldProps {
 
 **Need** — Bilateral clinical values (right/left eye visual acuity, systolic/diastolic BP) are conventionally recorded as a labelled pair with a separator glyph between them, not as two independent fields.
 
-**Purpose** — Renders two text inputs with caller-supplied prefix labels and a separator glyph between them. It does not validate that the two values are related or consistent, and does not know which side is "right" vs "left" beyond the label strings it is given.
+**Purpose** — Renders two inputs or dropdowns with caller-supplied prefix labels and a separator glyph between them. Each side is judged on its own (type, bounds, options, required, error); it does not validate that the two values are related or consistent, and does not know which side is "right" vs "left" beyond the label strings it is given.
 
 **API**
 ```ts
 interface EmrPairedInputProps extends EmrFieldProps {
   firstLabel: string;  // default 'First'
   secondLabel: string; // default 'Second'
-  firstValue: string;  // default ''
-  secondValue: string; // default ''
+  firstValue: string | null;  // default null (empty)
+  secondValue: string | null; // default null (empty)
   separator: string;   // default '/'
   inputType?: 'text' | 'integer' | 'decimal' | 'select';
   firstInputType?: 'text' | 'integer' | 'decimal' | 'select';
@@ -518,9 +518,15 @@ interface EmrPairedInputProps extends EmrFieldProps {
   options?: readonly EmrOption<string>[];
   firstOptions?: readonly EmrOption<string>[];
   secondOptions?: readonly EmrOption<string>[];
+  min?: number; max?: number;           // integer / decimal sides
+  firstMin?: number; firstMax?: number;
+  secondMin?: number; secondMax?: number;
+  firstRequired?: boolean; secondRequired?: boolean;
+  firstError?: string; secondError?: string;
 }
-// @Output() firstValueChange: EventEmitter<string>
-// @Output() secondValueChange: EventEmitter<string>
+// @Output() firstValueChange: EventEmitter<string | null>
+// @Output() secondValueChange: EventEmitter<string | null>
+// @Output() blurred: EventEmitter<void>
 ```
 
 **Attributes**
@@ -528,13 +534,19 @@ interface EmrPairedInputProps extends EmrFieldProps {
 | name | type | default | notes |
 |---|---|---|---|
 | firstLabel / secondLabel | `string` | `'First'` / `'Second'` | rendered as prefix glyphs and folded into each input's `aria-label` |
-| firstValue / secondValue | `string` | `''` | |
+| firstValue / secondValue | `string \| null` | `null` | `null` is an intentionally empty side; never coerced to `''` or `0` |
 | separator | `string` | `'/'` | rendered between the two inputs, `aria-hidden` |
-| inputType / firstInputType / secondInputType | `'text' \| 'integer' \| 'decimal' \| 'select'` | `'text'` | per-side text/numeric or `<emr-select>` dropdown mode |
-| options / firstOptions / secondOptions | `readonly EmrOption<string>[]` | `[]` | shared or per-side dropdown items when side mode is `'select'` |
-| firstValueChange / secondValueChange (outputs) | `EventEmitter<string>` | — | |
+| inputType / firstInputType / secondInputType | `'text' \| 'integer' \| 'decimal' \| 'select'` | `'text'` | per-side text/numeric or `<emr-select>` dropdown mode; a side type wins over `inputType` |
+| options / firstOptions / secondOptions | `readonly EmrOption<string>[]` | unset | shared or per-side dropdown items. A side list wins even when empty (`[]` means no options); only an unset side list inherits `options` |
+| min / max, firstMin / firstMax, secondMin / secondMax | `number` | unset | bounds for `integer` and `decimal` sides; a side bound wins over the shared one |
+| firstRequired / secondRequired | `boolean` | `required` | |
+| firstError / secondError | `string` | `''` | marks only that side `aria-invalid`; rendered as its own `role="alert"` message that the side's `aria-describedby` points at. The shared `error` marks both sides |
+| firstValueChange / secondValueChange (outputs) | `EventEmitter<string \| null>` | — | text commits as typed, `integer`/`decimal` commit canonical text (`3,5` -> `3.5`), blank is `null`, select emits the option value or `null` |
+| blurred (output) | `EventEmitter<void>` | — | fires on blur of either side, text or select, in every renderer |
 
-Note: unlike the other five `EmrFieldBase` subclasses, `EmrPairedInput` does not use `inputId`/`placeholder`/`required` from the base in its template beyond deriving `${inputId}-first`/`${inputId}-second` ids, and it renders `hint`/`error` without wiring `aria-describedby`.
+Edit policy (`resolvePairedSideEdit` in emr-controller; `integer`/`decimal` reuse the Number Input policy): text that is half-typed (`-`, `1.`), non-numeric, fractional in `integer` mode or outside `[min, max]` is never emitted. It stays on screen as a draft, the side is `aria-invalid` while it does, and blur snaps the side back to the last accepted value. The other side is unaffected. `readOnly`/`disabled` never emit.
+
+Note: `hint` and the shared `error` render below the row; `aria-describedby` on each side combines hint, shared error and that side's own error.
 
 **Example**
 ```html

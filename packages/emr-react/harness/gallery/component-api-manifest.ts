@@ -1019,14 +1019,12 @@ export const EMR_COMPONENT_API: Readonly<Record<string, ComponentApiDoc>> = {
       {
         "name": "firstOptions",
         "type": "readonly EmrOption[]",
-        "required": false,
-        "defaultValue": "[]"
+        "required": false
       },
       {
         "name": "secondOptions",
         "type": "readonly EmrOption[]",
-        "required": false,
-        "defaultValue": "[]"
+        "required": false
       },
       {
         "name": "min",

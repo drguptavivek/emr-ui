@@ -58,6 +58,8 @@ import {
   parseTimeText,
   parseUiIsoParts,
   resolveNumberInputEdit,
+  resolvePairedSideEdit,
+  resolvePairedSideOptions,
   resolveQuantityStep,
   resolveTimePlaceholder,
   sanitizeDateDisplayText,
@@ -2888,10 +2890,10 @@ export class EmrQuantityInputComponent extends EmrSignalFieldBase {
             [value]="firstValue()"
             [placeholder]="firstPlaceholder() || placeholder() || 'Select…'"
             [required]="firstRequired() ?? required()"
-            [invalid]="!!(firstError() || error())"
+            [invalid]="firstInvalid()"
             [disabled]="disabled()"
             [readOnly]="readOnly()"
-            [ariaDescribedBy]="describedBy()"
+            [ariaDescribedBy]="sideDescribedBy('first')"
             (valueChange)="firstValueChange.emit(typeof $event === 'string' ? $event : null)"
             (blurred)="blurred.emit()"
           />
@@ -2906,8 +2908,8 @@ export class EmrQuantityInputComponent extends EmrSignalFieldBase {
             [disabled]="disabled()"
             [readOnly]="readOnly()"
             [attr.aria-label]="(label() ? label() + ', ' : '') + firstLabel()"
-            [attr.aria-invalid]="!!(firstError() || error()) || null"
-            [attr.aria-describedby]="describedBy()"
+            [attr.aria-invalid]="firstInvalid() || null"
+            [attr.aria-describedby]="sideDescribedBy('first')"
             (input)="onFirstInput($event)"
             (blur)="onFirstBlur($event)"
           />
@@ -2923,10 +2925,10 @@ export class EmrQuantityInputComponent extends EmrSignalFieldBase {
             [value]="secondValue()"
             [placeholder]="secondPlaceholder() || placeholder() || 'Select…'"
             [required]="secondRequired() ?? required()"
-            [invalid]="!!(secondError() || error())"
+            [invalid]="secondInvalid()"
             [disabled]="disabled()"
             [readOnly]="readOnly()"
-            [ariaDescribedBy]="describedBy()"
+            [ariaDescribedBy]="sideDescribedBy('second')"
             (valueChange)="secondValueChange.emit(typeof $event === 'string' ? $event : null)"
             (blurred)="blurred.emit()"
           />
@@ -2941,8 +2943,8 @@ export class EmrQuantityInputComponent extends EmrSignalFieldBase {
             [disabled]="disabled()"
             [readOnly]="readOnly()"
             [attr.aria-label]="(label() ? label() + ', ' : '') + secondLabel()"
-            [attr.aria-invalid]="!!(secondError() || error()) || null"
-            [attr.aria-describedby]="describedBy()"
+            [attr.aria-invalid]="secondInvalid() || null"
+            [attr.aria-describedby]="sideDescribedBy('second')"
             (input)="onSecondInput($event)"
             (blur)="onSecondBlur($event)"
           />
@@ -2951,8 +2953,14 @@ export class EmrQuantityInputComponent extends EmrSignalFieldBase {
       @if (!labelHidden() && hint()) {
         <span class="emr-field__hint" [id]="resolvedId() + '-hint'">{{ hint() }}</span>
       }
-      @if (!labelHidden() && resolvedError()) {
-        <span class="emr-field__error" role="alert" [id]="resolvedId() + '-error'">{{ resolvedError() }}</span>
+      @if (!labelHidden() && error()) {
+        <span class="emr-field__error" role="alert" [id]="resolvedId() + '-error'">{{ error() }}</span>
+      }
+      @if (!labelHidden() && firstError()) {
+        <span class="emr-field__error" role="alert" [id]="resolvedId() + '-first-error'">{{ firstError() }}</span>
+      }
+      @if (!labelHidden() && secondError()) {
+        <span class="emr-field__error" role="alert" [id]="resolvedId() + '-second-error'">{{ secondError() }}</span>
       }
     </div>
   `,
@@ -2969,9 +2977,10 @@ export class EmrPairedInputComponent extends EmrSignalFieldBase {
   readonly inputType = input<'text' | 'integer' | 'decimal' | 'select'>('text');
   readonly firstInputType = input<'text' | 'integer' | 'decimal' | 'select'>();
   readonly secondInputType = input<'text' | 'integer' | 'decimal' | 'select'>();
+  /** Shared select options. A side's own list wins, even when empty; leave it unset to inherit. */
   readonly options = input<readonly EmrOption[]>([]);
-  readonly firstOptions = input<readonly EmrOption[]>([]);
-  readonly secondOptions = input<readonly EmrOption[]>([]);
+  readonly firstOptions = input<readonly EmrOption[]>();
+  readonly secondOptions = input<readonly EmrOption[]>();
   readonly min = input<number>();
   readonly max = input<number>();
   readonly firstMin = input<number>();
@@ -2989,45 +2998,67 @@ export class EmrPairedInputComponent extends EmrSignalFieldBase {
 
   protected readonly effectiveFirstMode = computed(() => this.firstInputType() ?? this.inputType());
   protected readonly effectiveSecondMode = computed(() => this.secondInputType() ?? this.inputType());
-  protected readonly effectiveFirstOptions = computed(() =>
-    this.firstOptions().length ? this.firstOptions() : this.options(),
-  );
-  protected readonly effectiveSecondOptions = computed(() =>
-    this.secondOptions().length ? this.secondOptions() : this.options(),
-  );
-  protected readonly resolvedError = computed(() =>
-    [this.error(), this.firstError(), this.secondError()].filter(Boolean).join(' · '),
-  );
+  protected readonly effectiveFirstOptions = computed(() => resolvePairedSideOptions(this.firstOptions(), this.options()));
+  protected readonly effectiveSecondOptions = computed(() => resolvePairedSideOptions(this.secondOptions(), this.options()));
+  /** A rejected draft (text the policy would not emit) marks its side invalid until blur. */
+  private readonly firstRejected = signal(false);
+  private readonly secondRejected = signal(false);
+  protected readonly firstInvalid = computed(() => !!(this.firstError() || this.error()) || this.firstRejected());
+  protected readonly secondInvalid = computed(() => !!(this.secondError() || this.error()) || this.secondRejected());
 
-  protected onFirstInput(event: Event): void {
+  protected sideDescribedBy(key: 'first' | 'second'): string | null {
+    const id = this.resolvedId();
+    const sideError = key === 'first' ? this.firstError() : this.secondError();
+    const ids = [this.hint() ? `${id}-hint` : '', this.error() ? `${id}-error` : '', sideError ? `${id}-${key}-error` : ''].filter(Boolean);
+    return ids.length ? ids.join(' ') : null;
+  }
+
+  private onSideInput(key: 'first' | 'second', event: Event): void {
+    const first = key === 'first';
     const target = event.target as HTMLInputElement;
-    if (this.readOnly() || this.disabled()) {
-      this.syncElementNow(target, this.firstValue() ?? '');
+    const accepted = first ? this.firstValue() : this.secondValue();
+    const type = first ? this.effectiveFirstMode() : this.effectiveSecondMode();
+    const edit = resolvePairedSideEdit({
+      locked: this.readOnly() || this.disabled(),
+      accepted,
+      proposed: target.value,
+      type,
+      min: (first ? this.firstMin() : this.secondMin()) ?? this.min(),
+      max: (first ? this.firstMax() : this.secondMax()) ?? this.max(),
+    });
+    if (edit.kind === 'locked') {
+      this.syncElementNow(target, edit.restore);
       return;
     }
-    const next = emptyToNull(target.value);
-    this.scheduleDomSync(target, () => this.firstValue() ?? '');
-    this.firstValueChange.emit(next);
+    (first ? this.firstRejected : this.secondRejected).set(edit.kind === 'draft');
+    if (edit.kind === 'draft') return;
+    // The typed text stays while it is numerically the accepted value (`6.0` for `6`); anything else snaps to the host.
+    this.scheduleDomSync(target, () => (first ? this.firstValue() : this.secondValue()) ?? '', () => {
+      const current = first ? this.firstValue() : this.secondValue();
+      return type === 'text' || current === null || current === '' ? null : Number(current);
+    });
+    (first ? this.firstValueChange : this.secondValueChange).emit(edit.next);
+  }
+
+  private onSideBlur(key: 'first' | 'second', event: Event): void {
+    (key === 'first' ? this.firstRejected : this.secondRejected).set(false);
+    this.syncElementNow(event.target as HTMLInputElement, (key === 'first' ? this.firstValue() : this.secondValue()) ?? '');
+    this.blurred.emit();
+  }
+
+  protected onFirstInput(event: Event): void {
+    this.onSideInput('first', event);
   }
 
   protected onSecondInput(event: Event): void {
-    const target = event.target as HTMLInputElement;
-    if (this.readOnly() || this.disabled()) {
-      this.syncElementNow(target, this.secondValue() ?? '');
-      return;
-    }
-    const next = emptyToNull(target.value);
-    this.scheduleDomSync(target, () => this.secondValue() ?? '');
-    this.secondValueChange.emit(next);
+    this.onSideInput('second', event);
   }
 
   protected onFirstBlur(event: Event): void {
-    this.syncElementNow(event.target as HTMLInputElement, this.firstValue() ?? '');
-    this.blurred.emit();
+    this.onSideBlur('first', event);
   }
 
   protected onSecondBlur(event: Event): void {
-    this.syncElementNow(event.target as HTMLInputElement, this.secondValue() ?? '');
-    this.blurred.emit();
+    this.onSideBlur('second', event);
   }
 }

@@ -1291,6 +1291,16 @@ function ComponentsDocsInner({ theme }: { readonly theme: ReturnType<typeof useG
                       ...(activeItem?.selector === 'emr-number-input'
                         ? { step: ['default', '0.01', '0.25'], range: ['none', '-3 to 0'], unit: ['', 'D'] }
                         : {}),
+                      ...(activeItem?.selector === 'emr-paired-input'
+                        ? {
+                            firstType: ['inherit', 'text', 'integer', 'decimal', 'select'],
+                            secondType: ['inherit', 'text', 'integer', 'decimal', 'select'],
+                            bounds: ['none', '0 to 20'],
+                            firstOptions: ['inherit', 'empty'],
+                            firstError: ['', 'OD is not a valid reading'],
+                            secondError: ['', 'OS is not a valid reading'],
+                          }
+                        : {}),
                       ...(activeItem?.selector === 'emr-text-input'
                         ? {
                             type: ['text', 'email', 'tel', 'url'],

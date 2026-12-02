@@ -3208,6 +3208,62 @@ export function canStepNumberInput(
 }
 
 // ─────────────────────────────────────────────────────────────
+// Paired Input policy (shared by React, Lit; mirrored in emr-ui `emr-inputs.logic.ts`)
+// Each side is judged on its own: its own type, bounds and options. A numeric side reuses the Number Input policy,
+// so only a complete in-range number (or empty) is emitted, normalized to canonical text (`3,5` -> `3.5`).
+// ─────────────────────────────────────────────────────────────
+
+export type EmrPairedSideType = 'text' | 'integer' | 'decimal' | 'select';
+
+export interface EmrPairedSideEdit {
+  readonly kind: EmrNumberInputEditKind;
+  /** Text to emit on `commit` (`null` = cleared). On `draft` and `locked` it is the accepted value, never emitted. */
+  readonly next: string | null;
+  /** What the control shows once the edit is abandoned (blur): the accepted value, `''` when empty. */
+  readonly restore: string;
+}
+
+/**
+ * Gates one typed edit of a text, integer or decimal side. Locked never emits. Text commits any non-blank text
+ * unchanged (blank = `null`); integer and decimal sides keep half-typed, non-numeric and out-of-range text as a draft.
+ */
+export function resolvePairedSideEdit(
+  params: {
+    readonly locked: boolean;
+    readonly accepted: string | null | undefined;
+    readonly proposed: string;
+    readonly type: EmrPairedSideType;
+    readonly min?: number;
+    readonly max?: number;
+  },
+): EmrPairedSideEdit {
+  const accepted = params.accepted ?? null;
+  const restore = accepted ?? '';
+  if (params.locked) return { kind: 'locked', next: accepted, restore };
+  if (params.type === 'integer' || params.type === 'decimal') {
+    const edit = resolveNumberInputEdit({
+      locked: false,
+      accepted: null,
+      proposed: params.proposed,
+      mode: params.type,
+      min: params.min,
+      max: params.max,
+    });
+    if (edit.kind !== 'commit') return { kind: 'draft', next: accepted, restore };
+    return { kind: 'commit', next: edit.next === null ? null : formatNumberInputText(edit.next), restore };
+  }
+  return { kind: 'commit', next: params.proposed.trim() === '' ? null : params.proposed, restore };
+}
+
+/** Options for one select side. An explicit side list wins even when empty; only an unset side list inherits the common one. */
+export function resolvePairedSideOptions(
+  side: readonly EmrOption[] | undefined,
+  common: readonly EmrOption[] | undefined,
+): readonly EmrOption[] {
+  return side ?? common ?? [];
+}
+
+// ─────────────────────────────────────────────────────────────
 // Checkbox Helpers (shared across renderers)
 // ─────────────────────────────────────────────────────────────
 

@@ -556,11 +556,20 @@ const PREVIEW_THEME_VARIABLES = [
           firstLabel="OD"
           secondLabel="OS"
           [inputType]="pairedInputType()"
-          [options]="pairedInputType() === 'select' ? pairedVaOptions : []"
+          [firstInputType]="pairedFirstType()"
+          [secondInputType]="pairedSecondType()"
+          [options]="pairedVaOptions"
+          [firstOptions]="pairedFirstOptionsEmpty() ? [] : undefined"
+          [min]="pairedBounds()[0]"
+          [max]="pairedBounds()[1]"
+          [firstError]="pairedFirstError()"
+          [secondError]="pairedSecondError()"
+          [readOnly]="readOnly()"
           [firstValue]="pairedLeft()"
           [secondValue]="pairedRight()"
-          (firstValueChange)="pairedLeft.set($event ?? ''); emitState({ od: $event ?? '' })"
-          (secondValueChange)="pairedRight.set($event ?? ''); emitState({ os: $event ?? '' })"
+          (firstValueChange)="pairedLeft.set($event); emitState({ od: $event })"
+          (secondValueChange)="pairedRight.set($event); emitState({ os: $event })"
+          (blurred)="pairedBlurs.set(pairedBlurs() + 1); emitState({ blurs: pairedBlurs() })"
         />
       }
       @case ('emr-checkbox') {
@@ -2046,6 +2055,13 @@ export class PreviewAppComponent implements OnInit, OnDestroy {
   readonly pairedLeft = signal<string | null>('6/6');
   readonly pairedRight = signal<string | null>('6/9');
   readonly pairedInputType = signal<'text' | 'integer' | 'decimal' | 'select'>('text');
+  readonly pairedFirstType = signal<'text' | 'integer' | 'decimal' | 'select' | undefined>(undefined);
+  readonly pairedSecondType = signal<'text' | 'integer' | 'decimal' | 'select' | undefined>(undefined);
+  readonly pairedBounds = signal<readonly [number | undefined, number | undefined]>([undefined, undefined]);
+  readonly pairedFirstOptionsEmpty = signal(false);
+  readonly pairedFirstError = signal('');
+  readonly pairedSecondError = signal('');
+  readonly pairedBlurs = signal(0);
   readonly pairedVaOptions: readonly EmrOption[] = ['6/5', '6/6', '6/9', '6/12', '6/18', '6/24', '6/36', '6/60', 'CF', 'HM', 'PL+', 'NPL'].map((v) => ({
     value: v,
     label: v,
@@ -6787,10 +6803,17 @@ export class PreviewAppComponent implements OnInit, OnDestroy {
       if (typeof s['clearable'] === 'boolean') this.qtyClearable.set(s['clearable']);
       if (typeof s['disabled'] === 'boolean') this.qtyDisabled.set(s['disabled']);
     } else if (sel === 'emr-paired-input') {
-      const left = s['od'] ?? s['first'];
-      const right = s['os'] ?? s['second'];
-      if (left !== undefined) this.pairedLeft.set(typeof left === 'string' ? left : null);
-      if (right !== undefined) this.pairedRight.set(typeof right === 'string' ? right : null);
+      // An explicit null is a cleared side and must reach Angular too.
+      if ('od' in s) this.pairedLeft.set(typeof s['od'] === 'string' ? s['od'] : null);
+      if ('os' in s) this.pairedRight.set(typeof s['os'] === 'string' ? s['os'] : null);
+      const sideKind = (v: unknown) => (v === 'text' || v === 'integer' || v === 'decimal' || v === 'select' ? v : undefined);
+      if ('firstType' in s) this.pairedFirstType.set(sideKind(s['firstType']));
+      if ('secondType' in s) this.pairedSecondType.set(sideKind(s['secondType']));
+      if (typeof s['bounds'] === 'string') this.pairedBounds.set(s['bounds'] === 'none' ? [undefined, undefined] : [0, 20]);
+      if (typeof s['firstOptions'] === 'string') this.pairedFirstOptionsEmpty.set(s['firstOptions'] === 'empty');
+      if (typeof s['firstError'] === 'string') this.pairedFirstError.set(s['firstError']);
+      if (typeof s['secondError'] === 'string') this.pairedSecondError.set(s['secondError']);
+      if (typeof s['blurs'] === 'number') this.pairedBlurs.set(s['blurs']);
       if (s['inputType'] === 'text' || s['inputType'] === 'integer' || s['inputType'] === 'decimal' || s['inputType'] === 'select') {
         this.pairedInputType.set(s['inputType']);
       }

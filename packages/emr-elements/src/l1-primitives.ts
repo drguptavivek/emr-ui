@@ -180,6 +180,8 @@ import {
   formatNumberInputText,
   formatTextInputCount,
   resolveNumberInputEdit,
+  resolvePairedSideEdit,
+  resolvePairedSideOptions,
   resolveTextInputEdit,
   stepNumberInputValue,
 } from '@drguptavivek/emr-controller';
@@ -5292,6 +5294,8 @@ export class EmrQuantityInputElement extends EmrLitElement {
   }
 }
 
+type EmrPairedSideKey = 'first' | 'second';
+
 export class EmrPairedInputElement extends EmrLitElement {
   static override styles = [emrShadowStyles, l1Styles, css`
     .emr-control:focus-visible { outline: 2px solid var(--emr-focus); outline-offset: -2px; }
@@ -5304,16 +5308,17 @@ export class EmrPairedInputElement extends EmrLitElement {
   @property({ type: Boolean }) labelHidden = false;
   @property({ type: String }) firstLabel = '';
   @property({ type: String }) secondLabel = '';
-  @property({ type: String }) firstValue: string | null = '';
-  @property({ type: String }) secondValue: string | null = '';
+  @property({ type: String }) firstValue: string | null = null;
+  @property({ type: String }) secondValue: string | null = null;
   @property({ type: String }) firstPlaceholder = '';
   @property({ type: String }) secondPlaceholder = '';
   @property({ type: String }) inputType: 'text' | 'integer' | 'decimal' | 'select' = 'text';
   @property({ type: String }) firstInputType?: 'text' | 'integer' | 'decimal' | 'select';
   @property({ type: String }) secondInputType?: 'text' | 'integer' | 'decimal' | 'select';
+  /** Shared select options. A side's own list wins, even when empty; leave it unset to inherit. */
   @property({ attribute: false }) options: readonly EmrOption[] = [];
-  @property({ attribute: false }) firstOptions: readonly EmrOption[] = [];
-  @property({ attribute: false }) secondOptions: readonly EmrOption[] = [];
+  @property({ attribute: false }) firstOptions?: readonly EmrOption[];
+  @property({ attribute: false }) secondOptions?: readonly EmrOption[];
   @property({ type: Number }) min?: number;
   @property({ type: Number }) max?: number;
   @property({ type: Number }) firstMin?: number;
@@ -5331,133 +5336,120 @@ export class EmrPairedInputElement extends EmrLitElement {
   @property({ type: Boolean }) disabled = false;
   @property({ type: Boolean }) readOnly = false;
 
+  /** Typed text stays on screen while the host keeps the last accepted value; blur snaps back to it. */
+  private drafts: Partial<Record<EmrPairedSideKey, { text: string; base: string | null; emitted?: string | null; ok: boolean }>> = {};
+
   private get locked(): boolean {
     return this.readOnly || this.disabled;
+  }
+
+  private emitBlurred(): void {
+    this.dispatchEvent(new CustomEvent('blurred', { bubbles: true, composed: true }));
+  }
+
+  private sideLabel(key: EmrPairedSideKey): string {
+    const sideLabel = key === 'first' ? this.firstLabel : this.secondLabel;
+    return sideLabel ? `${this.label ? `${this.label}, ` : ''}${sideLabel}` : this.label || (key === 'first' ? 'First value' : 'Second value');
+  }
+
+  private onSideInput(key: EmrPairedSideKey, e: Event): void {
+    const target = e.target as HTMLInputElement;
+    const value = key === 'first' ? this.firstValue : this.secondValue;
+    const edit = resolvePairedSideEdit({
+      locked: this.locked,
+      accepted: value,
+      proposed: target.value,
+      type: (key === 'first' ? this.firstInputType : this.secondInputType) ?? this.inputType,
+      min: (key === 'first' ? this.firstMin : this.secondMin) ?? this.min,
+      max: (key === 'first' ? this.firstMax : this.secondMax) ?? this.max,
+    });
+    if (edit.kind === 'locked') {
+      target.value = edit.restore;
+      return;
+    }
+    this.drafts[key] = { text: target.value, base: value, emitted: edit.kind === 'commit' ? edit.next : undefined, ok: edit.kind === 'commit' };
+    if (edit.kind === 'commit') {
+      this.dispatchEvent(new CustomEvent(`${key}ValueChange`, { detail: edit.next, bubbles: true, composed: true }));
+    }
+    this.requestUpdate();
+  }
+
+  private renderSide(key: EmrPairedSideKey, id: string) {
+    const first = key === 'first';
+    const mode = (first ? this.firstInputType : this.secondInputType) ?? this.inputType;
+    const value = first ? this.firstValue : this.secondValue;
+    const sideError = first ? this.firstError : this.secondError;
+    const sideLabel = first ? this.firstLabel : this.secondLabel;
+    const placeholder = first ? this.firstPlaceholder : this.secondPlaceholder;
+    const required = (first ? this.firstRequired : this.secondRequired) ?? this.required;
+    const draft = this.drafts[key];
+    const current = draft && (value === draft.base || value === draft.emitted) ? draft : undefined;
+    if (!current) delete this.drafts[key];
+    const invalid = Boolean(sideError || this.error || (current && !current.ok));
+    const describedBy = [this.error ? `${id}-error` : '', sideError ? `${id}-${key}-error` : ''].filter(Boolean).join(' ');
+    const label = this.sideLabel(key);
+    return html`${sideLabel ? html`<strong class="emr-muted" style="flex-shrink:0;">${sideLabel}</strong>` : nothing}
+      ${mode === 'select'
+        ? html`<emr-select
+            style="flex:1 1 132px;min-width:0;"
+            .controlId=${`${id}-${key}`}
+            .label=${label}
+            ?labelHidden=${true}
+            .options=${resolvePairedSideOptions(first ? this.firstOptions : this.secondOptions, this.options)}
+            .value=${value}
+            .placeholder=${placeholder || 'Select…'}
+            .ariaDescribedBy=${describedBy}
+            ?required=${required}
+            ?invalid=${invalid}
+            ?readOnly=${this.readOnly}
+            ?disabled=${this.disabled}
+            @blurred=${(e: Event) => {
+              e.stopPropagation();
+              this.emitBlurred();
+            }}
+            @valueChange=${(e: Event) => {
+              e.stopPropagation();
+              if (this.locked) return;
+              const detail = (e as CustomEvent<EmrSelectValue>).detail;
+              this.dispatchEvent(
+                new CustomEvent(`${key}ValueChange`, {
+                  detail: typeof detail === 'string' ? detail : null,
+                  bubbles: true,
+                  composed: true,
+                }),
+              );
+            }}
+          ></emr-select>`
+        : html`<input
+            id=${`${id}-${key}`}
+            class="emr-control"
+            style="flex:1 1 132px;min-width:0;"
+            inputmode=${mode === 'integer' ? 'numeric' : mode === 'decimal' ? 'decimal' : nothing}
+            placeholder=${placeholder}
+            aria-label=${label}
+            aria-invalid=${invalid ? 'true' : nothing}
+            aria-describedby=${describedBy || nothing}
+            ?required=${required}
+            .value=${this.locked ? live(value ?? '') : current ? current.text : value ?? ''}
+            ?readonly=${this.readOnly}
+            ?disabled=${this.disabled}
+            @blur=${(e: Event) => {
+              delete this.drafts[key];
+              (e.target as HTMLInputElement).value = value ?? '';
+              this.requestUpdate();
+              this.emitBlurred();
+            }}
+            @input=${(e: Event) => this.onSideInput(key, e)}
+          />`}`;
   }
 
   override render() {
     const id = this.controlId || this.fallbackId;
     const msgId = `${id}-message`;
-    const firstMode = this.firstInputType ?? this.inputType;
-    const secondMode = this.secondInputType ?? this.inputType;
-    const firstInvalid = Boolean(this.firstError || this.error);
-    const secondInvalid = Boolean(this.secondError || this.error);
-    const resolvedError = [this.error, this.firstError, this.secondError].filter(Boolean).join(' · ');
-
     const pairRow = html`<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;width:100%;min-width:0;">
-      ${this.firstLabel ? html`<strong class="emr-muted" style="flex-shrink:0;">${this.firstLabel}</strong>` : nothing}
-      ${firstMode === 'select'
-        ? html`<emr-select
-            style="flex:1 1 132px;min-width:0;"
-            .controlId=${`${id}-first`}
-            .label=${this.firstLabel ? `${this.label ? `${this.label}, ` : ''}${this.firstLabel}` : this.label || 'First value'}
-            ?labelHidden=${true}
-            .options=${this.firstOptions.length ? this.firstOptions : this.options}
-            .value=${this.firstValue}
-            .placeholder=${this.firstPlaceholder || 'Select…'}
-            ?required=${this.firstRequired ?? this.required}
-            ?invalid=${firstInvalid}
-            ?readOnly=${this.readOnly}
-            ?disabled=${this.disabled}
-            @valueChange=${(e: Event) => {
-              e.stopPropagation();
-              if (this.locked) return;
-              const detail = (e as CustomEvent<EmrSelectValue>).detail;
-              this.dispatchEvent(
-                new CustomEvent('firstValueChange', {
-                  detail: typeof detail === 'string' ? detail : null,
-                  bubbles: true,
-                  composed: true,
-                }),
-              );
-            }}
-          ></emr-select>`
-        : html`<input
-            id=${`${id}-first`}
-            class="emr-control"
-            style="flex:1 1 132px;min-width:0;"
-            inputmode=${firstMode === 'integer' ? 'numeric' : firstMode === 'decimal' ? 'decimal' : nothing}
-            placeholder=${this.firstPlaceholder}
-            aria-label=${this.firstLabel ? `${this.label ? `${this.label}, ` : ''}${this.firstLabel}` : this.label || 'First value'}
-            aria-invalid=${firstInvalid ? 'true' : nothing}
-            ?required=${this.firstRequired ?? this.required}
-            .value=${this.locked ? live(this.firstValue ?? '') : this.firstValue ?? ''}
-            ?readonly=${this.readOnly}
-            ?disabled=${this.disabled}
-            @blur=${(e: Event) => {
-              (e.target as HTMLInputElement).value = this.firstValue ?? '';
-            }}
-            @input=${(e: Event) => {
-              if (this.locked) {
-                (e.target as HTMLInputElement).value = this.firstValue ?? '';
-                return;
-              }
-              this.dispatchEvent(
-                new CustomEvent('firstValueChange', {
-                  detail: (e.target as HTMLInputElement).value || null,
-                  bubbles: true,
-                  composed: true,
-                }),
-              );
-            }}
-          />`}
+      ${this.renderSide('first', id)}
       <span class="emr-muted" aria-hidden="true" style="flex-shrink:0;">${this.separator}</span>
-      ${this.secondLabel ? html`<strong class="emr-muted" style="flex-shrink:0;">${this.secondLabel}</strong>` : nothing}
-      ${secondMode === 'select'
-        ? html`<emr-select
-            style="flex:1 1 132px;min-width:0;"
-            .controlId=${`${id}-second`}
-            .label=${this.secondLabel ? `${this.label ? `${this.label}, ` : ''}${this.secondLabel}` : this.label || 'Second value'}
-            ?labelHidden=${true}
-            .options=${this.secondOptions.length ? this.secondOptions : this.options}
-            .value=${this.secondValue}
-            .placeholder=${this.secondPlaceholder || 'Select…'}
-            ?required=${this.secondRequired ?? this.required}
-            ?invalid=${secondInvalid}
-            ?readOnly=${this.readOnly}
-            ?disabled=${this.disabled}
-            @valueChange=${(e: Event) => {
-              e.stopPropagation();
-              if (this.locked) return;
-              const detail = (e as CustomEvent<EmrSelectValue>).detail;
-              this.dispatchEvent(
-                new CustomEvent('secondValueChange', {
-                  detail: typeof detail === 'string' ? detail : null,
-                  bubbles: true,
-                  composed: true,
-                }),
-              );
-            }}
-          ></emr-select>`
-        : html`<input
-            id=${`${id}-second`}
-            class="emr-control"
-            style="flex:1 1 132px;min-width:0;"
-            inputmode=${secondMode === 'integer' ? 'numeric' : secondMode === 'decimal' ? 'decimal' : nothing}
-            placeholder=${this.secondPlaceholder}
-            aria-label=${this.secondLabel ? `${this.label ? `${this.label}, ` : ''}${this.secondLabel}` : this.label || 'Second value'}
-            aria-invalid=${secondInvalid ? 'true' : nothing}
-            ?required=${this.secondRequired ?? this.required}
-            .value=${this.locked ? live(this.secondValue ?? '') : this.secondValue ?? ''}
-            ?readonly=${this.readOnly}
-            ?disabled=${this.disabled}
-            @blur=${(e: Event) => {
-              (e.target as HTMLInputElement).value = this.secondValue ?? '';
-            }}
-            @input=${(e: Event) => {
-              if (this.locked) {
-                (e.target as HTMLInputElement).value = this.secondValue ?? '';
-                return;
-              }
-              this.dispatchEvent(
-                new CustomEvent('secondValueChange', {
-                  detail: (e.target as HTMLInputElement).value || null,
-                  bubbles: true,
-                  composed: true,
-                }),
-              );
-            }}
-          />`}
+      ${this.renderSide('second', id)}
     </div>`;
 
     if (this.labelHidden) return pairRow;
@@ -5467,11 +5459,10 @@ export class EmrPairedInputElement extends EmrLitElement {
         ? html`<span class="emr-label">${this.label}${this.required ? html`<span class="emr-error" aria-hidden="true"> *</span>` : nothing}</span>`
         : nothing}
       ${pairRow}
-      ${resolvedError
-        ? html`<span id=${msgId} class="emr-error" role="alert">${resolvedError}</span>`
-        : this.hint
-          ? html`<span id=${msgId} class="emr-hint">${this.hint}</span>`
-          : nothing}
+      ${this.hint ? html`<span id=${msgId} class="emr-hint">${this.hint}</span>` : nothing}
+      ${this.error ? html`<span id=${`${id}-error`} class="emr-error" role="alert">${this.error}</span>` : nothing}
+      ${this.firstError ? html`<span id=${`${id}-first-error`} class="emr-error" role="alert">${this.firstError}</span>` : nothing}
+      ${this.secondError ? html`<span id=${`${id}-second-error`} class="emr-error" role="alert">${this.secondError}</span>` : nothing}
     </div>`;
   }
 }
