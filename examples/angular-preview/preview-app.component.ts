@@ -1,5 +1,7 @@
 import { ChangeDetectionStrategy, Component, OnDestroy, OnInit, ViewEncapsulation, computed, signal } from '@angular/core';
+import { buildStructuredCommandMenu, COMMAND_MENU_SORT_OPTIONS, type CommandMenuSortBy } from './command-menu.fixture'; // usage: include
 import type {
+  EmrMenuCheckedChange,
   AddressFieldIntent,
   AddressFieldViewModel,
   AnnotationLayerRecord,
@@ -1274,7 +1276,10 @@ const PREVIEW_THEME_VARIABLES = [
           (blurred)="emitPreviewEvent('blurred')"
           label="Encounter actions"
           triggerIcon="more-vertical"
-          [items]="encounterMenuItems"
+          [items]="encounterMenuEntries()"
+          [openSubmenuId]="commandMenuOpenSubmenuId()"
+          (checkedChange)="onCommandMenuCheckedChange($event)"
+          (openSubmenuIdChange)="emitPreviewEvent('openSubmenuIdChange', $event)"
           [variant]="menuVariant()"
           [size]="menuSize()"
           [align]="menuAlign()"
@@ -1293,7 +1298,10 @@ const PREVIEW_THEME_VARIABLES = [
           (focused)="emitPreviewEvent('focused')"
           (blurred)="emitPreviewEvent('blurred')"
           label="Sign encounter"
-          [items]="signMenuItems"
+          [items]="signMenuEntries()"
+          [openSubmenuId]="commandMenuOpenSubmenuId()"
+          (checkedChange)="onCommandMenuCheckedChange($event)"
+          (openSubmenuIdChange)="emitPreviewEvent('openSubmenuIdChange', $event)"
           [variant]="splitVariant()"
           [size]="splitSize()"
           [align]="splitAlign()"
@@ -3162,6 +3170,18 @@ export class PreviewAppComponent implements OnInit, OnDestroy {
     { id: 'draft', label: 'Save unsigned draft', dividerBefore: true, icon: 'pen' },
     { id: 'external-review', label: 'Send for external review', disabled: true, tone: 'danger' },
   ];
+  /** Shared structured fixture state for Menu and Split Button; the host accepts every checked request. */
+  readonly commandMenuStructured = signal(false);
+  readonly commandMenuShowInactive = signal(false);
+  readonly commandMenuSortBy = signal<CommandMenuSortBy>('sort-date');
+  readonly commandMenuOpenSubmenuId = signal<string | null | undefined>(undefined);
+  /** Test hook: when the parent posts `refuseCheckedChange: true`, checked requests are reported but not applied. */
+  readonly commandMenuRefuseChecked = signal(false);
+  private readonly structuredCommandMenu = computed(() =>
+    buildStructuredCommandMenu({ showInactive: this.commandMenuShowInactive(), sortBy: this.commandMenuSortBy() }),
+  );
+  readonly encounterMenuEntries = computed(() => (this.commandMenuStructured() ? this.structuredCommandMenu() : this.encounterMenuItems));
+  readonly signMenuEntries = computed(() => (this.commandMenuStructured() ? this.structuredCommandMenu() : this.signMenuItems));
   readonly splitControlId = signal('parity-split-button-angular');
   readonly splitAccessibleLabel = signal<string | undefined>(undefined);
   readonly splitOpen = signal<boolean | undefined>(undefined);
@@ -6433,6 +6453,28 @@ export class PreviewAppComponent implements OnInit, OnDestroy {
     }
   }
 
+  onCommandMenuCheckedChange(change: EmrMenuCheckedChange): void {
+    this.emitPreviewEvent('checkedChange', change);
+    // A host can refuse a toggle; the menu then keeps the row unchanged.
+    if (this.commandMenuRefuseChecked()) return;
+    if (change.kind === 'checkbox') {
+      this.commandMenuShowInactive.set(change.checked);
+      this.emitState({ showInactive: change.checked });
+    } else if ((COMMAND_MENU_SORT_OPTIONS as readonly string[]).includes(change.value)) {
+      this.commandMenuSortBy.set(change.value as CommandMenuSortBy);
+      this.emitState({ sortBy: change.value });
+    }
+  }
+
+  private applyCommandMenuState(s: Record<string, unknown>): void {
+    if (typeof s['structured'] === 'boolean') this.commandMenuStructured.set(s['structured']);
+    this.commandMenuRefuseChecked.set(s['refuseCheckedChange'] === true);
+    if (typeof s['showInactive'] === 'boolean') this.commandMenuShowInactive.set(s['showInactive']);
+    if (COMMAND_MENU_SORT_OPTIONS.find(option => option === s['sortBy'])) this.commandMenuSortBy.set(s['sortBy'] as CommandMenuSortBy);
+    const openSubmenuId = s['openSubmenuId'];
+    this.commandMenuOpenSubmenuId.set(typeof openSubmenuId === 'string' || openSubmenuId === null ? openSubmenuId : undefined);
+  }
+
   emitState(patch: Record<string, unknown>): void {
     if (window.parent && window.parent !== window) {
       window.parent.postMessage({ type: 'emr-preview-state', selector: this.selector(), state: patch }, '*');
@@ -7846,6 +7888,7 @@ export class PreviewAppComponent implements OnInit, OnDestroy {
       if (s['align'] === 'start' || s['align'] === 'end') this.menuAlign.set(s['align']);
       if (typeof s['readOnly'] === 'boolean') this.menuReadOnly.set(s['readOnly']);
       if (typeof s['disabled'] === 'boolean') this.menuDisabled.set(s['disabled']);
+      this.applyCommandMenuState(s);
     } else if (sel === 'emr-split-button') {
       this.splitControlId.set(typeof s['controlId'] === 'string' ? s['controlId'] : 'parity-split-button-angular');
       this.splitAccessibleLabel.set(typeof s['menuLabel'] === 'string' ? s['menuLabel'] : undefined);
@@ -7859,6 +7902,7 @@ export class PreviewAppComponent implements OnInit, OnDestroy {
       if (typeof s['loading'] === 'boolean') this.splitLoading.set(s['loading']);
       if (typeof s['readOnly'] === 'boolean') this.splitReadOnly.set(s['readOnly']);
       if (typeof s['disabled'] === 'boolean') this.splitDisabled.set(s['disabled']);
+      this.applyCommandMenuState(s);
     } else if (sel === 'emr-accordion') {
       if (Array.isArray(s['expandedIds'])) this.accordionExpandedIds.set(s['expandedIds'].map(String));
       if (typeof s['multiple'] === 'boolean') this.accordionMultiple.set(s['multiple']);

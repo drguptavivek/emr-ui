@@ -2568,8 +2568,8 @@ export const EMR_CATALOG: readonly EmrCatalogEntry[] = [
     file: 'primitives/emr-wave2-navigation.component.ts',
     kind: 'component',
     status: 'stable',
-    summary: 'Accessible action menu button (label, triggerIcon, variant, size, align, defaultOpen, readOnly) opening a floating role="menu" surface with monochrome icons, dividers, shortcuts, danger tone, typeahead, Arrow/Home/End/Escape focus return, and outside dismissal.',
-    stories: ['foundations-wave2-primitives--navigation-and-actions'],
+    summary: 'Accessible action menu button (label, triggerIcon, variant, size, align, defaultOpen, readOnly) opening a floating role="menu" surface with monochrome icons, dividers, shortcuts, danger tone, typeahead, Arrow/Home/End/Escape focus return, and outside dismissal. Structured items add labelled groups, host-owned checkbox and radio rows (checkedChange, menu stays open) and one submenu level (optionally controlled openSubmenuId + openSubmenuIdChange) that flies out beside the panel or drills in at narrow widths and on Expo.',
+    stories: ['foundations-wave2-primitives--navigation-and-actions', 'foundations-wave2-primitives--structured-command-menu'],
     dependsOn: [],
   },
   {
@@ -2580,8 +2580,8 @@ export const EMR_CATALOG: readonly EmrCatalogEntry[] = [
     file: 'primitives/emr-wave2-navigation.component.ts',
     kind: 'component',
     status: 'stable',
-    summary: 'Primary action button (primary/secondary/outline/danger, sm/md/lg, loading, readOnly) paired with an attached 44px menu toggle opening a keyboard-navigable role="menu" with icons, descriptions, shortcuts, and outside dismissal.',
-    stories: ['foundations-wave2-primitives--navigation-and-actions'],
+    summary: 'Primary action button (primary/secondary/outline/danger, sm/md/lg, loading, readOnly) paired with an attached 44px menu toggle opening a keyboard-navigable role="menu" with icons, descriptions, shortcuts, and outside dismissal. Accepts the same structured items as EmrMenu: groups, host-owned checkbox/radio rows (checkedChange) and one submenu level (openSubmenuId + openSubmenuIdChange).',
+    stories: ['foundations-wave2-primitives--navigation-and-actions', 'foundations-wave2-primitives--structured-command-menu'],
     dependsOn: [],
   },
   {

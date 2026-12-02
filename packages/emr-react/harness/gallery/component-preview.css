@@ -85,10 +85,10 @@
   outline-offset: -2px;
 }
 
-:is([data-emr-preview="emr-menu"], [data-emr-preview="emr-split-button"]) [role="menuitem"],
+:is([data-emr-preview="emr-menu"], [data-emr-preview="emr-split-button"]) :is([role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"]),
 [data-emr-preview="emr-menu"] emr-menu::part(menu-item),
 [data-emr-preview="emr-split-button"] emr-split-button::part(menu-item),
-:is([data-emr-preview="emr-menu"], [data-emr-preview="emr-split-button"]) [role="menuitem"] [dir] {
+:is([data-emr-preview="emr-menu"], [data-emr-preview="emr-split-button"]) :is([role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"]) [dir] {
   font: var(--emr-weight-medium) var(--emr-text-sm)/1.4 var(--emr-font-family);
 }
 .preview-stage[data-emr-preview] {

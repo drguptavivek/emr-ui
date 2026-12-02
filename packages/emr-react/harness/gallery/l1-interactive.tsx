@@ -2,8 +2,9 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
-import { AsyncSearchController, hierarchySearchOptions, type AsyncSearchState, type EmrOption, type HierarchyNode, type TimeAxisViewModel } from '@drguptavivek/emr-controller';
-import { EmrLikert, EmrSearchSelect, EmrStageStepper, EmrTabs, EmrTimeAxis, EmrVas } from '../../src';
+import { AsyncSearchController, hierarchySearchOptions, type AsyncSearchState, type EmrMenuCheckedChange, type EmrOption, type HierarchyNode, type TimeAxisViewModel } from '@drguptavivek/emr-controller';
+import { EmrLikert, EmrMenu, EmrSearchSelect, EmrSplitButton, EmrStageStepper, EmrTabs, EmrTimeAxis, EmrVas } from '../../src';
+import { buildStructuredCommandMenu, type CommandMenuState } from '../fixtures/command-menu';
 import type { GallerySection } from './types';
 
 const TABS: EmrOption[] = [
@@ -143,7 +144,24 @@ function TimeAxisDemo() {
   );
 }
 
+/** Structured Menu and Split Button with host-owned checked state, so Expo Go can exercise every row kind. */
+function StructuredMenuDemo() {
+  const [state, setState] = useState<CommandMenuState>({ showInactive: false, sortBy: 'sort-date' });
+  const items = buildStructuredCommandMenu(state);
+  const accept = (change: EmrMenuCheckedChange) =>
+    setState(prev => change.kind === 'checkbox'
+      ? { ...prev, showInactive: change.checked }
+      : { ...prev, sortBy: change.value as CommandMenuState['sortBy'] });
+  return (
+    <View style={{ gap: 16, alignItems: 'flex-start' }}>
+      <EmrMenu label="Encounter actions" triggerIcon="more-vertical" items={items} onCheckedChange={accept} />
+      <EmrSplitButton label="Sign encounter" items={items} onCheckedChange={accept} />
+    </View>
+  );
+}
+
 export const gallery: GallerySection[] = [
+  { id: 'menu-structured', title: 'Menu: structured', render: () => <StructuredMenuDemo /> },
   { id: 'tabs', title: 'EmrTabs', render: () => <TabsDemo /> },
   { id: 'search-select', title: 'EmrSearchSelect', render: () => <SearchDemo /> },
   { id: 'hierarchy-search-select', title: 'EmrSearchSelect — hierarchical catalogue', render: () => <HierarchySearchDemo /> },

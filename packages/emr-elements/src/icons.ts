@@ -215,3 +215,52 @@ export function renderEmrSvgIcon(name: EmrLitIconName | string, size = 18): SVGT
 
   return svg`<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${inner}</svg>`;
 }
+
+/** Narrow a model icon name to a Lit icon; null for names without a glyph. */
+export function asLitIcon(name: string | undefined): EmrLitIconName | null {
+  switch (name) {
+    case 'calendar':
+    case 'clock':
+    case 'eye':
+    case 'eye-off':
+    case 'lock':
+    case 'unlock':
+    case 'plus':
+    case 'minus':
+    case 'check':
+    case 'close':
+    case 'chevron-down':
+    case 'chevron-up':
+    case 'chevron-left':
+    case 'chevron-right':
+    case 'search':
+    case 'warning':
+    case 'info':
+    case 'danger':
+    case 'trash':
+    case 'undo':
+    case 'upload':
+    case 'download':
+    case 'camera':
+    case 'scanner':
+    case 'mic':
+    case 'phone':
+    case 'file':
+    case 'user':
+    case 'pen':
+    case 'copy':
+    case 'more-vertical':
+    case 'more-horizontal':
+    case 'star':
+    case 'maximize':
+    case 'minimize':
+    case 'crop':
+    case 'rotate-ccw':
+    case 'rotate-cw':
+    case 'flip-h':
+    case 'flip-v':
+      return name;
+    default:
+      return null;
+  }
+}

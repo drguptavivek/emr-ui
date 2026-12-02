@@ -3,6 +3,17 @@
  * so `.tsx` component modules maintain type-only controller imports per architecture.spec.ts.
  */
 import {
+  EMR_MENU_SUBMENU_HOVER_DELAY_MS,
+  emrMenuLevelHasIndicator,
+  findEmrMenuSubmenu,
+  findEmrMenuTypeaheadId,
+  getEmrMenuEntryKind,
+  getEmrMenuHorizontalIntent,
+  getEmrMenuLevel,
+  getEmrMenuRows,
+  getEmrSubmenuPlacement,
+  moveEmrMenuFocusId,
+  resolveEmrMenuActivation,
   addTagValues,
   applyInputMask,
   applyOtpSlotEdit,
@@ -165,6 +176,17 @@ import {
 } from '@drguptavivek/emr-controller';
 
 export {
+  EMR_MENU_SUBMENU_HOVER_DELAY_MS,
+  emrMenuLevelHasIndicator,
+  findEmrMenuSubmenu,
+  findEmrMenuTypeaheadId,
+  getEmrMenuEntryKind,
+  getEmrMenuHorizontalIntent,
+  getEmrMenuLevel,
+  getEmrMenuRows,
+  getEmrSubmenuPlacement,
+  moveEmrMenuFocusId,
+  resolveEmrMenuActivation,
   addTagValues,
   applyInputMask,
   applyOtpSlotEdit,

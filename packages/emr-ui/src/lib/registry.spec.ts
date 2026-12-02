@@ -228,6 +228,7 @@ describe('EMR shadcn-compatible component registry & CLI', () => {
       'icons.ts',
       'l1-button-form-action.ts',
       'l1-icon-glyphs.generated.ts',
+      'l1-menu-structure.ts',
       'l1-primitives-extra.ts',
       'l1-primitives-wave2.ts',
       'l1-primitives.ts',

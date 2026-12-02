@@ -3,6 +3,7 @@ import { mkdir } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { chromium, expect } from '@playwright/test';
+import { proxyAngularPreview } from './angular-preview-proxy.mjs';
 
 // Copy Button audit: real clipboard success/failure, event ordering, feedback timing and stable geometry
 // in React Web, Lit and Angular at 1440 and 390 in both themes. Needs `pnpm site` (:3300) and `pnpm preview:angular` (:4200).
@@ -59,6 +60,7 @@ async function auditAt(width, theme, { timing }) {
     permissions: ['clipboard-read', 'clipboard-write'],
   });
   const page = await context.newPage();
+  await proxyAngularPreview(page);
   await page.addInitScript(config => localStorage.setItem('emr-gallery-theme:v1', JSON.stringify(config)), { scheme: theme });
   const caseName = width + '-' + theme;
   const results = {};

@@ -1719,6 +1719,18 @@ export class EmrStatTileComponent {
 
 **Purpose** — Renders a trigger button (`label`, `triggerIcon`, `variant`, `size`, `align`, `defaultOpen`, `readOnly`) and floating `role="menu"` list supporting `role="menuitem"` buttons with monochrome SVG icons, descriptions, dividers, keyboard shortcuts, danger tone, typeahead, Arrow/Home/End roving focus, outside pointerdown dismissal, and Escape focus return.
 
+**Structured items** — `items` accepts `readonly EmrMenuEntry[]`; a flat `EmrMenuItem[]` (no `kind`) renders exactly as before. Entries can be:
+- `{ kind: 'group', label, labelHidden?, items }`: a labelled `role="group"`; the label is not focusable and typeahead ignores it.
+- `{ kind: 'checkbox', checked }`: a `menuitemcheckbox` row whose `checked` is host-owned.
+- `{ kind: 'radio-group', label, value, options }`: `menuitemradio` rows; the host owns `value`.
+- `{ kind: 'submenu', items }`: one level only (the type forbids deeper nesting). It flies out beside the panel, or drills in (with a "Back, <label>" row) when neither side fits, at 390px, and always on Expo.
+
+`dividerBefore` works on any entry. **Every `id` (entries, groups, radio groups and radio options) must be unique across the tree**; rows are addressed by id, and the renderer does not validate this.
+
+**Close on select** — Action rows close the menu (`openChange(false)`, then `itemSelected`) and return focus to the trigger after the host accepts. Checkbox and radio rows emit `checkedChange` (`{ kind: 'checkbox', id, checked }` or `{ kind: 'radio', groupId, value }`), stay open and keep focus. An already-checked radio emits nothing. The renderer never flips state locally, so a refused request leaves the row unchanged.
+
+**Submenu ownership** — Uncontrolled by default. Pass `openSubmenuId` (`string | null`) to own it and handle `openSubmenuIdChange` requests (Right/Left, Enter/Space, hover 150ms, Escape, the back row). A root close request leaves the submenu alone. Only after the host accepts the root close does the renderer reset it and emit `openSubmenuIdChange(null)` once.
+
 **Depends on** — L0 tokens and `@drguptavivek/emr-controller` menu helpers
 
 ---
@@ -1729,6 +1741,8 @@ export class EmrStatTileComponent {
 **Need** — Clinical commit actions (`Sign Encounter` + `▾` *Sign & Lock / Request Co-sign / Save Draft*) need a primary action paired with an adjacent secondary action menu.
 
 **Purpose** — Combines a primary action button (`clicked`, `primary`/`secondary`/`outline`/`danger`, `size`, `loading`, `readOnly`) with an attached `>= 44px` menu toggle opening a keyboard-accessible `role="menu"` (`itemSelected` with `EmrMenuItem`, icons, descriptions, shortcuts, dividers).
+
+**Structured items** — Same `EmrMenuEntry` union, `checkedChange`, `openSubmenuId` / `openSubmenuIdChange` and close-on-select rules as `EmrMenu`. `loading`, `disabled` and `readOnly` block every menu request. The primary segment's `clicked` emits no menu events.
 
 **Depends on** — L0 tokens and `@drguptavivek/emr-controller` menu/split-button helpers
 

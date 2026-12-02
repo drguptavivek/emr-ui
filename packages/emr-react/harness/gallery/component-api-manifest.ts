@@ -10886,9 +10886,15 @@ export const EMR_COMPONENT_API: Readonly<Record<string, ComponentApiDoc>> = {
       },
       {
         "name": "items",
-        "type": "readonly EmrMenuItem[]",
+        "type": "readonly EmrMenuEntry[]",
         "required": false,
         "defaultValue": "[]"
+      },
+      {
+        "name": "openSubmenuId",
+        "type": "string | null | undefined",
+        "required": false,
+        "defaultValue": "undefined"
       },
       {
         "name": "variant",
@@ -10949,6 +10955,14 @@ export const EMR_COMPONENT_API: Readonly<Record<string, ComponentApiDoc>> = {
         "type": "boolean"
       },
       {
+        "name": "checkedChange",
+        "type": "EmrMenuCheckedChange"
+      },
+      {
+        "name": "openSubmenuIdChange",
+        "type": "string | null"
+      },
+      {
         "name": "focused",
         "type": "void"
       },
@@ -10978,9 +10992,15 @@ export const EMR_COMPONENT_API: Readonly<Record<string, ComponentApiDoc>> = {
       },
       {
         "name": "items",
-        "type": "readonly EmrMenuItem[]",
+        "type": "readonly EmrMenuEntry[]",
         "required": false,
         "defaultValue": "[]"
+      },
+      {
+        "name": "openSubmenuId",
+        "type": "string | null | undefined",
+        "required": false,
+        "defaultValue": "undefined"
       },
       {
         "name": "variant",
@@ -11043,6 +11063,14 @@ export const EMR_COMPONENT_API: Readonly<Record<string, ComponentApiDoc>> = {
       {
         "name": "openChange",
         "type": "boolean"
+      },
+      {
+        "name": "checkedChange",
+        "type": "EmrMenuCheckedChange"
+      },
+      {
+        "name": "openSubmenuIdChange",
+        "type": "string | null"
       },
       {
         "name": "focused",

@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { getEmrMenuPlacement as controllerMenuPlacement } from '@drguptavivek/emr-controller';
+import * as controller from '@drguptavivek/emr-controller';
+import { getEmrMenuPlacement as controllerMenuPlacement, type EmrMenuEntry } from '@drguptavivek/emr-controller';
+import * as wave2Logic from './emr-wave2.logic';
 import {
   DEFAULT_ASPECT_PRESETS,
   DEFAULT_CLINICAL_COLOR_SWATCHES,
@@ -648,5 +650,92 @@ describe('Wave 2 L1 & L2 component contracts & upgrades', () => {
     expect(navSrc).toContain('role="alert"');
     expect(navSrc).toContain('role="status"');
     expect(navSrc).toContain('DestroyRef');
+  });
+
+  it('mirrors the structured menu helpers exactly and exposes the structured Menu / Split Button contract', () => {
+    const structured = (showInactive = false, sortBy = 'sort-date'): readonly EmrMenuEntry[] => [
+      { kind: 'group', id: 'grp-document', label: 'Document', items: [
+        { id: 'print-rx', label: 'Print prescription', shortcut: '⌘P', icon: 'copy' },
+        { kind: 'submenu', id: 'export', label: 'Export', icon: 'download', items: [
+          { id: 'export-fhir', label: 'FHIR Bundle' },
+          { id: 'export-pdf', label: 'PDF summary' },
+          { id: 'export-ccda', label: 'C-CDA document', disabled: true },
+        ] },
+      ] },
+      { kind: 'group', id: 'grp-view', label: 'View', dividerBefore: true, items: [
+        { kind: 'checkbox', id: 'show-inactive', label: 'Show inactive medications', checked: showInactive },
+      ] },
+      { kind: 'radio-group', id: 'sort', label: 'Sort by', value: sortBy, options: [
+        { id: 'sort-date', label: 'Date recorded' },
+        { id: 'sort-name', label: 'Name' },
+        { id: 'sort-status', label: 'Status' },
+      ] },
+      { id: 'strike-out', label: 'Mark entered-in-error', dividerBefore: true, tone: 'danger', icon: 'warning' },
+      { id: 'share', label: 'Send to patient portal', disabled: true },
+    ];
+    const ng = wave2Logic;
+    const c = controller;
+    expect(ng.EMR_MENU_SUBMENU_HOVER_DELAY_MS).toBe(c.EMR_MENU_SUBMENU_HOVER_DELAY_MS);
+    for (const items of [structured(), structured(true, 'sort-status'), [{ id: 'a', label: 'A' }, { id: 'b', label: 'B', disabled: true }]]) {
+      expect(items.map(ng.getEmrMenuEntryKind)).toEqual(items.map(c.getEmrMenuEntryKind));
+      const rows = ng.getEmrMenuRows(items);
+      expect(rows).toEqual(c.getEmrMenuRows(items));
+      expect(ng.emrMenuLevelHasIndicator(items)).toBe(c.emrMenuLevelHasIndicator(items));
+      for (const id of [null, 'export', 'nope', 'print-rx']) {
+        expect(ng.findEmrMenuSubmenu(items, id)).toEqual(c.findEmrMenuSubmenu(items, id));
+        expect(ng.getEmrMenuLevel(items, id)).toEqual(c.getEmrMenuLevel(items, id));
+      }
+      for (const current of [null, ...rows.map(row => row.id)]) {
+        for (const key of ['ArrowUp', 'ArrowDown', 'Home', 'End'] as const) {
+          expect(ng.moveEmrMenuFocusId(rows, current, key)).toBe(c.moveEmrMenuFocusId(rows, current, key));
+        }
+        for (const query of ['s', 'p', 'm', 'D', '']) {
+          expect(ng.findEmrMenuTypeaheadId(rows, query, current)).toBe(c.findEmrMenuTypeaheadId(rows, query, current));
+        }
+      }
+      for (const rowId of ['print-rx', 'export', 'export-pdf', 'export-ccda', 'show-inactive', 'sort-date', 'sort-name', 'share', 'missing', 'a']) {
+        for (const gate of [{}, { disabled: true }, { readOnly: true }, { loading: true }]) {
+          expect(ng.resolveEmrMenuActivation(items, rowId, gate)).toEqual(c.resolveEmrMenuActivation(items, rowId, gate));
+        }
+      }
+    }
+    for (const key of ['ArrowRight', 'ArrowLeft', 'ArrowDown']) {
+      for (const rtl of [false, true]) {
+        expect(ng.getEmrMenuHorizontalIntent(key, rtl)).toBe(c.getEmrMenuHorizontalIntent(key, rtl));
+      }
+    }
+    const base = {
+      anchor: { top: 120, bottom: 164 },
+      rootPanel: { left: 100, right: 340 },
+      viewportWidth: 1440,
+      viewportHeight: 900,
+      panelWidth: 180,
+      panelHeight: 150,
+    };
+    for (const placement of [
+      base,
+      { ...base, panelWidth: 400 },
+      { ...base, rootPanel: { left: 1000, right: 1240 } },
+      { ...base, viewportWidth: 390, rootPanel: { left: 16, right: 256 } },
+      { ...base, rtl: true },
+      { ...base, rtl: true, rootPanel: { left: 400, right: 640 } },
+      { ...base, anchor: { top: 860, bottom: 904 } },
+      { ...base, panelHeight: 2000 },
+    ]) {
+      expect(ng.getEmrSubmenuPlacement(placement)).toEqual(c.getEmrSubmenuPlacement(placement));
+    }
+
+    const navSrc = readLib('primitives/emr-wave2-navigation.component.ts');
+    expect(navSrc.match(/readonly openSubmenuId = input<string \| null \| undefined>\(undefined\);/g)).toHaveLength(2);
+    expect(navSrc.match(/readonly checkedChange = output<EmrMenuCheckedChange>\(\);/g)).toHaveLength(2);
+    expect(navSrc.match(/readonly openSubmenuIdChange = output<string \| null>\(\);/g)).toHaveLength(2);
+    expect(navSrc.match(/readonly items = input<readonly EmrMenuEntry\[\]>\(\[\]\);/g)).toHaveLength(2);
+    expect(navSrc).toContain("selector: '[emrMenuRows]'");
+    expect(navSrc).toContain('role="group"');
+    expect(navSrc).toContain("'menuitemcheckbox'");
+    expect(navSrc).toContain("'menuitemradio'");
+    expect(navSrc).toContain("'Back, ' + back.label");
+    expect(publicApi).not.toContain('MenuLevelRows');
+    expect(readLib('primitives/emr-wave2.logic.ts')).not.toMatch(/^import \{[^}]*\} from '@drguptavivek\/emr-controller'/m);
   });
 });

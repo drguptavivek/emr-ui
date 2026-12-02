@@ -14,6 +14,7 @@ import {
   type EmrImageCropTransform,
   type EmrImageItem,
   type EmrImageViewportState,
+  type EmrMenuCheckedChange,
   type EmrMenuItem,
   type EmrOption,
   type EmrSliderMark,
@@ -51,6 +52,7 @@ import {
   EmrTreeSelect,
   EmrTreeView,
 } from '../../../src';
+import { buildStructuredCommandMenu, type CommandMenuSortBy } from '../../fixtures/command-menu'; // usage: include
 import { LitElementHost } from './lit-element-host';
 import { defineParityEntry, type ParityEntry } from './types';
 
@@ -151,6 +153,14 @@ const ENCOUNTER_MENU_ITEMS: readonly EmrMenuItem[] = [
   { id: 'strike-out', label: 'Mark entered-in-error', dividerBefore: true, tone: 'danger', icon: 'warning' },
   { id: 'share', label: 'Send to patient portal', disabled: true },
 ];
+
+/** The gallery host accepts every structured menu toggle by writing it back into shared state. */
+function acceptCommandMenuCheck<T extends { showInactive: boolean; sortBy: CommandMenuSortBy }>(prev: T, change: unknown): T {
+  const request = change as EmrMenuCheckedChange | null;
+  if (request?.kind === 'checkbox' && request.id === 'show-inactive') return { ...prev, showInactive: request.checked };
+  if (request?.kind === 'radio' && request.groupId === 'sort') return { ...prev, sortBy: request.value as CommandMenuSortBy };
+  return prev;
+}
 
 const SLIDER_MARKS: readonly EmrSliderMark[] = [
   { value: 0, label: '0%' },
@@ -1535,6 +1545,9 @@ export const PARITY_ENTRIES_L1_L2_WAVE2: readonly ParityEntry[] = [
     align: 'start' | 'end';
     readOnly: boolean;
     disabled: boolean;
+    structured: boolean;
+    showInactive: boolean;
+    sortBy: CommandMenuSortBy;
     lastAction: string;
   }>({
     selector: 'emr-menu',
@@ -1544,6 +1557,9 @@ export const PARITY_ENTRIES_L1_L2_WAVE2: readonly ParityEntry[] = [
       align: 'start',
       readOnly: false,
       disabled: false,
+      structured: false,
+      showInactive: false,
+      sortBy: 'sort-date',
       lastAction: 'none',
     }),
     renderReact: ({ state, readOnly, update }) => (
@@ -1551,7 +1567,7 @@ export const PARITY_ENTRIES_L1_L2_WAVE2: readonly ParityEntry[] = [
         controlId="parity-menu-react"
         label="Encounter actions"
         triggerIcon="more-vertical"
-        items={ENCOUNTER_MENU_ITEMS}
+        items={state.structured ? buildStructuredCommandMenu(state) : ENCOUNTER_MENU_ITEMS}
         variant={state.variant}
         size={state.size}
         align={state.align}
@@ -1563,6 +1579,10 @@ export const PARITY_ENTRIES_L1_L2_WAVE2: readonly ParityEntry[] = [
         onItemSelected={(item) =>
           update('react', 'onItemSelected', item, (prev) => ({ ...prev, lastAction: item.id }))
         }
+        onCheckedChange={(change) =>
+          update('react', 'onCheckedChange', change, (prev) => acceptCommandMenuCheck(prev, change))
+        }
+        onOpenSubmenuIdChange={(id) => update('react', 'onOpenSubmenuIdChange', id)}
       />
     ),
     renderLit: ({ state, readOnly, update }) => (
@@ -1572,7 +1592,7 @@ export const PARITY_ENTRIES_L1_L2_WAVE2: readonly ParityEntry[] = [
           controlId: 'parity-menu-lit',
           label: 'Encounter actions',
           triggerIcon: 'more-vertical',
-          items: ENCOUNTER_MENU_ITEMS,
+          items: state.structured ? buildStructuredCommandMenu(state) : ENCOUNTER_MENU_ITEMS,
           variant: state.variant,
           size: state.size,
           align: state.align,
@@ -1583,6 +1603,9 @@ export const PARITY_ENTRIES_L1_L2_WAVE2: readonly ParityEntry[] = [
           openChange: (open) => update('lit', 'openChange', open),
           focused: () => update('lit', 'focused', undefined),
           blurred: () => update('lit', 'blurred', undefined),
+          checkedChange: (change) =>
+            update('lit', 'checkedChange', change, (prev) => acceptCommandMenuCheck(prev, change)),
+          openSubmenuIdChange: (id) => update('lit', 'openSubmenuIdChange', id),
           itemSelected: (item) =>
             update('lit', 'itemSelected', item, (prev) => ({
               ...prev,
@@ -1603,6 +1626,9 @@ export const PARITY_ENTRIES_L1_L2_WAVE2: readonly ParityEntry[] = [
     loading: boolean;
     readOnly: boolean;
     disabled: boolean;
+    structured: boolean;
+    showInactive: boolean;
+    sortBy: CommandMenuSortBy;
     lastCommit: string;
   }>({
     selector: 'emr-split-button',
@@ -1613,13 +1639,16 @@ export const PARITY_ENTRIES_L1_L2_WAVE2: readonly ParityEntry[] = [
       loading: false,
       readOnly: false,
       disabled: false,
+      structured: false,
+      showInactive: false,
+      sortBy: 'sort-date',
       lastCommit: 'none',
     }),
     renderReact: ({ state, readOnly, update }) => (
       <EmrSplitButton
         controlId="parity-split-button-react"
         label="Sign encounter"
-        items={SIGN_MENU_ITEMS}
+        items={state.structured ? buildStructuredCommandMenu(state) : SIGN_MENU_ITEMS}
         variant={state.variant}
         size={state.size}
         align={state.align}
@@ -1635,6 +1664,10 @@ export const PARITY_ENTRIES_L1_L2_WAVE2: readonly ParityEntry[] = [
         onItemSelected={(item) =>
           update('react', 'onItemSelected', item, (prev) => ({ ...prev, lastCommit: item.id }))
         }
+        onCheckedChange={(change) =>
+          update('react', 'onCheckedChange', change, (prev) => acceptCommandMenuCheck(prev, change))
+        }
+        onOpenSubmenuIdChange={(id) => update('react', 'onOpenSubmenuIdChange', id)}
       />
     ),
     renderLit: ({ state, readOnly, update }) => (
@@ -1643,7 +1676,7 @@ export const PARITY_ENTRIES_L1_L2_WAVE2: readonly ParityEntry[] = [
         props={{
           controlId: 'parity-split-button-lit',
           label: 'Sign encounter',
-          items: SIGN_MENU_ITEMS,
+          items: state.structured ? buildStructuredCommandMenu(state) : SIGN_MENU_ITEMS,
           variant: state.variant,
           size: state.size,
           align: state.align,
@@ -1657,6 +1690,9 @@ export const PARITY_ENTRIES_L1_L2_WAVE2: readonly ParityEntry[] = [
           blurred: () => update('lit', 'blurred', undefined),
           clicked: () =>
             update('lit', 'clicked', 'sign-primary', (prev) => ({ ...prev, lastCommit: 'sign-primary' })),
+          checkedChange: (change) =>
+            update('lit', 'checkedChange', change, (prev) => acceptCommandMenuCheck(prev, change)),
+          openSubmenuIdChange: (id) => update('lit', 'openSubmenuIdChange', id),
           itemSelected: (item) =>
             update('lit', 'itemSelected', item, (prev) => ({
               ...prev,

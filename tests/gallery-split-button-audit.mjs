@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { chromium, expect } from '@playwright/test';
 import axe from 'axe-core';
+import { proxyAngularPreview } from './angular-preview-proxy.mjs';
 
 const baseURL = process.env.EMR_GALLERY_URL ?? 'http://localhost:3300';
 const browser = await chromium.launch();
@@ -53,6 +54,7 @@ function assertStable(before, after, context) {
 
 async function checkViewport(width, scheme) {
   const page = await browser.newPage({ viewport: { width, height: 900 }, colorScheme: scheme });
+  await proxyAngularPreview(page);
   await page.addInitScript(theme => localStorage.setItem('emr-gallery-theme:v1', JSON.stringify({ scheme: theme })), scheme);
   const iframe = page.locator('iframe[title$="Angular preview"]');
   const angularFrame = page.frameLocator('iframe[title$="Angular preview"]');

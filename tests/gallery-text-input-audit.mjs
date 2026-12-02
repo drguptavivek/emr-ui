@@ -2,6 +2,7 @@ import { mkdir } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { chromium, expect } from '@playwright/test';
+import { proxyAngularPreview } from './angular-preview-proxy.mjs';
 
 // Text Input audit: per-prop and per-event behaviour, accessibility, controlled value, locked gating and stable
 // geometry in React Web, Lit and Angular at 1440 and 390 in both themes.
@@ -67,6 +68,7 @@ function readAppearance(input) {
 async function auditAt(width, theme, { thorough }) {
   const context = await browser.newContext({ viewport: { width, height: 1000 }, reducedMotion: 'reduce' });
   const page = await context.newPage();
+  await proxyAngularPreview(page);
   await page.addInitScript(config => localStorage.setItem('emr-gallery-theme:v1', JSON.stringify(config)), { scheme: theme });
   const caseName = width + '-' + theme;
   const results = {};

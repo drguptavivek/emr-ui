@@ -3,7 +3,7 @@
  * Build after build-component-api.mjs to use the current Angular API in
  * binding examples for components without an Angular preview case.
  */
-import { readdirSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
@@ -21,9 +21,23 @@ const angularFile = join(root, 'examples/angular-preview/preview-app.component.t
 const fixtureFiles = readdirSync(parity)
   .filter((file) => /^entries-.*\.tsx$/.test(file))
   .map((file) => join(parity, file));
+// A relative import marked `// usage: include` shares a fixture module with the excerpt, so a
+// reader sees the data shape (for example a menu item tree) instead of an opaque helper call.
+const INCLUDE_MARKER = /usage:\s*include/;
+function includedFixtureModules(file) {
+  const modules = [];
+  for (const match of readFileSync(file, 'utf8').matchAll(/from\s+'(\.[^']+)';[^\n]*\/\/\s*usage:\s*include/g)) {
+    const resolved = ['.ts', '.tsx'].map((extension) => join(dirname(file), match[1] + extension)).find(existsSync);
+    if (!resolved) throw new Error(`Cannot resolve usage-included module ${match[1]} from ${file}`);
+    modules.push(resolved);
+  }
+  return modules;
+}
+const includedModules = [...new Set([...fixtureFiles, angularFile].flatMap(includedFixtureModules))];
+
 // Bind the fixture files themselves. Imported packages are deliberately left
 // outside the excerpt instead of traversing a renderer's implementation.
-const program = ts.createProgram([...fixtureFiles, angularFile], {
+const program = ts.createProgram([...fixtureFiles, angularFile, ...includedModules], {
   target: ts.ScriptTarget.Latest,
   jsx: ts.JsxEmit.Preserve,
   noLib: true,
@@ -64,7 +78,27 @@ function sourceExcerpt(node) {
   return [first, ...body.map((line) => line.replace(indent, ''))].join('\n');
 }
 
+/** The top-level declaration an import marked `// usage: include` refers to, or undefined. */
+function includedImportDeclaration(declaration) {
+  if (!ts.isImportSpecifier(declaration)) return undefined;
+  const importDeclaration = declaration.parent?.parent?.parent;
+  if (!importDeclaration || !ts.isImportDeclaration(importDeclaration)) return undefined;
+  const source = importDeclaration.getSourceFile();
+  const trailing = ts.getTrailingCommentRanges(source.text, importDeclaration.getEnd()) ?? [];
+  if (!trailing.some((range) => INCLUDE_MARKER.test(source.text.slice(range.pos, range.end)))) return undefined;
+  const specifier = importDeclaration.moduleSpecifier.text;
+  const target = ['.ts', '.tsx'].map((extension) => program.getSourceFile(join(dirname(source.fileName), specifier + extension))).find(Boolean);
+  const name = (declaration.propertyName ?? declaration.name).text;
+  return target?.statements.find((statement) => (
+    ts.isVariableStatement(statement)
+      ? statement.declarationList.declarations.some((item) => item.name.getText() === name)
+      : statement.name?.getText() === name
+  ));
+}
+
 function supportDeclaration(declaration, source, host) {
+  const included = includedImportDeclaration(declaration);
+  if (included) return included;
   if (host && declaration.parent === host && declaration.name) return declaration;
   if (ts.isVariableDeclaration(declaration) && ts.isVariableStatement(declaration.parent?.parent)) {
     const statement = declaration.parent.parent;
@@ -121,7 +155,9 @@ function supportFor(source, roots, explicit = [], host) {
     follow(node);
   }
 
-  included.sort((a, b) => a.node.getStart() - b.node.getStart());
+  // Shared fixture modules first, then this file's declarations in source order.
+  included.sort((a, b) => (a.node.getSourceFile() === source) - (b.node.getSourceFile() === source)
+    || a.node.getStart() - b.node.getStart());
   const external = omitted.length ? `// Further gallery declarations: ${omitted.join(', ')}\n\n` : '';
   const variables = included.filter(({ node }) => !host || node.parent !== host).map(({ excerpt }) => excerpt);
   const members = host && included.filter(({ node }) => node.parent === host).map(({ excerpt }) => excerpt);

@@ -1,4 +1,4 @@
-import { html, css, nothing } from 'lit';
+import { html, css, nothing, type ReactiveController, type ReactiveControllerHost } from 'lit';
 import { property, state } from 'lit/decorators.js';
 import { keyed } from 'lit/directives/keyed.js';
 import { live } from 'lit/directives/live.js';
@@ -11,10 +11,19 @@ import {
   canClearEmrColorPicker,
   canCopyEmrValue,
   canOpenEmrMenu,
+  EMR_MENU_SUBMENU_HOVER_DELAY_MS,
+  emrMenuLevelHasIndicator,
+  findEmrMenuSubmenu,
+  findEmrMenuTypeaheadId,
+  getEmrMenuEntryKind,
+  getEmrMenuHorizontalIntent,
+  getEmrMenuRows,
+  getEmrSubmenuPlacement,
+  moveEmrMenuFocusId,
+  resolveEmrMenuActivation,
   getEmrMenuPlacement,
   canOpenEmrSplitMenu,
   canSelectEmrBreadcrumb,
-  canSelectEmrMenuItem,
   canToggleAccordionItem,
   canTriggerEmrSplitPrimary,
   clampCropRect,
@@ -39,7 +48,6 @@ import {
   editMaskedInputWithCaret,
   extractOtpTypedInput,
   filterOptionsLocally,
-  findEmrMenuTypeaheadIndex,
   findNextEnabledSearchOptionIndex,
   findNextTreeRowIndex,
   findTypeaheadTreeRowIndex,
@@ -65,7 +73,6 @@ import {
   isTagLocked,
   moveAccordionFocusIndex,
   moveColorSwatchFocusIndex,
-  moveEmrMenuFocusIndex,
   normalizeEmrBadgeShape,
   normalizeEmrBadgeSize,
   normalizeEmrBadgeTone,
@@ -138,7 +145,14 @@ import {
   type EmrImageItem,
   type EmrImageViewportState,
   type EmrMaskResult,
+  type EmrMenuCheckedChange,
+  type EmrMenuEntry,
+  type EmrMenuGroup,
   type EmrMenuItem,
+  type EmrMenuRadioGroup,
+  type EmrMenuRow,
+  type EmrMenuSubmenu,
+  type EmrSubmenuPlacement,
   type EmrOption,
   type EmrOptionGroup,
   type EmrScoredOption,
@@ -150,9 +164,10 @@ import {
   type EmrUploadedImageItem,
   type EmrValidationMessage,
 } from '@drguptavivek/emr-controller';
+import { LitMenuStructure, renderLitMenuBackRow, renderLitMenuLevel } from './l1-menu-structure.js';
 import { todayLitCalendarParts } from './calendar.logic.js';
 import { EmrLitElement, defineEmrElement, emrShadowStyles } from './foundations.js';
-import { renderEmrSvgIcon, type EmrLitIconName } from './icons.js';
+import { asLitIcon, renderEmrSvgIcon } from './icons.js';
 
 let l1Wave2IdSeq = 0;
 const nextL1Wave2Id = (prefix: string): string => `${prefix}-${++l1Wave2IdSeq}`;
@@ -1811,6 +1826,44 @@ const l1Wave2Styles = css`
     background: var(--emr-border);
     margin: 4px 0;
   }
+  .menu-group {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .menu-group-label {
+    padding: 6px 12px 4px;
+    color: var(--emr-text-muted);
+    font-size: var(--emr-text-xs);
+    font-weight: 650;
+    line-height: 1.4;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .menu-indicator {
+    width: 16px;
+    height: 16px;
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 2px;
+  }
+  .menu-submenu-chevron {
+    flex: none;
+    display: inline-flex;
+    color: var(--emr-text-muted);
+  }
+  :host(:dir(rtl)) .menu-submenu-chevron,
+  :host(:dir(rtl)) .menu-back-chevron {
+    transform: scaleX(-1);
+  }
+  .menu-item--open:not(:disabled) {
+    background: var(--emr-surface-raised);
+  }
+  .menu-back-label {
+    font-weight: var(--emr-weight-bold);
+  }
   .split-group {
     display: inline-flex;
     align-items: stretch;
@@ -2164,53 +2217,6 @@ function renderOptionBadgeLit(badge: EmrBadge | string | undefined, fallbackTone
   return html`<span class=${`emr-badge emr-badge--sm emr-badge--${presentation.tone}`}>${presentation.text}</span>`;
 }
 
-function asLitIcon(name: string | undefined): EmrLitIconName | null {
-  switch (name) {
-    case 'calendar':
-    case 'clock':
-    case 'eye':
-    case 'eye-off':
-    case 'lock':
-    case 'unlock':
-    case 'plus':
-    case 'minus':
-    case 'check':
-    case 'close':
-    case 'chevron-down':
-    case 'chevron-up':
-    case 'chevron-left':
-    case 'chevron-right':
-    case 'search':
-    case 'warning':
-    case 'info':
-    case 'danger':
-    case 'trash':
-    case 'undo':
-    case 'upload':
-    case 'download':
-    case 'camera':
-    case 'scanner':
-    case 'mic':
-    case 'phone':
-    case 'file':
-    case 'user':
-    case 'pen':
-    case 'copy':
-    case 'more-vertical':
-    case 'more-horizontal':
-    case 'star':
-    case 'maximize':
-    case 'minimize':
-    case 'crop':
-    case 'rotate-ccw':
-    case 'rotate-cw':
-    case 'flip-h':
-    case 'flip-v':
-      return name;
-    default:
-      return null;
-  }
-}
 
 /** 1. EmrToggleGroupElement (`emr-toggle-group`) */
 export class EmrToggleGroupElement extends EmrLitElement {
@@ -6665,7 +6671,6 @@ export class EmrOtpInputElement extends EmrLitElement {
   }
 }
 
-/** 14. EmrMenu (`emr-menu`) */
 function computeLitEmrMenuPlacement(anchor: HTMLElement, panel: HTMLElement, align: 'start' | 'end') {
   const view = anchor.ownerDocument.defaultView;
   return getEmrMenuPlacement({
@@ -6689,7 +6694,15 @@ export class EmrMenu extends EmrLitElement {
   private tabDismissPending = false;
   private pointerDismissTimer: ReturnType<typeof setTimeout> | undefined;
   private restoreFocusOnAcceptedClose = false;
-  private pendingOpenFocusIndex: number | null = null;
+  private pendingOpenFocusId: string | null = null;
+  private readonly structure = new LitMenuStructure(this, {
+    rootOpen: () => this.currentOpen && this.canOpen,
+    gate: () => ({ disabled: this.disabled, readOnly: this.readOnly }),
+    onSelect: item => {
+      this.setOpen(false, true);
+      this.dispatchEvent(new CustomEvent<EmrMenuItem>('itemSelected', { detail: item, bubbles: true, composed: true }));
+    },
+  });
 
   @property({ type: String }) controlId = '';
   @property({ type: String }) label?: string;
@@ -6699,7 +6712,9 @@ export class EmrMenu extends EmrLitElement {
   @property({ type: String }) variant?: 'primary' | 'secondary' | 'outline' | 'ghost';
   @property({ type: String }) triggerVariant?: 'primary' | 'secondary' | 'outline' | 'ghost';
   @property({ type: String }) size: 'sm' | 'md' = 'md';
-  @property({ attribute: false }) items: readonly EmrMenuItem[] = [];
+  @property({ attribute: false }) items: readonly EmrMenuEntry[] = [];
+  /** Controlled submenu id; `undefined` keeps the submenu uncontrolled. */
+  @property({ attribute: false }) openSubmenuId: string | null | undefined = undefined;
   @property({ type: Boolean }) open: boolean | undefined = undefined;
   @property({ type: Boolean }) defaultOpen = false;
   @property({ type: String }) align: 'start' | 'end' = 'start';
@@ -6718,7 +6733,7 @@ export class EmrMenu extends EmrLitElement {
     const path = typeof ev.composedPath === 'function' ? ev.composedPath() : [];
     if (!path.includes(this)) {
       this.restoreFocusOnAcceptedClose = false;
-      this.pendingOpenFocusIndex = null;
+      this.pendingOpenFocusId = null;
       this.pointerDismissPending = true;
       if (this.pointerDismissTimer) clearTimeout(this.pointerDismissTimer);
       this.pointerDismissTimer = setTimeout(() => {
@@ -6760,11 +6775,11 @@ export class EmrMenu extends EmrLitElement {
   protected override updated(): void {
     if (this.currentOpen && this.canOpen) this.updateMenuPlacement();
     else if (this.menuPlacement) this.menuPlacement = null;
-    if (this.pendingOpenFocusIndex !== null && this.currentOpen && this.canOpen) {
-      const index = this.pendingOpenFocusIndex;
-      this.pendingOpenFocusIndex = null;
+    if (this.pendingOpenFocusId !== null && this.currentOpen && this.canOpen) {
+      const rowId = this.pendingOpenFocusId;
+      this.pendingOpenFocusId = null;
       const trigger = this.shadowRoot?.querySelector<HTMLButtonElement>('[data-menu-trigger="true"]');
-      if (trigger && this.shadowRoot?.activeElement === trigger) this.focusItemByIndex(index);
+      if (trigger && this.shadowRoot?.activeElement === trigger) this.focusItemById(rowId);
     }
     if (this.restoreFocusOnAcceptedClose && !(this.currentOpen && this.canOpen)) {
       this.restoreFocusOnAcceptedClose = false;
@@ -6783,7 +6798,7 @@ export class EmrMenu extends EmrLitElement {
   private updateMenuPlacement(): void {
     if (!this.currentOpen || !this.canOpen) return;
     const anchor = this.shadowRoot?.querySelector<HTMLElement>('[data-menu-trigger="true"]');
-    const panel = this.shadowRoot?.querySelector<HTMLElement>('[role="menu"]');
+    const panel = this.shadowRoot?.querySelector<HTMLElement>('.menu-list:not(.menu-list--submenu)');
     if (!anchor || !panel) return;
     const next = computeLitEmrMenuPlacement(anchor, panel, this.align);
     if (
@@ -6794,7 +6809,7 @@ export class EmrMenu extends EmrLitElement {
 
   private setOpen(next: boolean, restoreFocus = false, preservePendingOpenFocus = false): void {
     if (next && !this.canOpen) return;
-    if (next && !preservePendingOpenFocus) this.pendingOpenFocusIndex = null;
+    if (next && !preservePendingOpenFocus) this.pendingOpenFocusId = null;
     if (next) this.restoreFocusOnAcceptedClose = false;
     else if (restoreFocus) this.restoreFocusOnAcceptedClose = true;
     const prev = this.currentOpen;
@@ -6804,10 +6819,9 @@ export class EmrMenu extends EmrLitElement {
     }
   }
 
-  private focusItemByIndex(idx: number): void {
-    if (idx < 0) return;
-    const btn = this.shadowRoot?.querySelector<HTMLButtonElement>(`button[data-item-index="${idx}"]`);
-    btn?.focus();
+  private focusItemById(rowId: string): void {
+    Array.from(this.shadowRoot?.querySelectorAll<HTMLButtonElement>('button[data-item-id]') ?? [])
+      .find(btn => btn.dataset['itemId'] === rowId)?.focus();
   }
 
   private focusTrigger(): void {
@@ -6816,11 +6830,11 @@ export class EmrMenu extends EmrLitElement {
 
   private openAndFocus(edge: 'Home' | 'End'): void {
     this.restoreFocusOnAcceptedClose = false;
-    const targetIdx = moveEmrMenuFocusIndex(this.items, -1, edge);
-    this.pendingOpenFocusIndex = targetIdx >= 0 ? targetIdx : null;
+    const targetId = moveEmrMenuFocusId(getEmrMenuRows(this.items), null, edge);
+    this.pendingOpenFocusId = targetId;
     if (this.currentOpen && this.canOpen) {
-      this.pendingOpenFocusIndex = null;
-      this.focusItemByIndex(targetIdx);
+      this.pendingOpenFocusId = null;
+      if (targetId) this.focusItemById(targetId);
       return;
     }
     this.setOpen(true, false, true);
@@ -6833,6 +6847,24 @@ export class EmrMenu extends EmrLitElement {
     const resolvedVariant = this.variant ?? this.triggerVariant ?? 'outline';
     const triggerIconName = asLitIcon(this.triggerIcon);
     const isOpen = this.currentOpen && this.canOpen;
+    const submenu = isOpen ? this.structure.submenu : null;
+    const drill = this.structure.drill;
+    const flyout = submenu && !drill ? this.structure.placement : null;
+    const submenuPanelId = submenu ? `${id}-sub-${submenu.id}` : null;
+    const onPanelKeydown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        this.setOpen(false, true);
+      } else if (e.key === 'Tab') {
+        this.restoreFocusOnAcceptedClose = false;
+        this.pendingOpenFocusId = null;
+        this.tabDismissPending = true;
+        setTimeout(() => {
+          this.tabDismissPending = false;
+          this.setOpen(false);
+        }, 0);
+      }
+    };
 
     return html`<div
       class="menu-root"
@@ -6845,7 +6877,8 @@ export class EmrMenu extends EmrLitElement {
       @focusout=${(e: FocusEvent) => {
         const next = e.relatedTarget as Node | null;
         if (next && (this.contains(next) || this.shadowRoot?.contains(next))) return;
-        this.pendingOpenFocusIndex = null;
+        if (this.structure.swappingLevel) return;
+        this.pendingOpenFocusId = null;
         if (this.currentOpen) this.restoreFocusOnAcceptedClose = false;
         if (!this.pointerDismissPending && !this.tabDismissPending && this.currentOpen) this.setOpen(false);
         if (this.isFocusedWithin) {
@@ -6899,79 +6932,35 @@ export class EmrMenu extends EmrLitElement {
             role="menu"
             part="menu"
             class=${`menu-list${this.align === 'end' ? ' menu-list--end' : ''}`}
-            aria-labelledby=${`${id}-trigger`}
+            aria-labelledby=${drill ? nothing : `${id}-trigger`}
+            aria-label=${drill && submenu ? submenu.label : nothing}
             style=${this.menuPlacement
               ? `position:fixed;top:${this.menuPlacement.top}px;left:${this.menuPlacement.left}px;width:${this.menuPlacement.width}px;max-height:${this.menuPlacement.maxHeight}px;overflow-y:auto;`
               : nothing}
-            @keydown=${(e: KeyboardEvent) => {
-              if (e.key === 'Escape') {
-                e.preventDefault();
-                this.setOpen(false, true);
-              } else if (e.key === 'Tab') {
-                this.restoreFocusOnAcceptedClose = false;
-                this.pendingOpenFocusIndex = null;
-                this.tabDismissPending = true;
-                setTimeout(() => {
-                  this.tabDismissPending = false;
-                  this.setOpen(false);
-                }, 0);
-              }
-            }}
+            @keydown=${onPanelKeydown}
           >
-            ${this.items.map((item, idx) => {
-              const itemIcon = asLitIcon(item.icon);
-              return html`
-                ${item.dividerBefore ? html`<div class="menu-divider" role="separator"></div>` : nothing}
-                <button
-                  type="button"
-                  role="menuitem"
-                  part="menu-item"
-                  data-item-id=${item.id}
-                  data-item-index=${String(idx)}
-                  tabindex="-1"
-                  class=${`menu-item${item.tone === 'danger' ? ' menu-item--danger' : ''}`}
-                  ?disabled=${item.disabled}
-                  aria-disabled=${item.disabled ? 'true' : nothing}
-                  @keydown=${(e: KeyboardEvent) => {
-                    if (
-                      e.key === 'ArrowDown' ||
-                      e.key === 'ArrowUp' ||
-                      e.key === 'Home' ||
-                      e.key === 'End'
-                    ) {
-                      const nextIdx = moveEmrMenuFocusIndex(this.items, idx, e.key);
-                      if (nextIdx >= 0) {
-                        e.preventDefault();
-                        this.focusItemByIndex(nextIdx);
-                      }
-                      return;
-                    }
-                    if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
-                      const matchIdx = findEmrMenuTypeaheadIndex(this.items, e.key, idx);
-                      if (matchIdx >= 0) {
-                        e.preventDefault();
-                        this.focusItemByIndex(matchIdx);
-                      }
-                    }
-                  }}
-                  @click=${() => {
-                    if (!canSelectEmrMenuItem(item, this.disabled, this.readOnly)) return;
-                    this.setOpen(false, true);
-                    this.dispatchEvent(new CustomEvent<EmrMenuItem>('itemSelected', { detail: item, bubbles: true, composed: true }));
-                  }}
-                >
-                  <span class="menu-item-lead">
-                    ${itemIcon ? html`<span class="menu-item-icon" aria-hidden="true">${renderEmrSvgIcon(itemIcon, 15)}</span>` : nothing}
-                    <span class="row-copy">
-                      <span>${item.label}</span>
-                      ${item.description ? html`<span class="row-desc">${item.description}</span>` : nothing}
-                    </span>
-                  </span>
-                  ${item.shortcut ? html`<kbd class="menu-shortcut" aria-hidden="true">${item.shortcut}</kbd>` : nothing}
-                </button>
-              `;
-            })}
+            ${drill && submenu
+              ? html`${renderLitMenuBackRow(submenu, this.structure, true)}${renderLitMenuLevel(submenu.items, {
+                  panelId: submenuPanelId!, level: 'sub', rowTabIndex: true, openSubmenuId: null, openSubmenuPanelId: null, structure: this.structure,
+                })}`
+              : renderLitMenuLevel(this.items, {
+                  panelId: menuId, level: 'root', rowTabIndex: true, openSubmenuId: submenu?.id ?? null, openSubmenuPanelId: submenuPanelId, structure: this.structure,
+                })}
           </div>`
+        : nothing}
+      ${submenu && flyout?.mode === 'flyout'
+        ? html`<div
+            id=${submenuPanelId!}
+            role="menu"
+            part="menu"
+            class="menu-list menu-list--submenu"
+            aria-labelledby=${`${menuId}-item-${submenu.id}`}
+            style=${`position:fixed;top:${flyout.top}px;left:${flyout.left}px;right:auto;width:${flyout.width}px;max-height:${flyout.maxHeight}px;overflow-y:auto;z-index:10000;`}
+            @keydown=${onPanelKeydown}
+            @pointerenter=${() => this.structure.cancelHover()}
+          >${renderLitMenuLevel(submenu.items, {
+            panelId: submenuPanelId!, level: 'sub', rowTabIndex: true, openSubmenuId: null, openSubmenuPanelId: null, structure: this.structure,
+          })}</div>`
         : nothing}
     </div>`;
   }
@@ -6991,6 +6980,15 @@ export class EmrSplitButton extends EmrLitElement {
   private tabDismissPending = false;
   private dismissTimer: ReturnType<typeof setTimeout> | undefined;
   @state() private localOpen = false;
+  private readonly structure = new LitMenuStructure(this, {
+    rootOpen: () => this.isOpen,
+    gate: () => ({ disabled: this.disabled, readOnly: this.readOnly, loading: this.loading }),
+    onSelect: item => {
+      this.focusToggleAfterClose = true;
+      this.setOpen(false);
+      this.dispatchEvent(new CustomEvent<EmrMenuItem>('itemSelected', { detail: item, bubbles: true, composed: true }));
+    },
+  });
 
   @property({ type: String }) controlId = '';
   @property({ type: String }) label = 'Action';
@@ -6998,7 +6996,9 @@ export class EmrSplitButton extends EmrLitElement {
   @property({ type: String }) variant: 'primary' | 'secondary' | 'outline' | 'danger' = 'primary';
   @property({ type: String }) size: 'sm' | 'md' | 'lg' = 'md';
   @property({ type: String }) align: 'start' | 'end' = 'end';
-  @property({ attribute: false }) items: readonly EmrMenuItem[] = [];
+  @property({ attribute: false }) items: readonly EmrMenuEntry[] = [];
+  /** Controlled submenu id; `undefined` keeps the submenu uncontrolled. */
+  @property({ attribute: false }) openSubmenuId: string | null | undefined = undefined;
   @property({
     converter: {
       fromAttribute: (value: string | null) => value === null ? undefined : value !== 'false',
@@ -7059,7 +7059,8 @@ export class EmrSplitButton extends EmrLitElement {
       this.pendingKeyboardOpenEdge = null;
       this.pendingKeyboardOpenToggle = null;
       if (toggle && this.shadowRoot?.activeElement === toggle) {
-        this.focusItemByIndex(moveEmrMenuFocusIndex(this.items, -1, edge));
+        const targetId = moveEmrMenuFocusId(getEmrMenuRows(this.items), null, edge);
+        if (targetId) this.focusItemById(targetId);
       }
     }
     if (!this.isOpen && this.focusToggleAfterClose) {
@@ -7077,7 +7078,7 @@ export class EmrSplitButton extends EmrLitElement {
   private updateMenuPlacement(): void {
     if (!this.isOpen) return;
     const anchor = this.shadowRoot?.querySelector<HTMLElement>('.split-group');
-    const panel = this.shadowRoot?.querySelector<HTMLElement>('[role="menu"]');
+    const panel = this.shadowRoot?.querySelector<HTMLElement>('.menu-list:not(.menu-list--submenu)');
     if (!anchor || !panel) return;
     const next = computeLitEmrMenuPlacement(anchor, panel, this.align);
     if (
@@ -7128,9 +7129,9 @@ export class EmrSplitButton extends EmrLitElement {
     }
   }
 
-  private focusItemByIndex(idx: number): void {
-    if (idx < 0) return;
-    this.shadowRoot?.querySelector<HTMLButtonElement>(`button[data-item-index="${idx}"]`)?.focus();
+  private focusItemById(rowId: string): void {
+    Array.from(this.shadowRoot?.querySelectorAll<HTMLButtonElement>('button[data-item-id]') ?? [])
+      .find(btn => btn.dataset['itemId'] === rowId)?.focus();
   }
 
   private openAndFocus(edge: 'Home' | 'End'): void {
@@ -7149,6 +7150,26 @@ export class EmrSplitButton extends EmrLitElement {
     const locked = this.disabled || this.loading;
     const sizeCls = this.size === 'sm' ? ' emr-btn--sm' : this.size === 'lg' ? ' emr-btn--lg' : '';
     const isOpen = this.isOpen;
+    const submenu = isOpen ? this.structure.submenu : null;
+    const drill = this.structure.drill;
+    const flyout = submenu && !drill ? this.structure.placement : null;
+    const submenuPanelId = submenu ? `${id}-sub-${submenu.id}` : null;
+    const onPanelKeydown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        this.focusToggleAfterClose = true;
+        this.setOpen(false);
+      } else if (e.key === 'Tab') {
+        this.pendingKeyboardOpenEdge = null;
+        this.pendingKeyboardOpenToggle = null;
+        this.focusToggleAfterClose = false;
+        this.tabDismissPending = true;
+        setTimeout(() => {
+          this.tabDismissPending = false;
+          this.setOpen(false);
+        }, 0);
+      }
+    };
 
     return html`<div
       class="menu-root"
@@ -7161,6 +7182,7 @@ export class EmrSplitButton extends EmrLitElement {
       @focusout=${(e: FocusEvent) => {
         const next = e.relatedTarget as Node | null;
         if (next && (this.contains(next) || this.shadowRoot?.contains(next))) return;
+        if (this.structure.swappingLevel) return;
         this.pendingKeyboardOpenEdge = null;
         this.pendingKeyboardOpenToggle = null;
         if (this.pointerDismissPending) {
@@ -7253,78 +7275,31 @@ export class EmrSplitButton extends EmrLitElement {
             style=${this.menuPlacement
               ? `position:fixed;top:${this.menuPlacement.top}px;left:${this.menuPlacement.left}px;right:auto;width:${this.menuPlacement.width}px;max-height:${this.menuPlacement.maxHeight}px;overflow-y:auto;z-index:70`
               : ''}
-            aria-label=${this.menuLabel || `${this.label} options`}
-            @keydown=${(e: KeyboardEvent) => {
-              if (e.key === 'Escape') {
-                e.preventDefault();
-                this.focusToggleAfterClose = true;
-                this.setOpen(false);
-              } else if (e.key === 'Tab') {
-                this.pendingKeyboardOpenEdge = null;
-                this.pendingKeyboardOpenToggle = null;
-                this.focusToggleAfterClose = false;
-                this.tabDismissPending = true;
-                setTimeout(() => {
-                  this.tabDismissPending = false;
-                  this.setOpen(false);
-                }, 0);
-              }
-            }}
+            aria-label=${drill && submenu ? submenu.label : this.menuLabel || `${this.label} options`}
+            @keydown=${onPanelKeydown}
           >
-            ${this.items.map((item, idx) => {
-              const itemIcon = asLitIcon(item.icon);
-              return html`
-                ${item.dividerBefore ? html`<div class="menu-divider" role="separator"></div>` : nothing}
-                <button
-                  type="button"
-                  role="menuitem"
-                  part="menu-item"
-                  data-item-id=${item.id}
-                  data-item-index=${String(idx)}
-                  class=${`menu-item${item.tone === 'danger' ? ' menu-item--danger' : ''}`}
-                  ?disabled=${item.disabled}
-                  aria-disabled=${item.disabled ? 'true' : nothing}
-                  @keydown=${(e: KeyboardEvent) => {
-                    if (
-                      e.key === 'ArrowDown' ||
-                      e.key === 'ArrowUp' ||
-                      e.key === 'Home' ||
-                      e.key === 'End'
-                    ) {
-                      const nextIdx = moveEmrMenuFocusIndex(this.items, idx, e.key);
-                      if (nextIdx >= 0) {
-                        e.preventDefault();
-                        this.focusItemByIndex(nextIdx);
-                      }
-                      return;
-                    }
-                    if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
-                      const matchIdx = findEmrMenuTypeaheadIndex(this.items, e.key, idx);
-                      if (matchIdx >= 0) {
-                        e.preventDefault();
-                        this.focusItemByIndex(matchIdx);
-                      }
-                    }
-                  }}
-                  @click=${() => {
-                    if (this.loading || !canSelectEmrMenuItem(item, this.disabled, this.readOnly)) return;
-                    this.focusToggleAfterClose = true;
-                    this.setOpen(false);
-                    this.dispatchEvent(new CustomEvent<EmrMenuItem>('itemSelected', { detail: item, bubbles: true, composed: true }));
-                  }}
-                >
-                  <span class="menu-item-lead">
-                    ${itemIcon ? html`<span class="menu-item-icon" aria-hidden="true">${renderEmrSvgIcon(itemIcon, 15)}</span>` : nothing}
-                    <span class="row-copy">
-                      <span>${item.label}</span>
-                      ${item.description ? html`<span class="row-desc">${item.description}</span>` : nothing}
-                    </span>
-                  </span>
-                  ${item.shortcut ? html`<kbd class="menu-shortcut" aria-hidden="true">${item.shortcut}</kbd>` : nothing}
-                </button>
-              `;
-            })}
+            ${drill && submenu
+              ? html`${renderLitMenuBackRow(submenu, this.structure, false)}${renderLitMenuLevel(submenu.items, {
+                  panelId: submenuPanelId!, level: 'sub', rowTabIndex: false, openSubmenuId: null, openSubmenuPanelId: null, structure: this.structure,
+                })}`
+              : renderLitMenuLevel(this.items, {
+                  panelId: menuId, level: 'root', rowTabIndex: false, openSubmenuId: submenu?.id ?? null, openSubmenuPanelId: submenuPanelId, structure: this.structure,
+                })}
           </div>`
+        : nothing}
+      ${submenu && flyout?.mode === 'flyout'
+        ? html`<div
+            id=${submenuPanelId!}
+            role="menu"
+            part="menu"
+            class="menu-list menu-list--submenu"
+            aria-labelledby=${`${menuId}-item-${submenu.id}`}
+            style=${`position:fixed;top:${flyout.top}px;left:${flyout.left}px;right:auto;width:${flyout.width}px;max-height:${flyout.maxHeight}px;overflow-y:auto;z-index:71;`}
+            @keydown=${onPanelKeydown}
+            @pointerenter=${() => this.structure.cancelHover()}
+          >${renderLitMenuLevel(submenu.items, {
+            panelId: submenuPanelId!, level: 'sub', rowTabIndex: false, openSubmenuId: null, openSubmenuPanelId: null, structure: this.structure,
+          })}</div>`
         : nothing}
     </div>`;
   }

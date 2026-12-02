@@ -30,6 +30,8 @@ interface NativeActionMenuProps {
   itemCount: number;
   panelStyle: StyleProp<ViewStyle>;
   onDismissRequested: () => void;
+  /** Android Back / Escape; defaults to `onDismissRequested`. Structured menus close an open submenu first. */
+  onBackRequested?: () => void;
   children: ReactNode;
 }
 
@@ -74,6 +76,7 @@ function NativeActionMenu({
   itemCount,
   panelStyle,
   onDismissRequested,
+  onBackRequested,
   children,
 }: NativeActionMenuProps) {
   const window = useWindowDimensions();
@@ -108,7 +111,7 @@ function NativeActionMenu({
   });
 
   return (
-    <Modal visible transparent animationType="none" onRequestClose={onDismissRequested}>
+    <Modal visible transparent animationType="none" onRequestClose={onBackRequested ?? onDismissRequested}>
       <View style={styles.window} onLayout={({ nativeEvent: { layout } }) => {
         setViewport({ width: layout.width, height: layout.height });
       }}>

@@ -165,6 +165,20 @@ import {
   type EmrOption,
   type EmrTreeNode,
 } from './l1-primitives.models';
+import {
+  EMR_MENU_SUBMENU_HOVER_DELAY_MS,
+  emrMenuLevelHasIndicator,
+  findEmrMenuSubmenu,
+  findEmrMenuTypeaheadId,
+  getEmrMenuEntryKind,
+  getEmrMenuHorizontalIntent,
+  getEmrMenuLevel,
+  getEmrMenuRows,
+  getEmrSubmenuPlacement,
+  moveEmrMenuFocusId,
+  resolveEmrMenuActivation,
+  type EmrMenuEntry,
+} from './l1-primitives.models';
 
 const SAMPLE_TREE: readonly EmrTreeNode[] = [
   {
@@ -1388,5 +1402,158 @@ describe('runEmrClipboardCopy (Copy Button outcome contract)', () => {
 
   it('web writer reports false when neither clipboard API nor execCommand exists', () => {
     expect(writeEmrWebClipboard('MRN-1')).toBe(false);
+  });
+});
+
+describe('structured menu helpers', () => {
+  const structured = (showInactive = false, sortBy = 'sort-date'): readonly EmrMenuEntry[] => [
+    { kind: 'group', id: 'grp-document', label: 'Document', items: [
+      { id: 'print-rx', label: 'Print prescription', shortcut: '⌘P', icon: 'copy' },
+      { kind: 'submenu', id: 'export', label: 'Export', icon: 'download', items: [
+        { id: 'export-fhir', label: 'FHIR Bundle' },
+        { id: 'export-pdf', label: 'PDF summary' },
+        { id: 'export-ccda', label: 'C-CDA document', disabled: true },
+      ] },
+    ] },
+    { kind: 'group', id: 'grp-view', label: 'View', dividerBefore: true, items: [
+      { kind: 'checkbox', id: 'show-inactive', label: 'Show inactive medications', checked: showInactive },
+    ] },
+    { kind: 'radio-group', id: 'sort', label: 'Sort by', value: sortBy, options: [
+      { id: 'sort-date', label: 'Date recorded' },
+      { id: 'sort-name', label: 'Name' },
+      { id: 'sort-status', label: 'Status' },
+    ] },
+    { id: 'strike-out', label: 'Mark entered-in-error', dividerBefore: true, tone: 'danger', icon: 'warning' },
+    { id: 'share', label: 'Send to patient portal', disabled: true },
+  ];
+
+  it('narrows entry kinds and flattens rows across groups and radio options', () => {
+    const items = structured();
+    expect(items.map(getEmrMenuEntryKind)).toEqual(['group', 'group', 'radio-group', 'action', 'action']);
+    const rows = getEmrMenuRows(items);
+    expect(rows.map(row => row.id)).toEqual([
+      'print-rx', 'export', 'show-inactive', 'sort-date', 'sort-name', 'sort-status', 'strike-out', 'share',
+    ]);
+    expect(rows.map(row => row.kind)).toEqual(['action', 'submenu', 'checkbox', 'radio', 'radio', 'radio', 'action', 'action']);
+    expect(rows[0]).toMatchObject({ groupId: 'grp-document', disabled: false });
+    expect(rows[2]).toMatchObject({ checked: false, groupId: 'grp-view' });
+    expect(rows.filter(row => row.kind === 'radio').map(row => row.checked)).toEqual([true, false, false]);
+    expect(rows[3]).toMatchObject({ groupId: 'sort' });
+    expect(rows[7]).toMatchObject({ disabled: true });
+    expect(new Set(rows.map(row => row.id)).size).toBe(rows.length);
+  });
+
+  it('keeps the flat EmrMenuItem order identical to the index helpers', () => {
+    const flat = [
+      { id: 'view', label: 'View Chart' },
+      { id: 'locked', label: 'Locked Action', disabled: true },
+      { id: 'print', label: 'Print Summary' },
+      { id: 'void', label: 'Void Order', dividerBefore: true },
+    ];
+    const rows = getEmrMenuRows(flat);
+    expect(rows.filter(row => !row.disabled).map(row => flat.findIndex(item => item.id === row.id)))
+      .toEqual(getEnabledMenuIndices(flat));
+    expect(emrMenuLevelHasIndicator(flat)).toBe(false);
+    expect(moveEmrMenuFocusId(rows, 'view', 'ArrowDown')).toBe(flat[moveEmrMenuFocusIndex(flat, 0, 'ArrowDown')]!.id);
+  });
+
+  it('traverses enabled rows with wrap, Home and End, and handles empty levels', () => {
+    const rows = getEmrMenuRows(structured());
+    expect(moveEmrMenuFocusId(rows, null, 'ArrowDown')).toBe('print-rx');
+    expect(moveEmrMenuFocusId(rows, null, 'ArrowUp')).toBe('strike-out');
+    expect(moveEmrMenuFocusId(rows, 'unknown', 'ArrowDown')).toBe('print-rx');
+    expect(moveEmrMenuFocusId(rows, 'export', 'ArrowDown')).toBe('show-inactive');
+    expect(moveEmrMenuFocusId(rows, 'show-inactive', 'ArrowDown')).toBe('sort-date');
+    expect(moveEmrMenuFocusId(rows, 'strike-out', 'ArrowDown')).toBe('print-rx');
+    expect(moveEmrMenuFocusId(rows, 'print-rx', 'ArrowUp')).toBe('strike-out');
+    expect(moveEmrMenuFocusId(rows, 'sort-name', 'Home')).toBe('print-rx');
+    expect(moveEmrMenuFocusId(rows, 'print-rx', 'End')).toBe('strike-out');
+    expect(moveEmrMenuFocusId([], null, 'Home')).toBeNull();
+    expect(moveEmrMenuFocusId(getEmrMenuRows([{ id: 'x', label: 'X', disabled: true }]), 'x', 'ArrowDown')).toBeNull();
+  });
+
+  it('scopes typeahead to one level and matches row labels, not group labels', () => {
+    const items = structured();
+    const rootRows = getEmrMenuRows(items);
+    expect(findEmrMenuTypeaheadId(rootRows, 's', 'print-rx')).toBe('show-inactive');
+    expect(findEmrMenuTypeaheadId(rootRows, 'S', 'show-inactive')).toBe('sort-status');
+    expect(findEmrMenuTypeaheadId(rootRows, 'd', null)).toBe('sort-date');
+    expect(findEmrMenuTypeaheadId(rootRows, 'v', 'print-rx')).toBeNull();
+    expect(findEmrMenuTypeaheadId(rootRows, '', 'print-rx')).toBeNull();
+    const subRows = getEmrMenuRows(getEmrMenuLevel(items, 'export')!);
+    expect(findEmrMenuTypeaheadId(subRows, 'p', 'export-fhir')).toBe('export-pdf');
+    expect(findEmrMenuTypeaheadId(subRows, 'm', 'export-fhir')).toBeNull();
+    expect(findEmrMenuTypeaheadId(subRows, 'c', 'export-fhir')).toBeNull();
+    expect(moveEmrMenuFocusId(subRows, 'export-pdf', 'ArrowDown')).toBe('export-fhir');
+  });
+
+  it('resolves submenus and levels, including inside groups, and rejects unknown or disabled ids', () => {
+    const items = structured();
+    expect(findEmrMenuSubmenu(items, 'export')?.id).toBe('export');
+    expect(findEmrMenuSubmenu(items, 'nope')).toBeNull();
+    expect(findEmrMenuSubmenu(items, null)).toBeNull();
+    expect(findEmrMenuSubmenu(items, undefined)).toBeNull();
+    expect(findEmrMenuSubmenu(items, 'print-rx')).toBeNull();
+    expect(findEmrMenuSubmenu([{ kind: 'submenu', id: 'off', label: 'Off', disabled: true, items: [] }], 'off')).toBeNull();
+    expect(getEmrMenuLevel(items, null)).toBe(items);
+    expect(getEmrMenuLevel(items, 'export')?.map(entry => entry.id)).toEqual(['export-fhir', 'export-pdf', 'export-ccda']);
+    expect(getEmrMenuLevel(items, 'nope')).toBeNull();
+    expect(emrMenuLevelHasIndicator(items)).toBe(true);
+    expect(emrMenuLevelHasIndicator(getEmrMenuLevel(items, 'export')!)).toBe(false);
+  });
+
+  it('maps activation per kind, gate, disabled row and already-checked radio', () => {
+    const items = structured();
+    expect(resolveEmrMenuActivation(items, 'print-rx', {})).toEqual({ type: 'select', item: (items[0] as { items: readonly unknown[] }).items[0] });
+    expect(resolveEmrMenuActivation(items, 'export-pdf', {})).toMatchObject({ type: 'select', item: { id: 'export-pdf' } });
+    expect(resolveEmrMenuActivation(items, 'export-ccda', {})).toEqual({ type: 'none' });
+    expect(resolveEmrMenuActivation(items, 'share', {})).toEqual({ type: 'none' });
+    expect(resolveEmrMenuActivation(items, 'missing', {})).toEqual({ type: 'none' });
+    expect(resolveEmrMenuActivation(items, 'grp-view', {})).toEqual({ type: 'none' });
+    expect(resolveEmrMenuActivation(items, 'export', {})).toEqual({ type: 'open-submenu', submenuId: 'export' });
+    expect(resolveEmrMenuActivation(items, 'show-inactive', {}))
+      .toEqual({ type: 'check', change: { kind: 'checkbox', id: 'show-inactive', checked: true } });
+    expect(resolveEmrMenuActivation(structured(true), 'show-inactive', {}))
+      .toEqual({ type: 'check', change: { kind: 'checkbox', id: 'show-inactive', checked: false } });
+    expect(resolveEmrMenuActivation(items, 'sort-name', {}))
+      .toEqual({ type: 'check', change: { kind: 'radio', groupId: 'sort', value: 'sort-name' } });
+    expect(resolveEmrMenuActivation(items, 'sort-date', {})).toEqual({ type: 'none' });
+    for (const gate of [{ disabled: true }, { readOnly: true }, { loading: true }]) {
+      expect(resolveEmrMenuActivation(items, 'print-rx', gate)).toEqual({ type: 'none' });
+      expect(resolveEmrMenuActivation(items, 'export', gate)).toEqual({ type: 'none' });
+      expect(resolveEmrMenuActivation(items, 'show-inactive', gate)).toEqual({ type: 'none' });
+    }
+  });
+
+  it('maps horizontal keys to submenu intent in LTR and RTL', () => {
+    expect(getEmrMenuHorizontalIntent('ArrowRight', false)).toBe('open-submenu');
+    expect(getEmrMenuHorizontalIntent('ArrowLeft', false)).toBe('close-submenu');
+    expect(getEmrMenuHorizontalIntent('ArrowRight', true)).toBe('close-submenu');
+    expect(getEmrMenuHorizontalIntent('ArrowLeft', true)).toBe('open-submenu');
+    expect(getEmrMenuHorizontalIntent('ArrowDown', false)).toBeNull();
+    expect(EMR_MENU_SUBMENU_HOVER_DELAY_MS).toBe(150);
+  });
+
+  it('places the submenu flyout at the end, flips to the start, drills in, mirrors RTL and clamps vertically', () => {
+    const base = {
+      anchor: { top: 120, bottom: 164 },
+      rootPanel: { left: 100, right: 340 },
+      viewportWidth: 1440,
+      viewportHeight: 900,
+      panelWidth: 180,
+      panelHeight: 150,
+    };
+    expect(getEmrSubmenuPlacement(base)).toEqual({ mode: 'flyout', side: 'end', top: 115, left: 342, width: 210, maxHeight: 884 });
+    expect(getEmrSubmenuPlacement({ ...base, panelWidth: 400 })).toMatchObject({ width: 320 });
+    expect(getEmrSubmenuPlacement({ ...base, rootPanel: { left: 1000, right: 1240 } }))
+      .toMatchObject({ mode: 'flyout', side: 'start', left: 1000 - 2 - 210 });
+    expect(getEmrSubmenuPlacement({ ...base, viewportWidth: 390, rootPanel: { left: 16, right: 256 } })).toEqual({ mode: 'drill' });
+    expect(getEmrSubmenuPlacement({ ...base, rtl: true, rootPanel: { left: 400, right: 640 } }))
+      .toMatchObject({ mode: 'flyout', side: 'end', left: 400 - 2 - 210 });
+    expect(getEmrSubmenuPlacement({ ...base, rtl: true }))
+      .toMatchObject({ mode: 'flyout', side: 'start', left: 342 });
+    expect(getEmrSubmenuPlacement({ ...base, anchor: { top: 860, bottom: 904 } })).toMatchObject({ top: 900 - 8 - 150 });
+    expect(getEmrSubmenuPlacement({ ...base, anchor: { top: 2, bottom: 46 } })).toMatchObject({ top: 8 });
+    expect(getEmrSubmenuPlacement({ ...base, panelHeight: 2000 })).toMatchObject({ top: 8, maxHeight: 884 });
   });
 });

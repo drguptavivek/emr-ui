@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { chromium, expect } from '@playwright/test';
+import { proxyAngularPreview } from './angular-preview-proxy.mjs';
 
 const baseURL = process.env.EMR_GALLERY_URL ?? 'http://localhost:3300';
 const evidenceDir = process.env.EMR_AUDIT_EVIDENCE_DIR;
@@ -39,6 +40,7 @@ async function documentBounds(locator) {
 
 async function auditViewport(width) {
   const page = await browser.newPage({ viewport: { width, height: 844 }, reducedMotion: 'reduce' });
+  await proxyAngularPreview(page);
   const results = { width, frameworks: [], layout: [] };
   try {
     await page.goto(baseURL);

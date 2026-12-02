@@ -13,7 +13,7 @@ import { EMR_CATALOG } from '../../emr-ui/catalog.manifest.js';
 const srcDir = dirname(fileURLToPath(import.meta.url));
 
 const L1_ELEMENT_FILES = ['l1-primitives.ts', 'l1-primitives-extra.ts', 'l1-primitives-wave2.ts'] as const;
-const L1_FILES = [...L1_ELEMENT_FILES, 'l1-button-form-action.ts', 'l1-icon-glyphs.generated.ts'] as const;
+const L1_FILES = [...L1_ELEMENT_FILES, 'l1-button-form-action.ts', 'l1-menu-structure.ts', 'l1-icon-glyphs.generated.ts'] as const;
 const L2_FILES = ['l2-fields.ts', 'l2-fields-extra.ts'] as const;
 const ALL_L1_L2_FILES = [...L1_FILES, ...L2_FILES] as const;
 
@@ -28,6 +28,7 @@ const ALLOWED_L1_IMPORTS = new Set([
   './icons.js',
   './calendar.logic.js',
   './l1-button-form-action.js',
+  './l1-menu-structure.js',
   './l1-icon-glyphs.generated.js',
   './l1-primitives-extra.js',
   './l1-primitives-wave2.js',

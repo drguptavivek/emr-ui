@@ -1,5 +1,7 @@
 import {
   AfterViewChecked,
+  afterEveryRender,
+  afterNextRender,
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
@@ -16,6 +18,7 @@ import {
   viewChild,
   viewChildren,
 } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import { Clipboard } from '@angular/cdk/clipboard';
 import type {
   EmrAccordionItem,
@@ -24,7 +27,14 @@ import type {
   EmrClipboardWriter,
   EmrColorSwatch,
   EmrCopyFailure,
+  EmrMenuCheckedChange,
+  EmrMenuEntry,
+  EmrMenuGroup,
   EmrMenuItem,
+  EmrMenuRadioGroup,
+  EmrMenuRow,
+  EmrMenuSubmenu,
+  EmrSubmenuPlacement,
 } from '@drguptavivek/emr-controller';
 import {
   formatEmrBadgeCount,
@@ -41,16 +51,23 @@ import {
   getEmrMenuPlacement,
   canOpenEmrSplitMenu,
   canSelectEmrBreadcrumb,
-  canSelectEmrMenuItem,
   canToggleAccordionItem,
   canTriggerEmrSplitPrimary,
   collapseBreadcrumbs,
-  findEmrMenuTypeaheadIndex,
+  EMR_MENU_SUBMENU_HOVER_DELAY_MS,
+  emrMenuLevelHasIndicator,
+  findEmrMenuSubmenu,
+  findEmrMenuTypeaheadId,
+  getEmrMenuEntryKind,
+  getEmrMenuHorizontalIntent,
+  getEmrMenuRows,
+  getEmrSubmenuPlacement,
+  moveEmrMenuFocusId,
+  resolveEmrMenuActivation,
   formatCopyButtonLabel,
   getContrastCheckTone,
   moveAccordionFocusIndex,
   moveColorSwatchFocusIndex,
-  moveEmrMenuFocusIndex,
   normalizeHexColor,
   resolveAccordionExpandedIds,
   resolveColorSwatchTabStopIndex,
@@ -75,9 +92,477 @@ function computeEmrMenuViewportPlacement(anchor: HTMLElement, panel: HTMLElement
   });
 }
 
+// ─────────────────────────────────────────────────────────────
+// Structured menu levels shared by EmrMenu and EmrSplitButton
+// (groups, checkbox/radio rows, one submenu level). Mirrors the Lit `LitMenuStructure`.
+// ─────────────────────────────────────────────────────────────
+
+const EMR_MENU_BACK_ROW_ID = 'emr-menu-back';
+
+interface MenuLevelStructureOptions {
+  readonly items: () => readonly EmrMenuEntry[];
+  /** Controlled submenu id; `undefined` keeps it uncontrolled. */
+  readonly controlled: () => string | null | undefined;
+  /** Root panel open and openable (the displayed state, not the request). */
+  readonly rootOpen: () => boolean;
+  readonly gate: () => { readonly disabled?: boolean; readonly readOnly?: boolean; readonly loading?: boolean };
+  /** The component's existing action path: request close, then emit itemSelected. */
+  readonly onSelect: (item: EmrMenuItem) => void;
+  readonly emitChecked: (change: EmrMenuCheckedChange) => void;
+  readonly emitSubmenu: (id: string | null) => void;
+  readonly host: () => HTMLElement;
+  readonly rootPanel: () => HTMLElement | undefined;
+  readonly subPanel: () => HTMLElement | undefined;
+  readonly levels: () => readonly MenuLevelRows[];
+}
+
+interface MenuLevelPendingFocus {
+  /** Submenu id to focus into once displayed, or null to return to `triggerId` once hidden. */
+  readonly into: string | null;
+  readonly triggerId: string;
+  readonly from: Element;
+}
+
+/**
+ * Owns the transient submenu state: the uncontrolled submenu id, the hover timer, submenu
+ * placement (flyout or drill-in) and focus that waits for host acceptance. Root open state and
+ * its focus rules stay in the component. Create it in an injection context.
+ */
+export class MenuLevelStructure {
+  private readonly localSubmenuId = signal<string | null>(null);
+  readonly placement = signal<EmrSubmenuPlacement | null>(null);
+  private placedFor: string | null = null;
+  private lastPanelWidth = 0;
+  private hoverTimer: ReturnType<typeof setTimeout> | undefined;
+  private pendingFocus: MenuLevelPendingFocus | null = null;
+  private wasRootOpen = false;
+  private levelKey: string | null = null;
+  /** True while a render shows, hides or swaps a submenu level, so the removed row's focusout is not a dismissal. */
+  swappingLevel = false;
+
+  private readonly heldId = computed(() => {
+    const controlled = this.options.controlled();
+    return controlled !== undefined ? controlled : this.localSubmenuId();
+  });
+  /** The submenu currently displayed, or null. */
+  readonly submenu = computed(() => (this.options.rootOpen() ? findEmrMenuSubmenu(this.options.items(), this.heldId()) : null));
+  readonly drill = computed(() => this.submenu() !== null && this.placement()?.mode === 'drill');
+  readonly flyout = computed(() => {
+    const placement = this.placement();
+    return this.submenu() && placement?.mode === 'flyout' ? placement : null;
+  });
+
+  constructor(private readonly options: MenuLevelStructureOptions) {
+    // Runs before the template: accepted-close emission and the initial placement of a newly shown submenu.
+    effect(() => {
+      const rootOpen = this.options.rootOpen();
+      const submenu = this.submenu();
+      untracked(() => {
+        if (this.wasRootOpen && !rootOpen) {
+          this.cancelHover();
+          this.pendingFocus = null;
+          const held = this.heldId();
+          this.localSubmenuId.set(null);
+          if (held !== null) this.options.emitSubmenu(null);
+        }
+        this.wasRootOpen = rootOpen;
+        if (submenu && this.placedFor !== submenu.id) {
+          this.placedFor = submenu.id;
+          this.placement.set(this.measure(submenu.id));
+        } else if (!submenu) {
+          this.placedFor = null;
+          this.placement.set(null);
+        }
+      });
+    });
+    effect(() => {
+      const submenu = this.submenu();
+      const placement = this.placement();
+      const levelKey = submenu && placement ? `${submenu.id}:${placement.mode}` : null;
+      if (levelKey !== this.levelKey) this.swappingLevel = true;
+      this.levelKey = levelKey;
+    });
+    afterEveryRender(() => {
+      if (this.options.rootOpen()) {
+        this.updatePlacement();
+        this.applyPendingFocus();
+      }
+      this.swappingLevel = false;
+    });
+    const view = () => this.options.host().ownerDocument.defaultView;
+    const onViewportChange = () => this.updatePlacement();
+    afterNextRender(() => {
+      view()?.addEventListener('resize', onViewportChange);
+      view()?.addEventListener('scroll', onViewportChange, true);
+    });
+    inject(DestroyRef).onDestroy(() => {
+      view()?.removeEventListener('resize', onViewportChange);
+      view()?.removeEventListener('scroll', onViewportChange, true);
+      this.cancelHover();
+    });
+  }
+
+  /** Request a submenu change. Emits only when it differs from the displayed submenu. */
+  request(next: string | null, focusFrom?: Element | null): void {
+    this.cancelHover();
+    const displayed = this.submenu()?.id ?? null;
+    if (focusFrom) this.pendingFocus = { into: next, triggerId: next ?? displayed ?? '', from: focusFrom };
+    if (displayed === next) {
+      this.applyPendingFocus();
+      return;
+    }
+    if (this.options.controlled() === undefined) this.localSubmenuId.set(next);
+    this.options.emitSubmenu(next);
+  }
+
+  activate(rowId: string, from: Element | null): void {
+    const activation = resolveEmrMenuActivation(this.options.items(), rowId, this.options.gate());
+    if (activation.type === 'select') this.options.onSelect(activation.item);
+    else if (activation.type === 'check') this.options.emitChecked(activation.change);
+    else if (activation.type === 'open-submenu') this.request(activation.submenuId, from);
+  }
+
+  rowKeydown(event: KeyboardEvent, rowId: string, level: 'root' | 'sub'): void {
+    const target = event.currentTarget as HTMLElement;
+    const levelRows = getEmrMenuRows(level === 'root' ? this.options.items() : this.submenu()?.items ?? []);
+    const rows: readonly EmrMenuRow[] = level === 'sub' && this.drill()
+      ? [{ id: EMR_MENU_BACK_ROW_ID, kind: 'action', label: '', disabled: false }, ...levelRows]
+      : levelRows;
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp' || event.key === 'Home' || event.key === 'End') {
+      const next = moveEmrMenuFocusId(rows, rowId, event.key);
+      if (next) {
+        event.preventDefault();
+        this.focusRow(next);
+      }
+      return;
+    }
+    if (event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey) {
+      const match = findEmrMenuTypeaheadId(rows, event.key, rowId);
+      if (match) {
+        event.preventDefault();
+        this.focusRow(match);
+      }
+      return;
+    }
+    const intent = getEmrMenuHorizontalIntent(event.key, this.rtl());
+    const row = rows.find(candidate => candidate.id === rowId);
+    if (level === 'root' && intent === 'open-submenu' && row?.kind === 'submenu') {
+      event.preventDefault();
+      this.activate(rowId, target);
+    } else if (level === 'sub' && (intent === 'close-submenu' || event.key === 'Escape')) {
+      event.preventDefault();
+      event.stopPropagation();
+      this.request(null, target);
+    }
+  }
+
+  rowPointerEnter(event: PointerEvent, row: EmrMenuRow, level: 'root' | 'sub'): void {
+    if (event.pointerType !== 'mouse' || level !== 'root' || this.drill() || row.disabled) return;
+    this.cancelHover();
+    const displayed = this.submenu()?.id ?? null;
+    let target: string | null;
+    if (row.kind === 'submenu') {
+      if (displayed === row.id) return;
+      target = row.id;
+    } else {
+      if (displayed === null) return;
+      target = null;
+    }
+    if (target !== null && this.measure(target)?.mode === 'drill') return;
+    this.hoverTimer = setTimeout(() => {
+      this.hoverTimer = undefined;
+      const active = this.options.host().ownerDocument.activeElement;
+      const focusInSubmenu = target === null && Boolean(active && this.options.subPanel()?.contains(active));
+      this.request(target, focusInSubmenu ? active : null);
+    }, EMR_MENU_SUBMENU_HOVER_DELAY_MS);
+  }
+
+  cancelHover(): void {
+    if (this.hoverTimer) clearTimeout(this.hoverTimer);
+    this.hoverTimer = undefined;
+  }
+
+  focusRow(id: string): void {
+    this.findRow(id)?.focus();
+  }
+
+  private findRow(id: string): HTMLElement | null {
+    for (const level of this.options.levels()) {
+      const row = level.rowElement(id);
+      if (row) return row;
+    }
+    return null;
+  }
+
+  private rtl(): boolean {
+    const host = this.options.host();
+    return host.ownerDocument.defaultView?.getComputedStyle(host).direction === 'rtl';
+  }
+
+  private measure(submenuId: string): EmrSubmenuPlacement | null {
+    const view = this.options.host().ownerDocument.defaultView;
+    const rootPanel = this.options.rootPanel();
+    if (!view || !rootPanel) return null;
+    const subPanel = this.options.subPanel();
+    if (subPanel) this.lastPanelWidth = subPanel.scrollWidth;
+    const trigger = untracked(() => this.drill()) ? null : this.findRow(submenuId);
+    return getEmrSubmenuPlacement({
+      anchor: trigger?.getBoundingClientRect() ?? { top: 0, bottom: 0 },
+      rootPanel: rootPanel.getBoundingClientRect(),
+      viewportWidth: view.innerWidth,
+      viewportHeight: view.innerHeight,
+      panelWidth: this.lastPanelWidth,
+      panelHeight: subPanel?.scrollHeight ?? 0,
+      rtl: this.rtl(),
+    });
+  }
+
+  private updatePlacement(): void {
+    const submenu = untracked(() => this.submenu());
+    if (!submenu) return;
+    const next = this.measure(submenu.id);
+    if (!next) return;
+    const previous = untracked(() => this.placement());
+    const same = previous?.mode === next.mode && (next.mode === 'drill' || (
+      previous.mode === 'flyout' && previous.top === next.top && previous.left === next.left &&
+      previous.width === next.width && previous.maxHeight === next.maxHeight
+    ));
+    if (!same) this.placement.set(next);
+  }
+
+  private focusLost(from: Element): boolean {
+    const doc = this.options.host().ownerDocument;
+    if (doc.activeElement === from) return true;
+    if (from.isConnected) return false;
+    return !doc.activeElement || doc.activeElement === doc.body;
+  }
+
+  private applyPendingFocus(): void {
+    const pending = this.pendingFocus;
+    if (!pending) return;
+    const submenu = untracked(() => this.submenu());
+    if (pending.into !== null) {
+      if (submenu?.id !== pending.into || !untracked(() => this.placement())) return;
+      if (!untracked(() => this.drill()) && !this.options.subPanel()) return;
+      this.pendingFocus = null;
+      if (!this.focusLost(pending.from)) return;
+      const first = untracked(() => this.drill())
+        ? EMR_MENU_BACK_ROW_ID
+        : moveEmrMenuFocusId(getEmrMenuRows(submenu.items), null, 'Home');
+      if (first) this.focusRow(first);
+    } else {
+      if (submenu) return;
+      this.pendingFocus = null;
+      if (this.focusLost(pending.from)) this.focusRow(pending.triggerId);
+    }
+  }
+}
+
+/**
+ * Internal level renderer applied to a `role="menu"` panel: groups with labels, separators from
+ * `dividerBefore`, every row kind, the indicator column, and the drill-in back row.
+ */
+@Component({
+  selector: '[emrMenuRows]',
+  standalone: true,
+  imports: [NgTemplateOutlet],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  encapsulation: ViewEncapsulation.None,
+  template: `
+    @if (menuBackSubmenu(); as back) {
+      <button
+        type="button"
+        role="menuitem"
+        class="emr-menu__item emr-menu__back"
+        [attr.tabindex]="menuRowTabIndex() ? -1 : null"
+        [attr.aria-label]="'Back, ' + back.label"
+        (click)="menuStructure().request(null, $any($event.currentTarget))"
+        (keydown)="onBackKeydown($event)"
+      >
+        <span class="emr-menu__item-lead">
+          <span class="emr-menu__item-icon emr-menu__back-chevron" aria-hidden="true">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="m15 18-6-6 6-6" /></svg>
+          </span>
+          <span class="emr-menu__back-label">{{ back.label }}</span>
+        </span>
+      </button>
+      <div class="emr-menu__divider" role="separator"></div>
+    }
+    @for (entry of emrMenuRows(); track entry.id) {
+      @if (entry.dividerBefore) {
+        <div class="emr-menu__divider" role="separator"></div>
+      }
+      @switch (kindOf(entry)) {
+        @case ('group') {
+          <div class="emr-menu__group" role="group" [attr.aria-labelledby]="labelId(entry.id)">
+            <div class="emr-menu__group-label" [class.emr-sr-only]="asGroup(entry).labelHidden" [id]="labelId(entry.id)">{{ entry.label }}</div>
+            @for (child of asGroup(entry).items; track child.id) {
+              @if (child.dividerBefore) {
+                <div class="emr-menu__divider" role="separator"></div>
+              }
+              <ng-container [ngTemplateOutlet]="rowTpl" [ngTemplateOutletContext]="{ $implicit: child }" />
+            }
+          </div>
+        }
+        @case ('radio-group') {
+          <div class="emr-menu__group" role="group" [attr.aria-labelledby]="labelId(entry.id)">
+            <div class="emr-menu__group-label" [class.emr-sr-only]="asRadio(entry).labelHidden" [id]="labelId(entry.id)">{{ entry.label }}</div>
+            @for (option of asRadio(entry).options; track option.id) {
+              <ng-container [ngTemplateOutlet]="rowTpl" [ngTemplateOutletContext]="{ $implicit: option }" />
+            }
+          </div>
+        }
+        @default {
+          <ng-container [ngTemplateOutlet]="rowTpl" [ngTemplateOutletContext]="{ $implicit: entry }" />
+        }
+      }
+    }
+    <ng-template #rowTpl let-entry>
+      @let row = rowOf(entry.id);
+      @let itemPaths = iconPaths(entry.icon);
+      @let isOpen = row.kind === 'submenu' && menuOpenSubmenuId() === row.id;
+      <button
+        type="button"
+        class="emr-menu__item"
+        [class.emr-menu__item--danger]="entry.tone === 'danger'"
+        [class.emr-menu__item--open]="isOpen"
+        [attr.role]="roleOf(row)"
+        [attr.id]="row.kind === 'submenu' ? menuPanelId() + '-item-' + row.id : null"
+        [attr.data-item-id]="structured() ? row.id : null"
+        [disabled]="row.disabled"
+        [attr.tabindex]="menuRowTabIndex() ? -1 : null"
+        [attr.aria-disabled]="row.disabled ? 'true' : null"
+        [attr.aria-checked]="row.kind === 'checkbox' || row.kind === 'radio' ? (row.checked ? 'true' : 'false') : null"
+        [attr.aria-haspopup]="row.kind === 'submenu' ? 'menu' : null"
+        [attr.aria-expanded]="row.kind === 'submenu' ? (isOpen ? 'true' : 'false') : null"
+        [attr.aria-controls]="isOpen ? menuOpenSubmenuPanelId() : null"
+        (click)="menuStructure().activate(row.id, $any($event.currentTarget))"
+        (keydown)="menuStructure().rowKeydown($event, row.id, menuLevel())"
+        (pointerenter)="menuStructure().rowPointerEnter($event, row, menuLevel())"
+        (pointerleave)="menuStructure().cancelHover()"
+      >
+        <span class="emr-menu__item-lead">
+          @if (hasIndicator()) {
+            <span class="emr-menu__indicator" aria-hidden="true">
+              @if (row.checked) {
+                @if (row.kind === 'radio') {
+                  <svg width="16" height="16" viewBox="0 0 16 16" focusable="false"><circle cx="8" cy="8" r="4" fill="currentColor" /></svg>
+                } @else {
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><polyline points="20 6 9 17 4 12" /></svg>
+                }
+              }
+            </span>
+          }
+          @if (itemPaths.length > 0) {
+            <span class="emr-menu__item-icon" aria-hidden="true">
+              <svg
+                width="15"
+                height="15"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.75"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                focusable="false"
+              >
+                @for (d of itemPaths; track $index) {
+                  <path [attr.d]="d" />
+                }
+              </svg>
+            </span>
+          }
+          <span class="emr-choice-option-copy">
+            <span>{{ entry.label }}</span>
+            @if (entry.description) {
+              <span class="emr-choice-option-desc">{{ entry.description }}</span>
+            }
+          </span>
+        </span>
+        @if (entry.shortcut) {
+          <kbd class="emr-menu__shortcut" aria-hidden="true">{{ entry.shortcut }}</kbd>
+        }
+        @if (row.kind === 'submenu') {
+          <span class="emr-menu__chevron" aria-hidden="true">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="m9 18 6-6-6-6" /></svg>
+          </span>
+        }
+      </button>
+    </ng-template>
+  `,
+})
+export class MenuLevelRows {
+  readonly emrMenuRows = input.required<readonly EmrMenuEntry[]>();
+  readonly menuPanelId = input.required<string>();
+  readonly menuLevel = input<'root' | 'sub'>('root');
+  /** Menu rows are tabindex -1; Split Button rows keep their default. */
+  readonly menuRowTabIndex = input(false);
+  readonly menuOpenSubmenuId = input<string | null>(null);
+  readonly menuOpenSubmenuPanelId = input<string | null>(null);
+  readonly menuBackSubmenu = input<EmrMenuSubmenu | null>(null);
+  readonly menuStructure = input.required<MenuLevelStructure>();
+
+  private readonly hostRef = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly rows = computed(() => getEmrMenuRows(this.emrMenuRows()));
+  protected readonly hasIndicator = computed(() => emrMenuLevelHasIndicator(this.emrMenuRows()));
+  /** Flat `EmrMenuItem[]` levels keep today's DOM, so ids are only exposed on structured levels. */
+  protected readonly structured = computed(() => this.emrMenuRows().some(entry => 'kind' in entry));
+
+  protected kindOf(entry: EmrMenuEntry) {
+    return getEmrMenuEntryKind(entry);
+  }
+
+  protected asGroup(entry: EmrMenuEntry): EmrMenuGroup {
+    return entry as EmrMenuGroup;
+  }
+
+  protected asRadio(entry: EmrMenuEntry): EmrMenuRadioGroup {
+    return entry as EmrMenuRadioGroup;
+  }
+
+  protected labelId(groupId: string): string {
+    return `${this.menuPanelId()}-group-${groupId}`;
+  }
+
+  protected rowOf(id: string): EmrMenuRow {
+    return this.rows().find(row => row.id === id)!;
+  }
+
+  protected roleOf(row: EmrMenuRow): string {
+    return row.kind === 'checkbox' ? 'menuitemcheckbox' : row.kind === 'radio' ? 'menuitemradio' : 'menuitem';
+  }
+
+  protected iconPaths(name?: string): readonly string[] {
+    return resolveWave2NavIconPaths(name);
+  }
+
+  protected onBackKeydown(event: KeyboardEvent): void {
+    if (event.key === 'Enter' || event.key === ' ' || event.key === 'Spacebar') {
+      event.preventDefault();
+      event.stopPropagation();
+      this.menuStructure().request(null, event.currentTarget as Element);
+      return;
+    }
+    this.menuStructure().rowKeydown(event, EMR_MENU_BACK_ROW_ID, 'sub');
+  }
+
+  /** The rendered row button for an id (DOM order equals `getEmrMenuRows` order), or the back row. */
+  rowElement(id: string): HTMLElement | null {
+    const host = this.hostRef.nativeElement;
+    if (id === EMR_MENU_BACK_ROW_ID) return host.querySelector<HTMLElement>(':scope > .emr-menu__back');
+    const index = this.rows().findIndex(row => row.id === id);
+    if (index < 0) return null;
+    const buttons = host.querySelectorAll<HTMLElement>(
+      ':scope > .emr-menu__item:not(.emr-menu__back), :scope > .emr-menu__group > .emr-menu__item',
+    );
+    return buttons[index] ?? null;
+  }
+}
+
 @Component({
   selector: 'emr-menu',
   standalone: true,
+  imports: [MenuLevelRows],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   host: {
@@ -159,60 +644,40 @@ function computeEmrMenuViewportPlacement(anchor: HTMLElement, panel: HTMLElement
           [style.max-height.px]="menuViewportPlacement()?.maxHeight ?? null"
           [style.overflow-y]="menuViewportPlacement() ? 'auto' : null"
           [id]="resolvedId() + '-menu'"
-          [attr.aria-labelledby]="resolvedId() + '-trigger'"
-          [attr.aria-label]="ariaLabel() || resolvedLabel() || 'Menu'"
+          [attr.aria-labelledby]="drillSubmenu() ? null : resolvedId() + '-trigger'"
+          [attr.aria-label]="drillSubmenu()?.label ?? (ariaLabel() || resolvedLabel() || 'Menu')"
           (keydown)="onMenuKeydown($event)"
-        >
-          @for (item of items(); track item.id; let idx = $index) {
-            @if (item.dividerBefore) {
-              <div class="emr-menu__divider" role="separator"></div>
-            }
-            @let itemPaths = iconPaths(item.icon);
-            <button
-              #menuItemBtn
-              type="button"
-              class="emr-menu__item"
-              [class.emr-menu__item--danger]="item.tone === 'danger'"
-              role="menuitem"
-              [disabled]="item.disabled"
-              [attr.tabindex]="-1"
-              [attr.aria-disabled]="item.disabled ? 'true' : null"
-              (click)="selectItem(item)"
-              (keydown)="onItemKeydown(idx, $event)"
-            >
-              <span class="emr-menu__item-lead">
-                @if (itemPaths.length > 0) {
-                  <span class="emr-menu__item-icon" aria-hidden="true">
-                    <svg
-                      width="15"
-                      height="15"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="1.75"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      focusable="false"
-                    >
-                      @for (d of itemPaths; track $index) {
-                        <path [attr.d]="d" />
-                      }
-                    </svg>
-                  </span>
-                }
-                <span class="emr-choice-option-copy">
-                  <span>{{ item.label }}</span>
-                  @if (item.description) {
-                    <span class="emr-choice-option-desc">{{ item.description }}</span>
-                  }
-                </span>
-              </span>
-              @if (item.shortcut) {
-                <kbd class="emr-menu__shortcut" aria-hidden="true">{{ item.shortcut }}</kbd>
-              }
-            </button>
-          }
-        </div>
+          [emrMenuRows]="drillSubmenu()?.items ?? items()"
+          [menuPanelId]="drillSubmenu() ? submenuPanelId()! : resolvedId() + '-menu'"
+          [menuLevel]="drillSubmenu() ? 'sub' : 'root'"
+          [menuRowTabIndex]="true"
+          [menuOpenSubmenuId]="drillSubmenu() ? null : (structure.submenu()?.id ?? null)"
+          [menuOpenSubmenuPanelId]="submenuPanelId()"
+          [menuBackSubmenu]="drillSubmenu()"
+          [menuStructure]="structure"
+        ></div>
+        @if (structure.flyout(); as flyout) {
+          <div
+            class="emr-menu__list emr-menu__list--submenu"
+            #submenuPanel
+            role="menu"
+            [id]="submenuPanelId()"
+            [attr.aria-labelledby]="resolvedId() + '-menu-item-' + structure.submenu()!.id"
+            [style.position]="'fixed'"
+            [style.top.px]="flyout.top"
+            [style.left.px]="flyout.left"
+            [style.width.px]="flyout.width"
+            [style.max-height.px]="flyout.maxHeight"
+            [style.overflow-y]="'auto'"
+            (keydown)="onMenuKeydown($event)"
+            (pointerenter)="structure.cancelHover()"
+            [emrMenuRows]="structure.submenu()!.items"
+            [menuPanelId]="submenuPanelId()!"
+            [menuLevel]="'sub'"
+            [menuRowTabIndex]="true"
+            [menuStructure]="structure"
+          ></div>
+        }
       }
     </div>
   `,
@@ -223,7 +688,9 @@ export class EmrMenu {
   readonly triggerLabel = input<string | undefined>(undefined);
   readonly ariaLabel = input<string | undefined>(undefined);
   readonly triggerIcon = input<string | undefined>(undefined);
-  readonly items = input<readonly EmrMenuItem[]>([]);
+  readonly items = input<readonly EmrMenuEntry[]>([]);
+  /** Controlled submenu id; `undefined` keeps the submenu uncontrolled. */
+  readonly openSubmenuId = input<string | null | undefined>(undefined);
   readonly variant = input<'primary' | 'secondary' | 'outline' | 'ghost' | undefined>(undefined);
   readonly triggerVariant = input<'primary' | 'secondary' | 'outline' | 'ghost' | undefined>(undefined);
   readonly size = input<'sm' | 'md'>('md');
@@ -235,6 +702,8 @@ export class EmrMenu {
 
   readonly itemSelected = output<EmrMenuItem>();
   readonly openChange = output<boolean>();
+  readonly checkedChange = output<EmrMenuCheckedChange>();
+  readonly openSubmenuIdChange = output<string | null>();
   readonly focused = output<void>();
   readonly blurred = output<void>();
 
@@ -251,7 +720,7 @@ export class EmrMenu {
   private tabDismissPending = false;
   private pointerDismissTimer: ReturnType<typeof setTimeout> | undefined;
   private restoreFocusOnAcceptedClose = false;
-  private pendingOpenFocusIndex: number | null = null;
+  private pendingOpenFocusId: string | null = null;
   private previousOpen = false;
 
   protected readonly triggerIconPaths = computed(() =>
@@ -267,9 +736,32 @@ export class EmrMenu {
   });
 
   private readonly triggerRef = viewChild<ElementRef<HTMLButtonElement>>('triggerBtn');
-  private readonly menuPanelRef = viewChild<ElementRef<HTMLDivElement>>('menuPanel');
-  private readonly itemBtns = viewChildren<ElementRef<HTMLButtonElement>>('menuItemBtn');
+  private readonly menuPanelRef = viewChild<string, ElementRef<HTMLDivElement>>('menuPanel', { read: ElementRef });
+  private readonly submenuPanelRef = viewChild<string, ElementRef<HTMLDivElement>>('submenuPanel', { read: ElementRef });
+  private readonly rowLevels = viewChildren(MenuLevelRows);
   protected readonly menuViewportPlacement = signal<ReturnType<typeof computeEmrMenuViewportPlacement> | null>(null);
+
+  protected readonly structure = new MenuLevelStructure({
+    items: () => this.items(),
+    controlled: () => this.openSubmenuId(),
+    rootOpen: () => this.isOpen(),
+    gate: () => ({ disabled: this.disabled(), readOnly: this.readOnly() }),
+    onSelect: item => {
+      this.setOpen(false, true);
+      this.itemSelected.emit(item);
+    },
+    emitChecked: change => this.checkedChange.emit(change),
+    emitSubmenu: id => this.openSubmenuIdChange.emit(id),
+    host: () => this.hostRef.nativeElement,
+    rootPanel: () => this.menuPanelRef()?.nativeElement,
+    subPanel: () => this.submenuPanelRef()?.nativeElement,
+    levels: () => this.rowLevels(),
+  });
+  protected readonly drillSubmenu = computed(() => (this.structure.drill() ? this.structure.submenu() : null));
+  protected readonly submenuPanelId = computed(() => {
+    const submenu = this.structure.submenu();
+    return submenu ? `${this.resolvedId()}-sub-${submenu.id}` : null;
+  });
 
   constructor() {
     effect(() => {
@@ -283,15 +775,16 @@ export class EmrMenu {
     });
     effect(() => {
       const open = this.isOpen();
-      if (open && this.pendingOpenFocusIndex !== null) {
-        const index = this.pendingOpenFocusIndex;
+      const levels = this.rowLevels();
+      if (open && this.pendingOpenFocusId !== null) {
+        const rowId = this.pendingOpenFocusId;
         const trigger = this.triggerRef()?.nativeElement;
-        if (!trigger || trigger.ownerDocument.activeElement !== trigger || index >= this.items().length) {
-          this.pendingOpenFocusIndex = null;
+        if (!trigger || trigger.ownerDocument.activeElement !== trigger) {
+          this.pendingOpenFocusId = null;
         } else {
-          const target = this.itemBtns()[index]?.nativeElement;
+          const target = levels[0]?.rowElement(rowId);
           if (target) {
-            this.pendingOpenFocusIndex = null;
+            this.pendingOpenFocusId = null;
             target.focus();
           }
         }
@@ -333,10 +826,6 @@ export class EmrMenu {
     });
   }
 
-  protected iconPaths(name?: string): readonly string[] {
-    return resolveWave2NavIconPaths(name);
-  }
-
   protected onFocusIn(): void {
     if (!this.isFocusWithin) {
       this.isFocusWithin = true;
@@ -347,7 +836,8 @@ export class EmrMenu {
   protected onFocusOut(event: FocusEvent): void {
     const nextTarget = event.relatedTarget as Node | null;
     if (nextTarget && this.hostRef.nativeElement.contains(nextTarget)) return;
-    this.pendingOpenFocusIndex = null;
+    if (this.structure.swappingLevel) return;
+    this.pendingOpenFocusId = null;
     if (this.isOpen()) this.restoreFocusOnAcceptedClose = false;
     if (!this.pointerDismissPending && !this.tabDismissPending && this.isOpen()) this.setOpen(false);
     if (this.isFocusWithin) {
@@ -420,56 +910,23 @@ export class EmrMenu {
     }
   }
 
-  protected onItemKeydown(index: number, event: KeyboardEvent): void {
-    if (
-      event.key === 'ArrowDown' ||
-      event.key === 'ArrowUp' ||
-      event.key === 'Home' ||
-      event.key === 'End'
-    ) {
-      const nextIdx = moveEmrMenuFocusIndex(this.items(), index, event.key);
-      if (nextIdx >= 0) {
-        event.preventDefault();
-        this.focusItemByIndex(nextIdx);
-      }
-      return;
-    }
-    if (event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey) {
-      const matchIdx = findEmrMenuTypeaheadIndex(this.items(), event.key, index);
-      if (matchIdx >= 0) {
-        event.preventDefault();
-        this.focusItemByIndex(matchIdx);
-      }
-    }
-  }
-
-  protected selectItem(item: EmrMenuItem): void {
-    if (!canSelectEmrMenuItem(item, this.disabled(), this.readOnly())) return;
-    this.setOpen(false, true);
-    this.itemSelected.emit(item);
-  }
-
   private openAndFocus(edge: 'Home' | 'End'): void {
     this.restoreFocusOnAcceptedClose = false;
-    const targetIdx = moveEmrMenuFocusIndex(this.items(), -1, edge);
-    this.pendingOpenFocusIndex = targetIdx >= 0 ? targetIdx : null;
+    const targetId = moveEmrMenuFocusId(getEmrMenuRows(this.items()), null, edge);
+    this.pendingOpenFocusId = targetId;
     if (this.isOpen()) {
-      this.pendingOpenFocusIndex = null;
-      this.focusItemByIndex(targetIdx);
+      this.pendingOpenFocusId = null;
+      if (targetId) this.structure.focusRow(targetId);
       return;
     }
     this.setOpen(true, false, true);
-  }
-
-  private focusItemByIndex(index: number): void {
-    this.itemBtns()[index]?.nativeElement.focus();
   }
 
   private setOpen(next: boolean, restoreFocus = false, preservePendingOpenFocus = false): void {
     if (next && !canOpenEmrMenu({ disabled: this.disabled(), readOnly: this.readOnly(), itemsCount: this.items().length })) {
       return;
     }
-    if (next && !preservePendingOpenFocus) this.pendingOpenFocusIndex = null;
+    if (next && !preservePendingOpenFocus) this.pendingOpenFocusId = null;
     if (next) this.restoreFocusOnAcceptedClose = false;
     else if (restoreFocus) this.restoreFocusOnAcceptedClose = true;
     const wasOpen = this.isOpen();
@@ -485,6 +942,7 @@ export class EmrMenu {
 @Component({
   selector: 'emr-split-button',
   standalone: true,
+  imports: [MenuLevelRows],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   host: {
@@ -576,58 +1034,38 @@ export class EmrMenu {
           [style.max-height.px]="menuViewportPlacement()?.maxHeight ?? null"
           [style.overflow-y]="menuViewportPlacement() ? 'auto' : null"
           [style.z-index]="menuViewportPlacement() ? '70' : null"
-          [attr.aria-label]="menuLabel() || label() + ' options'"
+          [attr.aria-label]="drillSubmenu()?.label ?? (menuLabel() || label() + ' options')"
           (keydown)="onMenuKeydown($event)"
-        >
-          @for (item of items(); track item.id; let idx = $index) {
-            @if (item.dividerBefore) {
-              <div class="emr-menu__divider" role="separator"></div>
-            }
-            @let itemPaths = iconPaths(item.icon);
-            <button
-              #menuItemBtn
-              type="button"
-              class="emr-menu__item"
-              [class.emr-menu__item--danger]="item.tone === 'danger'"
-              role="menuitem"
-              [disabled]="item.disabled"
-              [attr.aria-disabled]="item.disabled ? 'true' : null"
-              (click)="selectItem(item)"
-              (keydown)="onItemKeydown(idx, $event)"
-            >
-              <span class="emr-menu__item-lead">
-                @if (itemPaths.length > 0) {
-                  <span class="emr-menu__item-icon" aria-hidden="true">
-                    <svg
-                      width="15"
-                      height="15"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="1.75"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      focusable="false"
-                    >
-                      @for (d of itemPaths; track $index) {
-                        <path [attr.d]="d" />
-                      }
-                    </svg>
-                  </span>
-                }
-                <span class="emr-choice-option-copy">
-                  <span>{{ item.label }}</span>
-                  @if (item.description) {
-                    <span class="emr-choice-option-desc">{{ item.description }}</span>
-                  }
-                </span>
-              </span>
-              @if (item.shortcut) {
-                <kbd class="emr-menu__shortcut" aria-hidden="true">{{ item.shortcut }}</kbd>
-              }
-            </button>
-          }
-        </div>
+          [emrMenuRows]="drillSubmenu()?.items ?? items()"
+          [menuPanelId]="drillSubmenu() ? submenuPanelId()! : resolvedId() + '-menu'"
+          [menuLevel]="drillSubmenu() ? 'sub' : 'root'"
+          [menuOpenSubmenuId]="drillSubmenu() ? null : (structure.submenu()?.id ?? null)"
+          [menuOpenSubmenuPanelId]="submenuPanelId()"
+          [menuBackSubmenu]="drillSubmenu()"
+          [menuStructure]="structure"
+        ></div>
+        @if (structure.flyout(); as flyout) {
+          <div
+            class="emr-menu__list emr-menu__list--submenu"
+            #submenuPanel
+            role="menu"
+            [id]="submenuPanelId()"
+            [attr.aria-labelledby]="resolvedId() + '-menu-item-' + structure.submenu()!.id"
+            [style.position]="'fixed'"
+            [style.top.px]="flyout.top"
+            [style.left.px]="flyout.left"
+            [style.right]="'auto'"
+            [style.width.px]="flyout.width"
+            [style.max-height.px]="flyout.maxHeight"
+            [style.overflow-y]="'auto'"
+            (keydown)="onMenuKeydown($event)"
+            (pointerenter)="structure.cancelHover()"
+            [emrMenuRows]="structure.submenu()!.items"
+            [menuPanelId]="submenuPanelId()!"
+            [menuLevel]="'sub'"
+            [menuStructure]="structure"
+          ></div>
+        }
       }
     </div>
   `,
@@ -636,7 +1074,9 @@ export class EmrSplitButton {
   readonly controlId = input<string>();
   readonly label = input.required<string>();
   readonly menuLabel = input<string | undefined>(undefined);
-  readonly items = input<readonly EmrMenuItem[]>([]);
+  readonly items = input<readonly EmrMenuEntry[]>([]);
+  /** Controlled submenu id; `undefined` keeps the submenu uncontrolled. */
+  readonly openSubmenuId = input<string | null | undefined>(undefined);
   readonly variant = input<'primary' | 'secondary' | 'outline' | 'danger'>('primary');
   readonly size = input<'sm' | 'md' | 'lg'>('md');
   readonly align = input<'start' | 'end'>('end');
@@ -649,6 +1089,8 @@ export class EmrSplitButton {
   readonly clicked = output<void>();
   readonly itemSelected = output<EmrMenuItem>();
   readonly openChange = output<boolean>();
+  readonly checkedChange = output<EmrMenuCheckedChange>();
+  readonly openSubmenuIdChange = output<string | null>();
   readonly focused = output<void>();
   readonly blurred = output<void>();
 
@@ -691,8 +1133,32 @@ export class EmrSplitButton {
 
   private readonly toggleRef = viewChild<ElementRef<HTMLButtonElement>>('toggleBtn');
   private readonly splitGroupRef = viewChild<ElementRef<HTMLDivElement>>('splitGroup');
-  private readonly menuPanelRef = viewChild<ElementRef<HTMLDivElement>>('menuPanel');
-  private readonly itemBtns = viewChildren<ElementRef<HTMLButtonElement>>('menuItemBtn');
+  private readonly menuPanelRef = viewChild<string, ElementRef<HTMLDivElement>>('menuPanel', { read: ElementRef });
+  private readonly submenuPanelRef = viewChild<string, ElementRef<HTMLDivElement>>('submenuPanel', { read: ElementRef });
+  private readonly rowLevels = viewChildren(MenuLevelRows);
+
+  protected readonly structure = new MenuLevelStructure({
+    items: () => this.items(),
+    controlled: () => this.openSubmenuId(),
+    rootOpen: () => this.isOpen(),
+    gate: () => ({ disabled: this.disabled(), readOnly: this.readOnly(), loading: this.loading() }),
+    onSelect: item => {
+      this.focusToggleAfterClose = true;
+      this.setOpen(false);
+      this.itemSelected.emit(item);
+    },
+    emitChecked: change => this.checkedChange.emit(change),
+    emitSubmenu: id => this.openSubmenuIdChange.emit(id),
+    host: () => this.hostRef.nativeElement,
+    rootPanel: () => this.menuPanelRef()?.nativeElement,
+    subPanel: () => this.submenuPanelRef()?.nativeElement,
+    levels: () => this.rowLevels(),
+  });
+  protected readonly drillSubmenu = computed(() => (this.structure.drill() ? this.structure.submenu() : null));
+  protected readonly submenuPanelId = computed(() => {
+    const submenu = this.structure.submenu();
+    return submenu ? `${this.resolvedId()}-sub-${submenu.id}` : null;
+  });
 
   constructor() {
     effect(() => {
@@ -715,12 +1181,12 @@ export class EmrSplitButton {
       const edge = this.pendingKeyboardOpenEdge;
       if (!edge || !isOpen) return;
       const toggle = this.pendingKeyboardOpenToggle;
-      const targetIdx = moveEmrMenuFocusIndex(this.items(), -1, edge);
-      const target = this.itemBtns()[targetIdx]?.nativeElement;
+      const targetId = moveEmrMenuFocusId(getEmrMenuRows(this.items()), null, edge);
+      const target = targetId ? this.rowLevels()[0]?.rowElement(targetId) : null;
       if (!toggle || !target) return;
       this.pendingKeyboardOpenEdge = null;
       this.pendingKeyboardOpenToggle = null;
-      if (toggle.ownerDocument.activeElement === toggle) this.focusItemByIndex(targetIdx);
+      if (toggle.ownerDocument.activeElement === toggle) target.focus();
     });
     effect(onCleanup => {
       const panel = this.menuPanelRef()?.nativeElement;
@@ -753,10 +1219,6 @@ export class EmrSplitButton {
     });
   }
 
-  protected iconPaths(name?: string): readonly string[] {
-    return resolveWave2NavIconPaths(name);
-  }
-
   protected onFocusIn(): void {
     if (!this.isFocusWithin) {
       this.isFocusWithin = true;
@@ -767,6 +1229,7 @@ export class EmrSplitButton {
   protected onFocusOut(event: FocusEvent): void {
     const nextTarget = event.relatedTarget as Node | null;
     if (nextTarget && this.hostRef.nativeElement.contains(nextTarget)) return;
+    if (this.structure.swappingLevel) return;
     this.pendingKeyboardOpenEdge = null;
     this.pendingKeyboardOpenToggle = null;
     if (this.pointerDismissPending) {
@@ -882,49 +1345,10 @@ export class EmrSplitButton {
     }
   }
 
-  protected onItemKeydown(index: number, event: KeyboardEvent): void {
-    if (
-      event.key === 'ArrowDown' ||
-      event.key === 'ArrowUp' ||
-      event.key === 'Home' ||
-      event.key === 'End'
-    ) {
-      const nextIdx = moveEmrMenuFocusIndex(this.items(), index, event.key);
-      if (nextIdx >= 0) {
-        event.preventDefault();
-        this.focusItemByIndex(nextIdx);
-      }
-      return;
-    }
-    if (event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey) {
-      const matchIdx = findEmrMenuTypeaheadIndex(this.items(), event.key, index);
-      if (matchIdx >= 0) {
-        event.preventDefault();
-        this.focusItemByIndex(matchIdx);
-      }
-    }
-  }
-
-  protected selectItem(item: EmrMenuItem): void {
-    if (
-      this.loading() ||
-      !canSelectEmrMenuItem(item, this.disabled(), this.readOnly())
-    ) {
-      return;
-    }
-    this.focusToggleAfterClose = true;
-    this.setOpen(false);
-    this.itemSelected.emit(item);
-  }
-
   private openAndFocus(edge: 'Home' | 'End'): void {
     this.pendingKeyboardOpenEdge = edge;
     this.pendingKeyboardOpenToggle = this.toggleRef()?.nativeElement ?? null;
     this.setOpen(true, true);
-  }
-
-  private focusItemByIndex(index: number): void {
-    this.itemBtns()[index]?.nativeElement.focus();
   }
 
   private setOpen(next: boolean, keepKeyboardIntent = false): void {

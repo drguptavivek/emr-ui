@@ -30,7 +30,16 @@ import type {
   EmrMaskOptions,
   EmrMaskResult,
   EmrMatchHighlightSegment,
+  EmrMenuActivation,
+  EmrMenuCheckboxItem,
+  EmrMenuEntry,
+  EmrMenuGroup,
   EmrMenuItem,
+  EmrMenuLeaf,
+  EmrMenuRadioGroup,
+  EmrMenuRow,
+  EmrMenuSubmenu,
+  EmrSubmenuPlacement,
   EmrOption,
   EmrOptionGroup,
   EmrOtpEditResult,
@@ -2363,6 +2372,192 @@ export function findEmrMenuTypeaheadIndex(
     if (item.label.trim().toLowerCase().startsWith(q)) return idx;
   }
   return -1;
+}
+
+// Structured menu helpers. Keep aligned with the controller implementation (emr-controller l1-primitives.models.ts).
+/** Pointer rest time before a hovered submenu trigger opens, or another root row closes the open submenu. */
+export const EMR_MENU_SUBMENU_HOVER_DELAY_MS = 150;
+
+/** Narrowing helper. An entry with no `kind` is an action. */
+export function getEmrMenuEntryKind(
+  entry: EmrMenuEntry,
+): 'action' | 'checkbox' | 'submenu' | 'group' | 'radio-group' {
+  return 'kind' in entry ? entry.kind : 'action';
+}
+
+/** The enabled root-level submenu with this id (also inside a root group), or null. */
+export function findEmrMenuSubmenu(
+  items: readonly EmrMenuEntry[],
+  submenuId: string | null | undefined,
+): EmrMenuSubmenu | null {
+  if (!submenuId) return null;
+  for (const entry of items) {
+    const kind = getEmrMenuEntryKind(entry);
+    if (kind === 'submenu') {
+      const submenu = entry as EmrMenuSubmenu;
+      if (submenu.id === submenuId) return submenu.disabled ? null : submenu;
+    } else if (kind === 'group') {
+      const found = findEmrMenuSubmenu((entry as EmrMenuGroup).items, submenuId);
+      if (found) return found;
+    }
+  }
+  return null;
+}
+
+/** Entries of the level being shown: the root when submenuId is null, otherwise that submenu's items (null if unresolved). */
+export function getEmrMenuLevel(
+  items: readonly EmrMenuEntry[],
+  submenuId: string | null,
+): readonly EmrMenuEntry[] | null {
+  if (submenuId === null) return items;
+  return findEmrMenuSubmenu(items, submenuId)?.items ?? null;
+}
+
+/** Flatten one level into focusable rows in visual order. Expands groups and radio options; excludes labels and separators. */
+export function getEmrMenuRows(level: readonly EmrMenuEntry[]): readonly EmrMenuRow[] {
+  const rows: EmrMenuRow[] = [];
+  const pushRow = (entry: EmrMenuLeaf | EmrMenuSubmenu, groupId?: string) => {
+    const kind = getEmrMenuEntryKind(entry);
+    const base = { id: entry.id, label: entry.label, disabled: Boolean(entry.disabled), ...(groupId ? { groupId } : {}) };
+    if (kind === 'checkbox') rows.push({ ...base, kind: 'checkbox', checked: (entry as EmrMenuCheckboxItem).checked });
+    else rows.push({ ...base, kind: kind === 'submenu' ? 'submenu' : 'action' });
+  };
+  for (const entry of level) {
+    const kind = getEmrMenuEntryKind(entry);
+    if (kind === 'group') {
+      const group = entry as EmrMenuGroup;
+      for (const child of group.items) pushRow(child, group.id);
+    } else if (kind === 'radio-group') {
+      const radio = entry as EmrMenuRadioGroup;
+      for (const option of radio.options) {
+        rows.push({
+          id: option.id,
+          kind: 'radio',
+          label: option.label,
+          disabled: Boolean(option.disabled),
+          checked: radio.value === option.id,
+          groupId: radio.id,
+        });
+      }
+    } else {
+      pushRow(entry as EmrMenuLeaf | EmrMenuSubmenu);
+    }
+  }
+  return rows;
+}
+
+/** True when any row at this level is a checkbox or radio; the renderer then reserves the indicator column for every row. */
+export function emrMenuLevelHasIndicator(level: readonly EmrMenuEntry[]): boolean {
+  return getEmrMenuRows(level).some(row => row.kind === 'checkbox' || row.kind === 'radio');
+}
+
+/** Arrow, Home and End traversal over enabled rows, with wrapping. Null when no enabled row. */
+export function moveEmrMenuFocusId(
+  rows: readonly EmrMenuRow[],
+  currentId: string | null,
+  key: 'ArrowUp' | 'ArrowDown' | 'Home' | 'End',
+): string | null {
+  const enabled = rows.filter(row => !row.disabled);
+  if (enabled.length === 0) return null;
+  if (key === 'Home') return enabled[0]!.id;
+  if (key === 'End') return enabled[enabled.length - 1]!.id;
+  const pos = currentId === null ? -1 : enabled.findIndex(row => row.id === currentId);
+  if (pos < 0) return key === 'ArrowUp' ? enabled[enabled.length - 1]!.id : enabled[0]!.id;
+  const delta = key === 'ArrowDown' ? 1 : -1;
+  return enabled[(pos + delta + enabled.length) % enabled.length]!.id;
+}
+
+/** Single-character typeahead: the next enabled row after currentId whose label starts with the query (case-insensitive), wrapping. */
+export function findEmrMenuTypeaheadId(
+  rows: readonly EmrMenuRow[],
+  query: string,
+  currentId: string | null,
+): string | null {
+  const q = query.trim().toLowerCase();
+  if (!q || rows.length === 0) return null;
+  const currentIndex = currentId === null ? -1 : rows.findIndex(row => row.id === currentId);
+  for (let offset = 1; offset <= rows.length; offset += 1) {
+    const row = rows[(currentIndex + offset) % rows.length]!;
+    if (!row.disabled && row.label.trim().toLowerCase().startsWith(q)) return row.id;
+  }
+  return null;
+}
+
+/** Map an activation (pointer, Enter or Space) on a row at any depth to the request the renderer emits. */
+export function resolveEmrMenuActivation(
+  items: readonly EmrMenuEntry[],
+  rowId: string,
+  gate: { readonly disabled?: boolean; readonly readOnly?: boolean; readonly loading?: boolean },
+): EmrMenuActivation {
+  if (gate.disabled || gate.readOnly || gate.loading) return { type: 'none' };
+  const visit = (entries: readonly EmrMenuEntry[]): EmrMenuActivation | null => {
+    for (const entry of entries) {
+      const kind = getEmrMenuEntryKind(entry);
+      if (kind === 'group') {
+        const found = visit((entry as EmrMenuGroup).items);
+        if (found) return found;
+      } else if (kind === 'radio-group') {
+        const radio = entry as EmrMenuRadioGroup;
+        const option = radio.options.find(candidate => candidate.id === rowId);
+        if (!option) continue;
+        if (option.disabled || radio.value === option.id) return { type: 'none' };
+        return { type: 'check', change: { kind: 'radio', groupId: radio.id, value: option.id } };
+      } else if (kind === 'submenu') {
+        const submenu = entry as EmrMenuSubmenu;
+        if (submenu.id === rowId) return submenu.disabled ? { type: 'none' } : { type: 'open-submenu', submenuId: submenu.id };
+        if (submenu.disabled) continue;
+        const found = visit(submenu.items);
+        if (found) return found;
+      } else if (entry.id === rowId) {
+        const leaf = entry as EmrMenuLeaf;
+        if (leaf.disabled) return { type: 'none' };
+        if (kind === 'checkbox') {
+          const checkbox = leaf as EmrMenuCheckboxItem;
+          return { type: 'check', change: { kind: 'checkbox', id: checkbox.id, checked: !checkbox.checked } };
+        }
+        return { type: 'select', item: leaf as EmrMenuItem };
+      }
+    }
+    return null;
+  };
+  return visit(items) ?? { type: 'none' };
+}
+
+/** Horizontal keys that open or close a submenu, mirrored in RTL. */
+export function getEmrMenuHorizontalIntent(key: string, rtl: boolean): 'open-submenu' | 'close-submenu' | null {
+  if (key === 'ArrowRight') return rtl ? 'close-submenu' : 'open-submenu';
+  if (key === 'ArrowLeft') return rtl ? 'open-submenu' : 'close-submenu';
+  return null;
+}
+
+/**
+ * Flyout beside the submenu trigger row, or drill-in when neither side of the root panel fits.
+ * The first submenu row aligns with the trigger row (4px panel padding + 1px border = 5px).
+ */
+export function getEmrSubmenuPlacement(input: {
+  readonly anchor: { readonly top: number; readonly bottom: number };
+  readonly rootPanel: { readonly left: number; readonly right: number };
+  readonly viewportWidth: number;
+  readonly viewportHeight: number;
+  readonly panelWidth: number;
+  readonly panelHeight: number;
+  readonly rtl?: boolean;
+}): EmrSubmenuPlacement {
+  const gutter = 8;
+  const gap = 2;
+  const width = Math.min(320, Math.max(210, input.panelWidth));
+  const rightSpace = input.viewportWidth - gutter - (input.rootPanel.right + gap);
+  const leftSpace = input.rootPanel.left - gap - gutter;
+  const endSpace = input.rtl ? leftSpace : rightSpace;
+  const startSpace = input.rtl ? rightSpace : leftSpace;
+  const side = endSpace >= width ? 'end' : startSpace >= width ? 'start' : null;
+  if (!side) return { mode: 'drill' };
+  const opensRight = (side === 'end') !== Boolean(input.rtl);
+  const left = opensRight ? input.rootPanel.right + gap : input.rootPanel.left - gap - width;
+  const maxHeight = Math.max(0, input.viewportHeight - 2 * gutter);
+  const visibleHeight = Math.min(input.panelHeight, maxHeight);
+  const top = Math.max(gutter, Math.min(input.anchor.top - 5, input.viewportHeight - gutter - visibleHeight));
+  return { mode: 'flyout', side, top, left, width, maxHeight };
 }
 
 export function canTriggerEmrSplitPrimary(params: {

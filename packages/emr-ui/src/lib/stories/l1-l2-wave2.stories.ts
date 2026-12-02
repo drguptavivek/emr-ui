@@ -6,6 +6,8 @@ import {
   type EmrAccordionItem,
   type EmrBreadcrumbItem,
   type EmrDateRangePreset,
+  type EmrMenuCheckedChange,
+  type EmrMenuEntry,
   type EmrMenuItem,
   type EmrTreeNode,
   type EmrUploadedImageItem,
@@ -510,6 +512,61 @@ export const NavigationAndActions: Story = {
             value="#dc2626"
             [allowCustomHex]="true"
             [clearable]="true"
+          />
+        </div>
+      `,
+    };
+  },
+};
+
+/** Structured Menu and Split Button: groups, a checkbox, a radio group and one submenu. The story host accepts every request. */
+export const StructuredCommandMenu: Story = {
+  render: () => {
+    const build = (showInactive: boolean, sortBy: string): readonly EmrMenuEntry[] => [
+      { kind: 'group', id: 'grp-document', label: 'Document', items: [
+        { id: 'print-rx', label: 'Print prescription', description: 'Print the current prescription', shortcut: '⌘P', icon: 'copy' },
+        { kind: 'submenu', id: 'export', label: 'Export', icon: 'download', items: [
+          { id: 'export-fhir', label: 'FHIR Bundle' },
+          { id: 'export-pdf', label: 'PDF summary', description: 'Clinician-readable summary' },
+          { id: 'export-ccda', label: 'C-CDA document', disabled: true },
+        ] },
+      ] },
+      { kind: 'group', id: 'grp-view', label: 'View', dividerBefore: true, items: [
+        { kind: 'checkbox', id: 'show-inactive', label: 'Show inactive medications', checked: showInactive },
+      ] },
+      { kind: 'radio-group', id: 'sort', label: 'Sort by', value: sortBy, options: [
+        { id: 'sort-date', label: 'Date recorded' },
+        { id: 'sort-name', label: 'Name' },
+        { id: 'sort-status', label: 'Status' },
+      ] },
+      { id: 'strike-out', label: 'Mark entered-in-error', dividerBefore: true, tone: 'danger', icon: 'warning' },
+      { id: 'share', label: 'Send to patient portal', disabled: true },
+    ];
+    const props = {
+      showInactive: false,
+      sortBy: 'sort-date',
+      items: build(false, 'sort-date'),
+      onCheckedChange(change: EmrMenuCheckedChange) {
+        if (change.kind === 'checkbox') props.showInactive = change.checked;
+        else props.sortBy = change.value;
+        props.items = build(props.showInactive, props.sortBy);
+      },
+    };
+    return {
+      props,
+      template: `
+        <div class="emr-button-row">
+          <emr-menu
+            controlId="w2-structured-menu"
+            label="Encounter actions"
+            [items]="items"
+            (checkedChange)="onCheckedChange($event)"
+          />
+          <emr-split-button
+            controlId="w2-structured-split"
+            label="Sign encounter"
+            [items]="items"
+            (checkedChange)="onCheckedChange($event)"
           />
         </div>
       `,

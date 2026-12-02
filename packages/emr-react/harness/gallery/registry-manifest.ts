@@ -210,6 +210,7 @@ export const EMR_REGISTRY_MANIFEST = {
           "icons.ts",
           "l1-button-form-action.ts",
           "l1-icon-glyphs.generated.ts",
+          "l1-menu-structure.ts",
           "l1-primitives-extra.ts",
           "l1-primitives-wave2.ts",
           "l1-primitives.ts"
@@ -222,7 +223,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL1Elements } from './components/emr/l1-primitives.js';\nregisterL1Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 23
+      "fileCount": 24
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -333,6 +334,7 @@ export const EMR_REGISTRY_MANIFEST = {
           "icons.ts",
           "l1-button-form-action.ts",
           "l1-icon-glyphs.generated.ts",
+          "l1-menu-structure.ts",
           "l1-primitives-extra.ts",
           "l1-primitives-wave2.ts",
           "l1-primitives.ts"
@@ -345,7 +347,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL1Elements } from './components/emr/l1-primitives.js';\nregisterL1Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 27
+      "fileCount": 28
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -456,6 +458,7 @@ export const EMR_REGISTRY_MANIFEST = {
           "icons.ts",
           "l1-button-form-action.ts",
           "l1-icon-glyphs.generated.ts",
+          "l1-menu-structure.ts",
           "l1-primitives-extra.ts",
           "l1-primitives-wave2.ts",
           "l1-primitives.ts"
@@ -468,7 +471,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL1Elements } from './components/emr/l1-primitives.js';\nregisterL1Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 27
+      "fileCount": 28
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -579,6 +582,7 @@ export const EMR_REGISTRY_MANIFEST = {
           "icons.ts",
           "l1-button-form-action.ts",
           "l1-icon-glyphs.generated.ts",
+          "l1-menu-structure.ts",
           "l1-primitives-extra.ts",
           "l1-primitives-wave2.ts",
           "l1-primitives.ts"
@@ -591,7 +595,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL1Elements } from './components/emr/l1-primitives.js';\nregisterL1Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 27
+      "fileCount": 28
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -699,6 +703,7 @@ export const EMR_REGISTRY_MANIFEST = {
           "icons.ts",
           "l1-button-form-action.ts",
           "l1-icon-glyphs.generated.ts",
+          "l1-menu-structure.ts",
           "l1-primitives-extra.ts",
           "l1-primitives-wave2.ts",
           "l1-primitives.ts"
@@ -711,7 +716,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL1Elements } from './components/emr/l1-primitives.js';\nregisterL1Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 25
+      "fileCount": 26
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -825,6 +830,7 @@ export const EMR_REGISTRY_MANIFEST = {
           "icons.ts",
           "l1-button-form-action.ts",
           "l1-icon-glyphs.generated.ts",
+          "l1-menu-structure.ts",
           "l1-primitives-extra.ts",
           "l1-primitives-wave2.ts",
           "l1-primitives.ts"
@@ -837,7 +843,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL1Elements } from './components/emr/l1-primitives.js';\nregisterL1Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 27
+      "fileCount": 28
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -950,6 +956,7 @@ export const EMR_REGISTRY_MANIFEST = {
           "icons.ts",
           "l1-button-form-action.ts",
           "l1-icon-glyphs.generated.ts",
+          "l1-menu-structure.ts",
           "l1-primitives-extra.ts",
           "l1-primitives-wave2.ts",
           "l1-primitives.ts"
@@ -962,7 +969,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL1Elements } from './components/emr/l1-primitives.js';\nregisterL1Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 27
+      "fileCount": 28
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -1072,6 +1079,7 @@ export const EMR_REGISTRY_MANIFEST = {
           "icons.ts",
           "l1-button-form-action.ts",
           "l1-icon-glyphs.generated.ts",
+          "l1-menu-structure.ts",
           "l1-primitives-extra.ts",
           "l1-primitives-wave2.ts",
           "l1-primitives.ts"
@@ -1084,7 +1092,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL1Elements } from './components/emr/l1-primitives.js';\nregisterL1Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 26
+      "fileCount": 27
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -1194,6 +1202,7 @@ export const EMR_REGISTRY_MANIFEST = {
           "icons.ts",
           "l1-button-form-action.ts",
           "l1-icon-glyphs.generated.ts",
+          "l1-menu-structure.ts",
           "l1-primitives-extra.ts",
           "l1-primitives-wave2.ts",
           "l1-primitives.ts"
@@ -1206,7 +1215,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL1Elements } from './components/emr/l1-primitives.js';\nregisterL1Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 26
+      "fileCount": 27
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -1406,6 +1415,7 @@ export const EMR_REGISTRY_MANIFEST = {
           "icons.ts",
           "l1-button-form-action.ts",
           "l1-icon-glyphs.generated.ts",
+          "l1-menu-structure.ts",
           "l1-primitives-extra.ts",
           "l1-primitives-wave2.ts",
           "l1-primitives.ts"
@@ -1418,7 +1428,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL1Elements } from './components/emr/l1-primitives.js';\nregisterL1Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 26
+      "fileCount": 27
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -1532,6 +1542,7 @@ export const EMR_REGISTRY_MANIFEST = {
           "icons.ts",
           "l1-button-form-action.ts",
           "l1-icon-glyphs.generated.ts",
+          "l1-menu-structure.ts",
           "l1-primitives-extra.ts",
           "l1-primitives-wave2.ts",
           "l1-primitives.ts"
@@ -1544,7 +1555,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL1Elements } from './components/emr/l1-primitives.js';\nregisterL1Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 28
+      "fileCount": 29
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -1652,6 +1663,7 @@ export const EMR_REGISTRY_MANIFEST = {
           "icons.ts",
           "l1-button-form-action.ts",
           "l1-icon-glyphs.generated.ts",
+          "l1-menu-structure.ts",
           "l1-primitives-extra.ts",
           "l1-primitives-wave2.ts",
           "l1-primitives.ts"
@@ -1664,7 +1676,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL1Elements } from './components/emr/l1-primitives.js';\nregisterL1Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 25
+      "fileCount": 26
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -1772,6 +1784,7 @@ export const EMR_REGISTRY_MANIFEST = {
           "icons.ts",
           "l1-button-form-action.ts",
           "l1-icon-glyphs.generated.ts",
+          "l1-menu-structure.ts",
           "l1-primitives-extra.ts",
           "l1-primitives-wave2.ts",
           "l1-primitives.ts"
@@ -1784,7 +1797,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL1Elements } from './components/emr/l1-primitives.js';\nregisterL1Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 25
+      "fileCount": 26
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -1892,6 +1905,7 @@ export const EMR_REGISTRY_MANIFEST = {
           "icons.ts",
           "l1-button-form-action.ts",
           "l1-icon-glyphs.generated.ts",
+          "l1-menu-structure.ts",
           "l1-primitives-extra.ts",
           "l1-primitives-wave2.ts",
           "l1-primitives.ts"
@@ -1904,7 +1918,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL1Elements } from './components/emr/l1-primitives.js';\nregisterL1Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 25
+      "fileCount": 26
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -2021,6 +2035,7 @@ export const EMR_REGISTRY_MANIFEST = {
           "icons.ts",
           "l1-button-form-action.ts",
           "l1-icon-glyphs.generated.ts",
+          "l1-menu-structure.ts",
           "l1-primitives-extra.ts",
           "l1-primitives-wave2.ts",
           "l1-primitives.ts"
@@ -2033,7 +2048,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL1Elements } from './components/emr/l1-primitives.js';\nregisterL1Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 29
+      "fileCount": 30
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -2149,6 +2164,7 @@ export const EMR_REGISTRY_MANIFEST = {
           "icons.ts",
           "l1-button-form-action.ts",
           "l1-icon-glyphs.generated.ts",
+          "l1-menu-structure.ts",
           "l1-primitives-extra.ts",
           "l1-primitives-wave2.ts",
           "l1-primitives.ts"
@@ -2161,7 +2177,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL1Elements } from './components/emr/l1-primitives.js';\nregisterL1Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 29
+      "fileCount": 30
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -2268,6 +2284,7 @@ export const EMR_REGISTRY_MANIFEST = {
           "icons.ts",
           "l1-button-form-action.ts",
           "l1-icon-glyphs.generated.ts",
+          "l1-menu-structure.ts",
           "l1-primitives-extra.ts",
           "l1-primitives-wave2.ts",
           "l1-primitives.ts"
@@ -2280,7 +2297,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL1Elements } from './components/emr/l1-primitives.js';\nregisterL1Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 24
+      "fileCount": 25
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -2402,6 +2419,7 @@ export const EMR_REGISTRY_MANIFEST = {
           "icons.ts",
           "l1-button-form-action.ts",
           "l1-icon-glyphs.generated.ts",
+          "l1-menu-structure.ts",
           "l1-primitives-extra.ts",
           "l1-primitives-wave2.ts",
           "l1-primitives.ts"
@@ -2414,7 +2432,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL1Elements } from './components/emr/l1-primitives.js';\nregisterL1Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 29
+      "fileCount": 30
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -2536,6 +2554,7 @@ export const EMR_REGISTRY_MANIFEST = {
           "icons.ts",
           "l1-button-form-action.ts",
           "l1-icon-glyphs.generated.ts",
+          "l1-menu-structure.ts",
           "l1-primitives-extra.ts",
           "l1-primitives-wave2.ts",
           "l1-primitives.ts"
@@ -2548,7 +2567,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL1Elements } from './components/emr/l1-primitives.js';\nregisterL1Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 29
+      "fileCount": 30
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -2657,6 +2676,7 @@ export const EMR_REGISTRY_MANIFEST = {
           "icons.ts",
           "l1-button-form-action.ts",
           "l1-icon-glyphs.generated.ts",
+          "l1-menu-structure.ts",
           "l1-primitives-extra.ts",
           "l1-primitives-wave2.ts",
           "l1-primitives.ts"
@@ -2669,7 +2689,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL1Elements } from './components/emr/l1-primitives.js';\nregisterL1Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 24
+      "fileCount": 25
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -2777,6 +2797,7 @@ export const EMR_REGISTRY_MANIFEST = {
           "icons.ts",
           "l1-button-form-action.ts",
           "l1-icon-glyphs.generated.ts",
+          "l1-menu-structure.ts",
           "l1-primitives-extra.ts",
           "l1-primitives-wave2.ts",
           "l1-primitives.ts"
@@ -2789,7 +2810,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL1Elements } from './components/emr/l1-primitives.js';\nregisterL1Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 24
+      "fileCount": 25
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -2896,6 +2917,7 @@ export const EMR_REGISTRY_MANIFEST = {
           "icons.ts",
           "l1-button-form-action.ts",
           "l1-icon-glyphs.generated.ts",
+          "l1-menu-structure.ts",
           "l1-primitives-extra.ts",
           "l1-primitives-wave2.ts",
           "l1-primitives.ts"
@@ -2908,7 +2930,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL1Elements } from './components/emr/l1-primitives.js';\nregisterL1Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 24
+      "fileCount": 25
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -3047,6 +3069,7 @@ export const EMR_REGISTRY_MANIFEST = {
           "icons.ts",
           "l1-button-form-action.ts",
           "l1-icon-glyphs.generated.ts",
+          "l1-menu-structure.ts",
           "l1-primitives-extra.ts",
           "l1-primitives-wave2.ts",
           "l1-primitives.ts",
@@ -3061,7 +3084,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL2Elements } from './components/emr/l2-fields.js';\nregisterL2Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 42
+      "fileCount": 43
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -3272,6 +3295,7 @@ export const EMR_REGISTRY_MANIFEST = {
           "icons.ts",
           "l1-button-form-action.ts",
           "l1-icon-glyphs.generated.ts",
+          "l1-menu-structure.ts",
           "l1-primitives-extra.ts",
           "l1-primitives-wave2.ts",
           "l1-primitives.ts",
@@ -3286,7 +3310,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL2Elements } from './components/emr/l2-fields.js';\nregisterL2Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 66
+      "fileCount": 67
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -3439,6 +3463,7 @@ export const EMR_REGISTRY_MANIFEST = {
           "icons.ts",
           "l1-button-form-action.ts",
           "l1-icon-glyphs.generated.ts",
+          "l1-menu-structure.ts",
           "l1-primitives-extra.ts",
           "l1-primitives-wave2.ts",
           "l1-primitives.ts",
@@ -3455,7 +3480,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL3Elements } from './components/emr/l3-structures.js';\nregisterL3Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 52
+      "fileCount": 53
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -3657,6 +3682,7 @@ export const EMR_REGISTRY_MANIFEST = {
           "icons.ts",
           "l1-button-form-action.ts",
           "l1-icon-glyphs.generated.ts",
+          "l1-menu-structure.ts",
           "l1-primitives-extra.ts",
           "l1-primitives-wave2.ts",
           "l1-primitives.ts",
@@ -3673,7 +3699,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL3Elements } from './components/emr/l3-structures.js';\nregisterL3Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 75
+      "fileCount": 76
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -3894,6 +3920,7 @@ export const EMR_REGISTRY_MANIFEST = {
           "icons.ts",
           "l1-button-form-action.ts",
           "l1-icon-glyphs.generated.ts",
+          "l1-menu-structure.ts",
           "l1-primitives-extra.ts",
           "l1-primitives-wave2.ts",
           "l1-primitives.ts",
@@ -3910,7 +3937,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL3Elements } from './components/emr/l3-structures.js';\nregisterL3Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 79
+      "fileCount": 80
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -4033,6 +4060,7 @@ export const EMR_REGISTRY_MANIFEST = {
           "icons.ts",
           "l1-button-form-action.ts",
           "l1-icon-glyphs.generated.ts",
+          "l1-menu-structure.ts",
           "l1-primitives-extra.ts",
           "l1-primitives-wave2.ts",
           "l1-primitives.ts",
@@ -4049,7 +4077,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL3Elements } from './components/emr/l3-structures.js';\nregisterL3Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 36
+      "fileCount": 37
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -4180,6 +4208,7 @@ export const EMR_REGISTRY_MANIFEST = {
           "icons.ts",
           "l1-button-form-action.ts",
           "l1-icon-glyphs.generated.ts",
+          "l1-menu-structure.ts",
           "l1-primitives-extra.ts",
           "l1-primitives-wave2.ts",
           "l1-primitives.ts",
@@ -4196,7 +4225,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL3Elements } from './components/emr/l3-structures.js';\nregisterL3Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 36
+      "fileCount": 37
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -4315,6 +4344,7 @@ export const EMR_REGISTRY_MANIFEST = {
           "icons.ts",
           "l1-button-form-action.ts",
           "l1-icon-glyphs.generated.ts",
+          "l1-menu-structure.ts",
           "l1-primitives-extra.ts",
           "l1-primitives-wave2.ts",
           "l1-primitives.ts",
@@ -4331,7 +4361,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL3Elements } from './components/emr/l3-structures.js';\nregisterL3Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 36
+      "fileCount": 37
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -4456,6 +4486,7 @@ export const EMR_REGISTRY_MANIFEST = {
           "icons.ts",
           "l1-button-form-action.ts",
           "l1-icon-glyphs.generated.ts",
+          "l1-menu-structure.ts",
           "l1-primitives-extra.ts",
           "l1-primitives-wave2.ts",
           "l1-primitives.ts",
@@ -4484,7 +4515,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL4Elements } from './components/emr/l4-domain.js';\nregisterL4Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 49
+      "fileCount": 50
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -4609,6 +4640,7 @@ export const EMR_REGISTRY_MANIFEST = {
           "icons.ts",
           "l1-button-form-action.ts",
           "l1-icon-glyphs.generated.ts",
+          "l1-menu-structure.ts",
           "l1-primitives-extra.ts",
           "l1-primitives-wave2.ts",
           "l1-primitives.ts",
@@ -4637,7 +4669,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL4Elements } from './components/emr/l4-domain.js';\nregisterL4Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 49
+      "fileCount": 50
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -4761,6 +4793,7 @@ export const EMR_REGISTRY_MANIFEST = {
           "icons.ts",
           "l1-button-form-action.ts",
           "l1-icon-glyphs.generated.ts",
+          "l1-menu-structure.ts",
           "l1-primitives-extra.ts",
           "l1-primitives-wave2.ts",
           "l1-primitives.ts",
@@ -4789,7 +4822,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL4Elements } from './components/emr/l4-domain.js';\nregisterL4Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 49
+      "fileCount": 50
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -4913,6 +4946,7 @@ export const EMR_REGISTRY_MANIFEST = {
           "icons.ts",
           "l1-button-form-action.ts",
           "l1-icon-glyphs.generated.ts",
+          "l1-menu-structure.ts",
           "l1-primitives-extra.ts",
           "l1-primitives-wave2.ts",
           "l1-primitives.ts",
@@ -4941,7 +4975,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL4Elements } from './components/emr/l4-domain.js';\nregisterL4Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 49
+      "fileCount": 50
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -5074,6 +5108,7 @@ export const EMR_REGISTRY_MANIFEST = {
           "icons.ts",
           "l1-button-form-action.ts",
           "l1-icon-glyphs.generated.ts",
+          "l1-menu-structure.ts",
           "l1-primitives-extra.ts",
           "l1-primitives-wave2.ts",
           "l1-primitives.ts",
@@ -5102,7 +5137,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL4Elements } from './components/emr/l4-domain.js';\nregisterL4Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 51
+      "fileCount": 52
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -7879,6 +7914,7 @@ export const EMR_REGISTRY_MANIFEST = {
           "icons.ts",
           "l1-button-form-action.ts",
           "l1-icon-glyphs.generated.ts",
+          "l1-menu-structure.ts",
           "l1-primitives-extra.ts",
           "l1-primitives-wave2.ts",
           "l1-primitives.ts",
@@ -7907,7 +7943,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL4Elements } from './components/emr/l4-domain.js';\nregisterL4Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 48
+      "fileCount": 49
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -8129,6 +8165,7 @@ export const EMR_REGISTRY_MANIFEST = {
           "icons.ts",
           "l1-button-form-action.ts",
           "l1-icon-glyphs.generated.ts",
+          "l1-menu-structure.ts",
           "l1-primitives-extra.ts",
           "l1-primitives-wave2.ts",
           "l1-primitives.ts",
@@ -8146,7 +8183,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL6AuthoringSurfaces } from './components/emr/l6-authoring-surfaces.js';\nregisterL6AuthoringSurfaces();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 81
+      "fileCount": 82
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -8301,6 +8338,7 @@ export const EMR_REGISTRY_MANIFEST = {
           "icons.ts",
           "l1-button-form-action.ts",
           "l1-icon-glyphs.generated.ts",
+          "l1-menu-structure.ts",
           "l1-primitives-extra.ts",
           "l1-primitives-wave2.ts",
           "l1-primitives.ts",
@@ -8318,7 +8356,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL6AuthoringSurfaces } from './components/emr/l6-authoring-surfaces.js';\nregisterL6AuthoringSurfaces();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 54
+      "fileCount": 55
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -8473,6 +8511,7 @@ export const EMR_REGISTRY_MANIFEST = {
           "icons.ts",
           "l1-button-form-action.ts",
           "l1-icon-glyphs.generated.ts",
+          "l1-menu-structure.ts",
           "l1-primitives-extra.ts",
           "l1-primitives-wave2.ts",
           "l1-primitives.ts",
@@ -8490,7 +8529,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL6AuthoringSurfaces } from './components/emr/l6-authoring-surfaces.js';\nregisterL6AuthoringSurfaces();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 54
+      "fileCount": 55
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -8645,6 +8684,7 @@ export const EMR_REGISTRY_MANIFEST = {
           "icons.ts",
           "l1-button-form-action.ts",
           "l1-icon-glyphs.generated.ts",
+          "l1-menu-structure.ts",
           "l1-primitives-extra.ts",
           "l1-primitives-wave2.ts",
           "l1-primitives.ts",
@@ -8662,7 +8702,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL6AuthoringSurfaces } from './components/emr/l6-authoring-surfaces.js';\nregisterL6AuthoringSurfaces();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 54
+      "fileCount": 55
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -8888,6 +8928,7 @@ export const EMR_REGISTRY_MANIFEST = {
           "icons.ts",
           "l1-button-form-action.ts",
           "l1-icon-glyphs.generated.ts",
+          "l1-menu-structure.ts",
           "l1-primitives-extra.ts",
           "l1-primitives-wave2.ts",
           "l1-primitives.ts",
@@ -8905,7 +8946,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL6AuthoringSurfaces } from './components/emr/l6-authoring-surfaces.js';\nregisterL6AuthoringSurfaces();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 87
+      "fileCount": 88
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -9125,6 +9166,7 @@ export const EMR_REGISTRY_MANIFEST = {
           "icons.ts",
           "l1-button-form-action.ts",
           "l1-icon-glyphs.generated.ts",
+          "l1-menu-structure.ts",
           "l1-primitives-extra.ts",
           "l1-primitives-wave2.ts",
           "l1-primitives.ts",
@@ -9142,7 +9184,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL6AuthoringSurfaces } from './components/emr/l6-authoring-surfaces.js';\nregisterL6AuthoringSurfaces();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 85
+      "fileCount": 86
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -9424,6 +9466,7 @@ export const EMR_REGISTRY_MANIFEST = {
           "icons.ts",
           "l1-button-form-action.ts",
           "l1-icon-glyphs.generated.ts",
+          "l1-menu-structure.ts",
           "l1-primitives-extra.ts",
           "l1-primitives-wave2.ts",
           "l1-primitives.ts",
@@ -9440,7 +9483,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL3Elements } from './components/emr/l3-structures.js';\nregisterL3Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 49
+      "fileCount": 50
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -9593,6 +9636,7 @@ export const EMR_REGISTRY_MANIFEST = {
           "icons.ts",
           "l1-button-form-action.ts",
           "l1-icon-glyphs.generated.ts",
+          "l1-menu-structure.ts",
           "l1-primitives-extra.ts",
           "l1-primitives-wave2.ts",
           "l1-primitives.ts",
@@ -9609,7 +9653,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL3Elements } from './components/emr/l3-structures.js';\nregisterL3Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 49
+      "fileCount": 50
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -10548,6 +10592,7 @@ export const EMR_REGISTRY_MANIFEST = {
           "icons.ts",
           "l1-button-form-action.ts",
           "l1-icon-glyphs.generated.ts",
+          "l1-menu-structure.ts",
           "l1-primitives-extra.ts",
           "l1-primitives-wave2.ts",
           "l1-primitives.ts",
@@ -10562,7 +10607,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL2Elements } from './components/emr/l2-fields.js';\nregisterL2Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 36
+      "fileCount": 37
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -10831,6 +10876,7 @@ export const EMR_REGISTRY_MANIFEST = {
           "icons.ts",
           "l1-button-form-action.ts",
           "l1-icon-glyphs.generated.ts",
+          "l1-menu-structure.ts",
           "l1-primitives-extra.ts",
           "l1-primitives-wave2.ts",
           "l1-primitives.ts",
@@ -10859,7 +10905,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL4Elements } from './components/emr/l4-domain.js';\nregisterL4Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 45
+      "fileCount": 46
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -11313,6 +11359,7 @@ export const EMR_REGISTRY_MANIFEST = {
           "icons.ts",
           "l1-button-form-action.ts",
           "l1-icon-glyphs.generated.ts",
+          "l1-menu-structure.ts",
           "l1-primitives-extra.ts",
           "l1-primitives-wave2.ts",
           "l1-primitives.ts",
@@ -11329,7 +11376,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL3Elements } from './components/emr/l3-structures.js';\nregisterL3Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 49
+      "fileCount": 50
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -11445,6 +11492,7 @@ export const EMR_REGISTRY_MANIFEST = {
           "icons.ts",
           "l1-button-form-action.ts",
           "l1-icon-glyphs.generated.ts",
+          "l1-menu-structure.ts",
           "l1-primitives-extra.ts",
           "l1-primitives-wave2.ts",
           "l1-primitives.ts"
@@ -11457,7 +11505,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL1Elements } from './components/emr/l1-primitives.js';\nregisterL1Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 27
+      "fileCount": 28
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -11572,6 +11620,7 @@ export const EMR_REGISTRY_MANIFEST = {
           "icons.ts",
           "l1-button-form-action.ts",
           "l1-icon-glyphs.generated.ts",
+          "l1-menu-structure.ts",
           "l1-primitives-extra.ts",
           "l1-primitives-wave2.ts",
           "l1-primitives.ts"
@@ -11584,7 +11633,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL1Elements } from './components/emr/l1-primitives.js';\nregisterL1Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 27
+      "fileCount": 28
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -11701,6 +11750,7 @@ export const EMR_REGISTRY_MANIFEST = {
           "icons.ts",
           "l1-button-form-action.ts",
           "l1-icon-glyphs.generated.ts",
+          "l1-menu-structure.ts",
           "l1-primitives-extra.ts",
           "l1-primitives-wave2.ts",
           "l1-primitives.ts"
@@ -11713,7 +11763,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL1Elements } from './components/emr/l1-primitives.js';\nregisterL1Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 24
+      "fileCount": 25
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -11852,6 +11902,7 @@ export const EMR_REGISTRY_MANIFEST = {
           "icons.ts",
           "l1-button-form-action.ts",
           "l1-icon-glyphs.generated.ts",
+          "l1-menu-structure.ts",
           "l1-primitives-extra.ts",
           "l1-primitives-wave2.ts",
           "l1-primitives.ts",
@@ -11866,7 +11917,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL2Elements } from './components/emr/l2-fields.js';\nregisterL2Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 36
+      "fileCount": 37
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -11999,6 +12050,7 @@ export const EMR_REGISTRY_MANIFEST = {
           "icons.ts",
           "l1-button-form-action.ts",
           "l1-icon-glyphs.generated.ts",
+          "l1-menu-structure.ts",
           "l1-primitives-extra.ts",
           "l1-primitives-wave2.ts",
           "l1-primitives.ts",
@@ -12013,7 +12065,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL2Elements } from './components/emr/l2-fields.js';\nregisterL2Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 34
+      "fileCount": 35
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -12148,6 +12200,7 @@ export const EMR_REGISTRY_MANIFEST = {
           "icons.ts",
           "l1-button-form-action.ts",
           "l1-icon-glyphs.generated.ts",
+          "l1-menu-structure.ts",
           "l1-primitives-extra.ts",
           "l1-primitives-wave2.ts",
           "l1-primitives.ts",
@@ -12162,7 +12215,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL2Elements } from './components/emr/l2-fields.js';\nregisterL2Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 37
+      "fileCount": 38
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -12285,6 +12338,7 @@ export const EMR_REGISTRY_MANIFEST = {
           "icons.ts",
           "l1-button-form-action.ts",
           "l1-icon-glyphs.generated.ts",
+          "l1-menu-structure.ts",
           "l1-primitives-extra.ts",
           "l1-primitives-wave2.ts",
           "l1-primitives.ts",
@@ -12301,7 +12355,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL3Elements } from './components/emr/l3-structures.js';\nregisterL3Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 34
+      "fileCount": 35
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -12429,6 +12483,7 @@ export const EMR_REGISTRY_MANIFEST = {
           "icons.ts",
           "l1-button-form-action.ts",
           "l1-icon-glyphs.generated.ts",
+          "l1-menu-structure.ts",
           "l1-primitives-extra.ts",
           "l1-primitives-wave2.ts",
           "l1-primitives.ts",
@@ -12445,7 +12500,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL3Elements } from './components/emr/l3-structures.js';\nregisterL3Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 38
+      "fileCount": 39
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -12566,6 +12621,7 @@ export const EMR_REGISTRY_MANIFEST = {
           "icons.ts",
           "l1-button-form-action.ts",
           "l1-icon-glyphs.generated.ts",
+          "l1-menu-structure.ts",
           "l1-primitives-extra.ts",
           "l1-primitives-wave2.ts",
           "l1-primitives.ts"
@@ -12578,7 +12634,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL1Elements } from './components/emr/l1-primitives.js';\nregisterL1Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 28
+      "fileCount": 29
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -12688,6 +12744,7 @@ export const EMR_REGISTRY_MANIFEST = {
           "icons.ts",
           "l1-button-form-action.ts",
           "l1-icon-glyphs.generated.ts",
+          "l1-menu-structure.ts",
           "l1-primitives-extra.ts",
           "l1-primitives-wave2.ts",
           "l1-primitives.ts"
@@ -12700,7 +12757,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL1Elements } from './components/emr/l1-primitives.js';\nregisterL1Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 24
+      "fileCount": 25
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -12844,6 +12901,7 @@ export const EMR_REGISTRY_MANIFEST = {
           "icons.ts",
           "l1-button-form-action.ts",
           "l1-icon-glyphs.generated.ts",
+          "l1-menu-structure.ts",
           "l1-primitives-extra.ts",
           "l1-primitives-wave2.ts",
           "l1-primitives.ts",
@@ -12859,7 +12917,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL4PrivacyIdentityElements } from './components/emr/l4-privacy-identity.js';\nregisterL4PrivacyIdentityElements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 44
+      "fileCount": 45
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -13020,6 +13078,7 @@ export const EMR_REGISTRY_MANIFEST = {
           "icons.ts",
           "l1-button-form-action.ts",
           "l1-icon-glyphs.generated.ts",
+          "l1-menu-structure.ts",
           "l1-primitives-extra.ts",
           "l1-primitives-wave2.ts",
           "l1-primitives.ts",
@@ -13035,7 +13094,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL4PrivacyIdentityElements } from './components/emr/l4-privacy-identity.js';\nregisterL4PrivacyIdentityElements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 54
+      "fileCount": 55
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -13147,6 +13206,7 @@ export const EMR_REGISTRY_MANIFEST = {
           "icons.ts",
           "l1-button-form-action.ts",
           "l1-icon-glyphs.generated.ts",
+          "l1-menu-structure.ts",
           "l1-primitives-extra.ts",
           "l1-primitives-wave2.ts",
           "l1-primitives.ts",
@@ -13162,7 +13222,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL4PrivacyIdentityElements } from './components/emr/l4-privacy-identity.js';\nregisterL4PrivacyIdentityElements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 30
+      "fileCount": 31
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -13294,6 +13354,7 @@ export const EMR_REGISTRY_MANIFEST = {
           "icons.ts",
           "l1-button-form-action.ts",
           "l1-icon-glyphs.generated.ts",
+          "l1-menu-structure.ts",
           "l1-primitives-extra.ts",
           "l1-primitives-wave2.ts",
           "l1-primitives.ts",
@@ -13309,7 +13370,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL4PrivacyIdentityElements } from './components/emr/l4-privacy-identity.js';\nregisterL4PrivacyIdentityElements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 40
+      "fileCount": 41
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -13431,6 +13492,7 @@ export const EMR_REGISTRY_MANIFEST = {
           "icons.ts",
           "l1-button-form-action.ts",
           "l1-icon-glyphs.generated.ts",
+          "l1-menu-structure.ts",
           "l1-primitives-extra.ts",
           "l1-primitives-wave2.ts",
           "l1-primitives.ts",
@@ -13446,7 +13508,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL4PrivacyIdentityElements } from './components/emr/l4-privacy-identity.js';\nregisterL4PrivacyIdentityElements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 32
+      "fileCount": 33
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -13564,6 +13626,7 @@ export const EMR_REGISTRY_MANIFEST = {
           "icons.ts",
           "l1-button-form-action.ts",
           "l1-icon-glyphs.generated.ts",
+          "l1-menu-structure.ts",
           "l1-primitives-extra.ts",
           "l1-primitives-wave2.ts",
           "l1-primitives.ts",
@@ -13579,7 +13642,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL4PrivacyIdentityElements } from './components/emr/l4-privacy-identity.js';\nregisterL4PrivacyIdentityElements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 31
+      "fileCount": 32
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -13741,6 +13804,7 @@ export const EMR_REGISTRY_MANIFEST = {
           "icons.ts",
           "l1-button-form-action.ts",
           "l1-icon-glyphs.generated.ts",
+          "l1-menu-structure.ts",
           "l1-primitives-extra.ts",
           "l1-primitives-wave2.ts",
           "l1-primitives.ts",
@@ -13756,7 +13820,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL4PrivacyIdentityElements } from './components/emr/l4-privacy-identity.js';\nregisterL4PrivacyIdentityElements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 52
+      "fileCount": 53
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -13917,6 +13981,7 @@ export const EMR_REGISTRY_MANIFEST = {
           "icons.ts",
           "l1-button-form-action.ts",
           "l1-icon-glyphs.generated.ts",
+          "l1-menu-structure.ts",
           "l1-primitives-extra.ts",
           "l1-primitives-wave2.ts",
           "l1-primitives.ts",
@@ -13932,7 +13997,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL4PrivacyIdentityElements } from './components/emr/l4-privacy-identity.js';\nregisterL4PrivacyIdentityElements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 54
+      "fileCount": 55
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -14064,6 +14129,7 @@ export const EMR_REGISTRY_MANIFEST = {
           "icons.ts",
           "l1-button-form-action.ts",
           "l1-icon-glyphs.generated.ts",
+          "l1-menu-structure.ts",
           "l1-primitives-extra.ts",
           "l1-primitives-wave2.ts",
           "l1-primitives.ts",
@@ -14079,7 +14145,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL4PrivacyIdentityElements } from './components/emr/l4-privacy-identity.js';\nregisterL4PrivacyIdentityElements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 38
+      "fileCount": 39
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -14218,6 +14284,7 @@ export const EMR_REGISTRY_MANIFEST = {
           "icons.ts",
           "l1-button-form-action.ts",
           "l1-icon-glyphs.generated.ts",
+          "l1-menu-structure.ts",
           "l1-primitives-extra.ts",
           "l1-primitives-wave2.ts",
           "l1-primitives.ts",
@@ -14233,7 +14300,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL4PrivacyIdentityElements } from './components/emr/l4-privacy-identity.js';\nregisterL4PrivacyIdentityElements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 41
+      "fileCount": 42
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -14373,6 +14440,7 @@ export const EMR_REGISTRY_MANIFEST = {
           "icons.ts",
           "l1-button-form-action.ts",
           "l1-icon-glyphs.generated.ts",
+          "l1-menu-structure.ts",
           "l1-primitives-extra.ts",
           "l1-primitives-wave2.ts",
           "l1-primitives.ts",
@@ -14388,7 +14456,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL4PrivacyIdentityElements } from './components/emr/l4-privacy-identity.js';\nregisterL4PrivacyIdentityElements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 42
+      "fileCount": 43
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -14545,6 +14613,7 @@ export const EMR_REGISTRY_MANIFEST = {
           "icons.ts",
           "l1-button-form-action.ts",
           "l1-icon-glyphs.generated.ts",
+          "l1-menu-structure.ts",
           "l1-primitives-extra.ts",
           "l1-primitives-wave2.ts",
           "l1-primitives.ts",
@@ -14560,7 +14629,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL4PrivacyIdentityElements } from './components/emr/l4-privacy-identity.js';\nregisterL4PrivacyIdentityElements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 50
+      "fileCount": 51
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -14705,6 +14774,7 @@ export const EMR_REGISTRY_MANIFEST = {
           "icons.ts",
           "l1-button-form-action.ts",
           "l1-icon-glyphs.generated.ts",
+          "l1-menu-structure.ts",
           "l1-primitives-extra.ts",
           "l1-primitives-wave2.ts",
           "l1-primitives.ts",
@@ -14720,7 +14790,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL4PrivacyIdentityElements } from './components/emr/l4-privacy-identity.js';\nregisterL4PrivacyIdentityElements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 46
+      "fileCount": 47
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -14855,6 +14925,7 @@ export const EMR_REGISTRY_MANIFEST = {
           "icons.ts",
           "l1-button-form-action.ts",
           "l1-icon-glyphs.generated.ts",
+          "l1-menu-structure.ts",
           "l1-primitives-extra.ts",
           "l1-primitives-wave2.ts",
           "l1-primitives.ts",
@@ -14870,7 +14941,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL4PrivacyIdentityElements } from './components/emr/l4-privacy-identity.js';\nregisterL4PrivacyIdentityElements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 40
+      "fileCount": 41
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -14992,6 +15063,7 @@ export const EMR_REGISTRY_MANIFEST = {
           "icons.ts",
           "l1-button-form-action.ts",
           "l1-icon-glyphs.generated.ts",
+          "l1-menu-structure.ts",
           "l1-primitives-extra.ts",
           "l1-primitives-wave2.ts",
           "l1-primitives.ts",
@@ -15007,7 +15079,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL4PrivacyIdentityElements } from './components/emr/l4-privacy-identity.js';\nregisterL4PrivacyIdentityElements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 32
+      "fileCount": 33
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -16104,6 +16176,7 @@ export const EMR_REGISTRY_MANIFEST = {
           "icons.ts",
           "l1-button-form-action.ts",
           "l1-icon-glyphs.generated.ts",
+          "l1-menu-structure.ts",
           "l1-primitives-extra.ts",
           "l1-primitives-wave2.ts",
           "l1-primitives.ts",
@@ -16117,7 +16190,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL4MobileChartsElements } from './components/emr/l4-mobile-charts.js';\nregisterL4MobileChartsElements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 30
+      "fileCount": 31
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -16232,6 +16305,7 @@ export const EMR_REGISTRY_MANIFEST = {
           "icons.ts",
           "l1-button-form-action.ts",
           "l1-icon-glyphs.generated.ts",
+          "l1-menu-structure.ts",
           "l1-primitives-extra.ts",
           "l1-primitives-wave2.ts",
           "l1-primitives.ts",
@@ -16245,7 +16319,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL4MobileChartsElements } from './components/emr/l4-mobile-charts.js';\nregisterL4MobileChartsElements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 30
+      "fileCount": 31
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -16392,6 +16466,7 @@ export const EMR_REGISTRY_MANIFEST = {
           "icons.ts",
           "l1-button-form-action.ts",
           "l1-icon-glyphs.generated.ts",
+          "l1-menu-structure.ts",
           "l1-primitives-extra.ts",
           "l1-primitives-wave2.ts",
           "l1-primitives.ts",
@@ -16405,7 +16480,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL4MobileChartsElements } from './components/emr/l4-mobile-charts.js';\nregisterL4MobileChartsElements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 47
+      "fileCount": 48
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -16554,6 +16629,7 @@ export const EMR_REGISTRY_MANIFEST = {
           "icons.ts",
           "l1-button-form-action.ts",
           "l1-icon-glyphs.generated.ts",
+          "l1-menu-structure.ts",
           "l1-primitives-extra.ts",
           "l1-primitives-wave2.ts",
           "l1-primitives.ts",
@@ -16567,7 +16643,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL4MobileChartsElements } from './components/emr/l4-mobile-charts.js';\nregisterL4MobileChartsElements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 47
+      "fileCount": 48
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -16714,6 +16790,7 @@ export const EMR_REGISTRY_MANIFEST = {
           "icons.ts",
           "l1-button-form-action.ts",
           "l1-icon-glyphs.generated.ts",
+          "l1-menu-structure.ts",
           "l1-primitives-extra.ts",
           "l1-primitives-wave2.ts",
           "l1-primitives.ts",
@@ -16727,7 +16804,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL4MobileChartsElements } from './components/emr/l4-mobile-charts.js';\nregisterL4MobileChartsElements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 47
+      "fileCount": 48
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -16874,6 +16951,7 @@ export const EMR_REGISTRY_MANIFEST = {
           "icons.ts",
           "l1-button-form-action.ts",
           "l1-icon-glyphs.generated.ts",
+          "l1-menu-structure.ts",
           "l1-primitives-extra.ts",
           "l1-primitives-wave2.ts",
           "l1-primitives.ts",
@@ -16887,7 +16965,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL4MobileChartsElements } from './components/emr/l4-mobile-charts.js';\nregisterL4MobileChartsElements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 47
+      "fileCount": 48
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -17033,6 +17111,7 @@ export const EMR_REGISTRY_MANIFEST = {
           "icons.ts",
           "l1-button-form-action.ts",
           "l1-icon-glyphs.generated.ts",
+          "l1-menu-structure.ts",
           "l1-primitives-extra.ts",
           "l1-primitives-wave2.ts",
           "l1-primitives.ts"
@@ -17045,7 +17124,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL1Elements } from './components/emr/l1-primitives.js';\nregisterL1Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 43
+      "fileCount": 44
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -17156,6 +17235,7 @@ export const EMR_REGISTRY_MANIFEST = {
           "icons.ts",
           "l1-button-form-action.ts",
           "l1-icon-glyphs.generated.ts",
+          "l1-menu-structure.ts",
           "l1-primitives-extra.ts",
           "l1-primitives-wave2.ts",
           "l1-primitives.ts",
@@ -17169,7 +17249,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL4MobileChartsElements } from './components/emr/l4-mobile-charts.js';\nregisterL4MobileChartsElements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 29
+      "fileCount": 30
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -17296,6 +17376,7 @@ export const EMR_REGISTRY_MANIFEST = {
           "icons.ts",
           "l1-button-form-action.ts",
           "l1-icon-glyphs.generated.ts",
+          "l1-menu-structure.ts",
           "l1-primitives-extra.ts",
           "l1-primitives-wave2.ts",
           "l1-primitives.ts",
@@ -17309,7 +17390,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL4MobileChartsElements } from './components/emr/l4-mobile-charts.js';\nregisterL4MobileChartsElements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 37
+      "fileCount": 38
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -17438,6 +17519,7 @@ export const EMR_REGISTRY_MANIFEST = {
           "icons.ts",
           "l1-button-form-action.ts",
           "l1-icon-glyphs.generated.ts",
+          "l1-menu-structure.ts",
           "l1-primitives-extra.ts",
           "l1-primitives-wave2.ts",
           "l1-primitives.ts",
@@ -17451,7 +17533,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL4MobileChartsElements } from './components/emr/l4-mobile-charts.js';\nregisterL4MobileChartsElements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 37
+      "fileCount": 38
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -17570,6 +17652,7 @@ export const EMR_REGISTRY_MANIFEST = {
           "icons.ts",
           "l1-button-form-action.ts",
           "l1-icon-glyphs.generated.ts",
+          "l1-menu-structure.ts",
           "l1-primitives-extra.ts",
           "l1-primitives-wave2.ts",
           "l1-primitives.ts",
@@ -17598,7 +17681,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL4Elements } from './components/emr/l4-domain.js';\nregisterL4Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 45
+      "fileCount": 46
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -17715,6 +17798,7 @@ export const EMR_REGISTRY_MANIFEST = {
           "icons.ts",
           "l1-button-form-action.ts",
           "l1-icon-glyphs.generated.ts",
+          "l1-menu-structure.ts",
           "l1-primitives-extra.ts",
           "l1-primitives-wave2.ts",
           "l1-primitives.ts",
@@ -17743,7 +17827,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL4Elements } from './components/emr/l4-domain.js';\nregisterL4Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 45
+      "fileCount": 46
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -17867,6 +17951,7 @@ export const EMR_REGISTRY_MANIFEST = {
           "icons.ts",
           "l1-button-form-action.ts",
           "l1-icon-glyphs.generated.ts",
+          "l1-menu-structure.ts",
           "l1-primitives-extra.ts",
           "l1-primitives-wave2.ts",
           "l1-primitives.ts",
@@ -17895,7 +17980,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL4Elements } from './components/emr/l4-domain.js';\nregisterL4Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 45
+      "fileCount": 46
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -18013,6 +18098,7 @@ export const EMR_REGISTRY_MANIFEST = {
           "icons.ts",
           "l1-button-form-action.ts",
           "l1-icon-glyphs.generated.ts",
+          "l1-menu-structure.ts",
           "l1-primitives-extra.ts",
           "l1-primitives-wave2.ts",
           "l1-primitives.ts",
@@ -18041,7 +18127,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL4Elements } from './components/emr/l4-domain.js';\nregisterL4Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 45
+      "fileCount": 46
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -18159,6 +18245,7 @@ export const EMR_REGISTRY_MANIFEST = {
           "icons.ts",
           "l1-button-form-action.ts",
           "l1-icon-glyphs.generated.ts",
+          "l1-menu-structure.ts",
           "l1-primitives-extra.ts",
           "l1-primitives-wave2.ts",
           "l1-primitives.ts",
@@ -18187,7 +18274,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL4Elements } from './components/emr/l4-domain.js';\nregisterL4Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 45
+      "fileCount": 46
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -22237,6 +22324,7 @@ export const EMR_REGISTRY_MANIFEST = {
           "calendar.logic.ts",
           "foundations.ts",
           "icons.ts",
+          "l1-menu-structure.ts",
           "l1-primitives-wave2.ts"
         ],
         "dependencies": [
@@ -22247,7 +22335,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL1Wave2Elements } from './components/emr/l1-primitives-wave2.js';\nregisterL1Wave2Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 25
+      "fileCount": 26
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -22355,6 +22443,7 @@ export const EMR_REGISTRY_MANIFEST = {
           "calendar.logic.ts",
           "foundations.ts",
           "icons.ts",
+          "l1-menu-structure.ts",
           "l1-primitives-wave2.ts"
         ],
         "dependencies": [
@@ -22365,7 +22454,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL1Wave2Elements } from './components/emr/l1-primitives-wave2.js';\nregisterL1Wave2Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 22
+      "fileCount": 23
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -22473,6 +22562,7 @@ export const EMR_REGISTRY_MANIFEST = {
           "calendar.logic.ts",
           "foundations.ts",
           "icons.ts",
+          "l1-menu-structure.ts",
           "l1-primitives-wave2.ts"
         ],
         "dependencies": [
@@ -22483,7 +22573,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL1Wave2Elements } from './components/emr/l1-primitives-wave2.js';\nregisterL1Wave2Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 22
+      "fileCount": 23
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -22591,6 +22681,7 @@ export const EMR_REGISTRY_MANIFEST = {
           "calendar.logic.ts",
           "foundations.ts",
           "icons.ts",
+          "l1-menu-structure.ts",
           "l1-primitives-wave2.ts"
         ],
         "dependencies": [
@@ -22601,7 +22692,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL1Wave2Elements } from './components/emr/l1-primitives-wave2.js';\nregisterL1Wave2Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 21
+      "fileCount": 22
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -22709,6 +22800,7 @@ export const EMR_REGISTRY_MANIFEST = {
           "calendar.logic.ts",
           "foundations.ts",
           "icons.ts",
+          "l1-menu-structure.ts",
           "l1-primitives-wave2.ts"
         ],
         "dependencies": [
@@ -22719,7 +22811,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL1Wave2Elements } from './components/emr/l1-primitives-wave2.js';\nregisterL1Wave2Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 21
+      "fileCount": 22
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -22827,6 +22919,7 @@ export const EMR_REGISTRY_MANIFEST = {
           "calendar.logic.ts",
           "foundations.ts",
           "icons.ts",
+          "l1-menu-structure.ts",
           "l1-primitives-wave2.ts"
         ],
         "dependencies": [
@@ -22837,7 +22930,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL1Wave2Elements } from './components/emr/l1-primitives-wave2.js';\nregisterL1Wave2Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 21
+      "fileCount": 22
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -22946,6 +23039,7 @@ export const EMR_REGISTRY_MANIFEST = {
           "calendar.logic.ts",
           "foundations.ts",
           "icons.ts",
+          "l1-menu-structure.ts",
           "l1-primitives-wave2.ts"
         ],
         "dependencies": [
@@ -22956,7 +23050,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL1Wave2Elements } from './components/emr/l1-primitives-wave2.js';\nregisterL1Wave2Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 23
+      "fileCount": 24
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -23065,6 +23159,7 @@ export const EMR_REGISTRY_MANIFEST = {
           "calendar.logic.ts",
           "foundations.ts",
           "icons.ts",
+          "l1-menu-structure.ts",
           "l1-primitives-wave2.ts"
         ],
         "dependencies": [
@@ -23075,7 +23170,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL1Wave2Elements } from './components/emr/l1-primitives-wave2.js';\nregisterL1Wave2Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 23
+      "fileCount": 24
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -23184,6 +23279,7 @@ export const EMR_REGISTRY_MANIFEST = {
           "calendar.logic.ts",
           "foundations.ts",
           "icons.ts",
+          "l1-menu-structure.ts",
           "l1-primitives-wave2.ts"
         ],
         "dependencies": [
@@ -23194,7 +23290,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL1Wave2Elements } from './components/emr/l1-primitives-wave2.js';\nregisterL1Wave2Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 23
+      "fileCount": 24
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -23291,6 +23387,7 @@ export const EMR_REGISTRY_MANIFEST = {
           "calendar.logic.ts",
           "foundations.ts",
           "icons.ts",
+          "l1-menu-structure.ts",
           "l1-primitives-wave2.ts"
         ],
         "dependencies": [
@@ -23301,7 +23398,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL1Wave2Elements } from './components/emr/l1-primitives-wave2.js';\nregisterL1Wave2Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 16
+      "fileCount": 17
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -23398,6 +23495,7 @@ export const EMR_REGISTRY_MANIFEST = {
           "calendar.logic.ts",
           "foundations.ts",
           "icons.ts",
+          "l1-menu-structure.ts",
           "l1-primitives-wave2.ts"
         ],
         "dependencies": [
@@ -23408,7 +23506,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL1Wave2Elements } from './components/emr/l1-primitives-wave2.js';\nregisterL1Wave2Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 16
+      "fileCount": 17
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -23505,6 +23603,7 @@ export const EMR_REGISTRY_MANIFEST = {
           "calendar.logic.ts",
           "foundations.ts",
           "icons.ts",
+          "l1-menu-structure.ts",
           "l1-primitives-wave2.ts"
         ],
         "dependencies": [
@@ -23515,7 +23614,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL1Wave2Elements } from './components/emr/l1-primitives-wave2.js';\nregisterL1Wave2Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 16
+      "fileCount": 17
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -23614,6 +23713,7 @@ export const EMR_REGISTRY_MANIFEST = {
           "calendar.logic.ts",
           "foundations.ts",
           "icons.ts",
+          "l1-menu-structure.ts",
           "l1-primitives-wave2.ts"
         ],
         "dependencies": [
@@ -23624,7 +23724,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL1Wave2Elements } from './components/emr/l1-primitives-wave2.js';\nregisterL1Wave2Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 16
+      "fileCount": 17
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -23641,9 +23741,10 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
-      "description": "Accessible action menu button (label, triggerIcon, variant, size, align, defaultOpen, readOnly) opening a floating role=\"menu\" surface with monochrome icons, dividers, shortcuts, danger tone, typeahead, Arrow/Home/End/Escape focus return, and outside dismissal.",
+      "description": "Accessible action menu button (label, triggerIcon, variant, size, align, defaultOpen, readOnly) opening a floating role=\"menu\" surface with monochrome icons, dividers, shortcuts, danger tone, typeahead, Arrow/Home/End/Escape focus return, and outside dismissal. Structured items add labelled groups, host-owned checkbox and radio rows (checkedChange, menu stays open) and one submenu level (optionally controlled openSubmenuId + openSubmenuIdChange) that flies out beside the panel or drills in at narrow widths and on Expo.",
       "stories": [
-        "foundations-wave2-primitives--navigation-and-actions"
+        "foundations-wave2-primitives--navigation-and-actions",
+        "foundations-wave2-primitives--structured-command-menu"
       ],
       "dependencies": [
         "@drguptavivek/emr-controller",
@@ -23735,6 +23836,7 @@ export const EMR_REGISTRY_MANIFEST = {
           "calendar.logic.ts",
           "foundations.ts",
           "icons.ts",
+          "l1-menu-structure.ts",
           "l1-primitives-wave2.ts"
         ],
         "dependencies": [
@@ -23745,7 +23847,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL1Wave2Elements } from './components/emr/l1-primitives-wave2.js';\nregisterL1Wave2Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 24
+      "fileCount": 25
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -23762,9 +23864,10 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
-      "description": "Primary action button (primary/secondary/outline/danger, sm/md/lg, loading, readOnly) paired with an attached 44px menu toggle opening a keyboard-navigable role=\"menu\" with icons, descriptions, shortcuts, and outside dismissal.",
+      "description": "Primary action button (primary/secondary/outline/danger, sm/md/lg, loading, readOnly) paired with an attached 44px menu toggle opening a keyboard-navigable role=\"menu\" with icons, descriptions, shortcuts, and outside dismissal. Accepts the same structured items as EmrMenu: groups, host-owned checkbox/radio rows (checkedChange) and one submenu level (openSubmenuId + openSubmenuIdChange).",
       "stories": [
-        "foundations-wave2-primitives--navigation-and-actions"
+        "foundations-wave2-primitives--navigation-and-actions",
+        "foundations-wave2-primitives--structured-command-menu"
       ],
       "dependencies": [
         "@drguptavivek/emr-controller",
@@ -23856,6 +23959,7 @@ export const EMR_REGISTRY_MANIFEST = {
           "calendar.logic.ts",
           "foundations.ts",
           "icons.ts",
+          "l1-menu-structure.ts",
           "l1-primitives-wave2.ts"
         ],
         "dependencies": [
@@ -23866,7 +23970,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL1Wave2Elements } from './components/emr/l1-primitives-wave2.js';\nregisterL1Wave2Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 24
+      "fileCount": 25
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -23977,6 +24081,7 @@ export const EMR_REGISTRY_MANIFEST = {
           "calendar.logic.ts",
           "foundations.ts",
           "icons.ts",
+          "l1-menu-structure.ts",
           "l1-primitives-wave2.ts"
         ],
         "dependencies": [
@@ -23987,7 +24092,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL1Wave2Elements } from './components/emr/l1-primitives-wave2.js';\nregisterL1Wave2Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 24
+      "fileCount": 25
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -24098,6 +24203,7 @@ export const EMR_REGISTRY_MANIFEST = {
           "calendar.logic.ts",
           "foundations.ts",
           "icons.ts",
+          "l1-menu-structure.ts",
           "l1-primitives-wave2.ts"
         ],
         "dependencies": [
@@ -24108,7 +24214,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL1Wave2Elements } from './components/emr/l1-primitives-wave2.js';\nregisterL1Wave2Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 24
+      "fileCount": 25
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -24219,6 +24325,7 @@ export const EMR_REGISTRY_MANIFEST = {
           "calendar.logic.ts",
           "foundations.ts",
           "icons.ts",
+          "l1-menu-structure.ts",
           "l1-primitives-wave2.ts"
         ],
         "dependencies": [
@@ -24229,7 +24336,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL1Wave2Elements } from './components/emr/l1-primitives-wave2.js';\nregisterL1Wave2Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 24
+      "fileCount": 25
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -24340,6 +24447,7 @@ export const EMR_REGISTRY_MANIFEST = {
           "calendar.logic.ts",
           "foundations.ts",
           "icons.ts",
+          "l1-menu-structure.ts",
           "l1-primitives-wave2.ts"
         ],
         "dependencies": [
@@ -24350,7 +24458,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL1Wave2Elements } from './components/emr/l1-primitives-wave2.js';\nregisterL1Wave2Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 24
+      "fileCount": 25
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",

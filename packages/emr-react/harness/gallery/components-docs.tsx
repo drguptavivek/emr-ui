@@ -354,6 +354,12 @@ function ComponentsDocsInner({ theme }: { readonly theme: ReturnType<typeof useG
         if (updater) {
           setComponentState(updater);
         }
+        // Browser audits read every React/Lit event in order; the feedback line only shows the last one.
+        if (typeof window !== 'undefined') {
+          const log = (window as { __emrParityEvents?: unknown[] }).__emrParityEvents ??= [];
+          log.push({ source, event, payload });
+          if (log.length > 200) log.splice(0, log.length - 200);
+        }
         setLastIntent({ source, event, payload: safeFormatPayload(payload) });
       },
     }),
@@ -979,6 +985,9 @@ function ComponentsDocsInner({ theme }: { readonly theme: ReturnType<typeof useG
                             warning: ['', 'Verify laterality and onset before signing'],
                             error: ['', 'Chief complaint is required for triage'],
                           }
+                        : {}),
+                      ...(activeItem?.selector === 'emr-menu' || activeItem?.selector === 'emr-split-button'
+                        ? { sortBy: ['sort-date', 'sort-name', 'sort-status'] }
                         : {}),
                       precision: activeItem?.selector === 'emr-vas' ? ['integer', 'decimal'] : ['minute', 'second'],
                       scaleMode: ['numeric', 'text'],
