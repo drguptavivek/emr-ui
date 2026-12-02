@@ -166,6 +166,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-field-chrome.tsx",
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "labels.tsx",
           "primitives.tsx",
@@ -189,6 +191,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-field-chrome.tsx",
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "labels.tsx",
           "primitives.tsx",
@@ -223,7 +227,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL1Elements } from './components/emr/l1-primitives.js';\nregisterL1Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 24
+      "fileCount": 26
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -288,6 +292,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
           "l1-inputs.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "labels.tsx",
           "primitives.tsx",
@@ -313,6 +319,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
           "l1-inputs.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "labels.tsx",
           "primitives.tsx",
@@ -347,7 +355,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL1Elements } from './components/emr/l1-primitives.js';\nregisterL1Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 28
+      "fileCount": 30
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -412,6 +420,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
           "l1-inputs.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "labels.tsx",
           "primitives.tsx",
@@ -437,6 +447,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
           "l1-inputs.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "labels.tsx",
           "primitives.tsx",
@@ -471,7 +483,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL1Elements } from './components/emr/l1-primitives.js';\nregisterL1Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 28
+      "fileCount": 30
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -536,6 +548,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
           "l1-inputs.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "labels.tsx",
           "primitives.tsx",
@@ -561,6 +575,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
           "l1-inputs.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "labels.tsx",
           "primitives.tsx",
@@ -595,7 +611,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL1Elements } from './components/emr/l1-primitives.js';\nregisterL1Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 28
+      "fileCount": 30
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -659,6 +675,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-field-chrome.tsx",
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "labels.tsx",
           "primitives.tsx",
@@ -682,6 +700,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-field-chrome.tsx",
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "labels.tsx",
           "primitives.tsx",
@@ -716,7 +736,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL1Elements } from './components/emr/l1-primitives.js';\nregisterL1Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 26
+      "fileCount": 28
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -784,6 +804,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
           "l1-inputs.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "labels.tsx",
           "primitives.tsx",
@@ -809,6 +831,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
           "l1-inputs.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "labels.tsx",
           "primitives.tsx",
@@ -843,7 +867,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL1Elements } from './components/emr/l1-primitives.js';\nregisterL1Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 28
+      "fileCount": 30
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -910,6 +934,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
           "l1-inputs.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "labels.tsx",
           "primitives.tsx",
@@ -935,6 +961,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
           "l1-inputs.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "labels.tsx",
           "primitives.tsx",
@@ -969,7 +997,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL1Elements } from './components/emr/l1-primitives.js';\nregisterL1Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 28
+      "fileCount": 30
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -1033,6 +1061,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
           "l1-inputs.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "labels.tsx",
           "primitives.tsx",
@@ -1058,6 +1088,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
           "l1-inputs.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "labels.tsx",
           "primitives.tsx",
@@ -1092,7 +1124,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL1Elements } from './components/emr/l1-primitives.js';\nregisterL1Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 27
+      "fileCount": 29
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -1156,6 +1188,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
           "l1-inputs.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "labels.tsx",
           "primitives.tsx",
@@ -1181,6 +1215,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
           "l1-inputs.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "labels.tsx",
           "primitives.tsx",
@@ -1215,7 +1251,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL1Elements } from './components/emr/l1-primitives.js';\nregisterL1Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 27
+      "fileCount": 29
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -1369,6 +1405,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
           "l1-inputs.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "labels.tsx",
           "primitives.tsx",
@@ -1394,6 +1432,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
           "l1-inputs.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "labels.tsx",
           "primitives.tsx",
@@ -1428,7 +1468,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL1Elements } from './components/emr/l1-primitives.js';\nregisterL1Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 27
+      "fileCount": 29
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -1490,6 +1530,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-field-chrome.tsx",
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l4-acute-lab-perioperative.logic.ts",
           "l4-hospital-operations.logic.ts",
@@ -1517,6 +1559,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-field-chrome.tsx",
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l4-acute-lab-perioperative.logic.ts",
           "l4-hospital-operations.logic.ts",
@@ -1555,7 +1599,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL1Elements } from './components/emr/l1-primitives.js';\nregisterL1Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 29
+      "fileCount": 31
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -1618,6 +1662,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-field-chrome.tsx",
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "labels.tsx",
           "primitives.tsx",
@@ -1642,6 +1688,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-field-chrome.tsx",
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "labels.tsx",
           "primitives.tsx",
@@ -1676,7 +1724,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL1Elements } from './components/emr/l1-primitives.js';\nregisterL1Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 26
+      "fileCount": 28
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -1739,6 +1787,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-field-chrome.tsx",
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "labels.tsx",
           "primitives.tsx",
@@ -1763,6 +1813,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-field-chrome.tsx",
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "labels.tsx",
           "primitives.tsx",
@@ -1797,7 +1849,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL1Elements } from './components/emr/l1-primitives.js';\nregisterL1Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 26
+      "fileCount": 28
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -1860,6 +1912,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-field-chrome.tsx",
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "labels.tsx",
           "primitives.tsx",
@@ -1884,6 +1938,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-field-chrome.tsx",
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "labels.tsx",
           "primitives.tsx",
@@ -1918,7 +1974,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL1Elements } from './components/emr/l1-primitives.js';\nregisterL1Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 26
+      "fileCount": 28
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -1986,6 +2042,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-interactive-shared.ts",
           "l1-interactive.logic.ts",
           "l1-interactive.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "labels.tsx",
           "primitives.tsx",
@@ -2014,6 +2072,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-interactive-shared.ts",
           "l1-interactive.logic.ts",
           "l1-interactive.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "labels.tsx",
           "primitives.tsx",
@@ -2048,7 +2108,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL1Elements } from './components/emr/l1-primitives.js';\nregisterL1Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 30
+      "fileCount": 32
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -2115,6 +2175,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-interactive-shared.ts",
           "l1-interactive.logic.ts",
           "l1-interactive.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "labels.tsx",
           "primitives.tsx",
@@ -2143,6 +2205,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-interactive-shared.ts",
           "l1-interactive.logic.ts",
           "l1-interactive.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "labels.tsx",
           "primitives.tsx",
@@ -2177,7 +2241,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL1Elements } from './components/emr/l1-primitives.js';\nregisterL1Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 30
+      "fileCount": 32
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -2239,6 +2303,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-field-chrome.tsx",
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "labels.tsx",
           "primitives.tsx",
@@ -2263,6 +2329,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-field-chrome.tsx",
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "labels.tsx",
           "primitives.tsx",
@@ -2297,7 +2365,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL1Elements } from './components/emr/l1-primitives.js';\nregisterL1Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 25
+      "fileCount": 27
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -2370,6 +2438,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-interactive-shared.ts",
           "l1-interactive.logic.ts",
           "l1-interactive.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "labels.tsx",
           "primitives.tsx",
@@ -2398,6 +2468,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-interactive-shared.ts",
           "l1-interactive.logic.ts",
           "l1-interactive.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "labels.tsx",
           "primitives.tsx",
@@ -2432,7 +2504,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL1Elements } from './components/emr/l1-primitives.js';\nregisterL1Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 30
+      "fileCount": 32
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -2505,6 +2577,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-interactive-shared.ts",
           "l1-interactive.logic.ts",
           "l1-interactive.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "labels.tsx",
           "primitives.tsx",
@@ -2533,6 +2607,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-interactive-shared.ts",
           "l1-interactive.logic.ts",
           "l1-interactive.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "labels.tsx",
           "primitives.tsx",
@@ -2567,7 +2643,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL1Elements } from './components/emr/l1-primitives.js';\nregisterL1Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 30
+      "fileCount": 32
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -2631,6 +2707,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-field-chrome.tsx",
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "labels.tsx",
           "primitives.tsx",
@@ -2655,6 +2733,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-field-chrome.tsx",
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "labels.tsx",
           "primitives.tsx",
@@ -2689,7 +2769,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL1Elements } from './components/emr/l1-primitives.js';\nregisterL1Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 25
+      "fileCount": 27
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -2752,6 +2832,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-field-chrome.tsx",
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "labels.tsx",
           "primitives.tsx",
@@ -2776,6 +2858,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-field-chrome.tsx",
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "labels.tsx",
           "primitives.tsx",
@@ -2810,7 +2894,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL1Elements } from './components/emr/l1-primitives.js';\nregisterL1Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 25
+      "fileCount": 27
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -2872,6 +2956,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-field-chrome.tsx",
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "labels.tsx",
           "primitives.tsx",
@@ -2896,6 +2982,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-field-chrome.tsx",
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "labels.tsx",
           "primitives.tsx",
@@ -2930,7 +3018,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL1Elements } from './components/emr/l1-primitives.js';\nregisterL1Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 25
+      "fileCount": 27
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -2999,6 +3087,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-interactive.logic.ts",
           "l1-interactive.tsx",
           "l1-new-inputs.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-tree.tsx",
           "l1-wave2-formatted.tsx",
           "l1-wave2-inputs.tsx",
@@ -3039,6 +3129,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-interactive.logic.ts",
           "l1-interactive.tsx",
           "l1-new-inputs.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-tree.tsx",
           "l1-wave2-formatted.tsx",
           "l1-wave2-inputs.tsx",
@@ -3084,7 +3176,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL2Elements } from './components/emr/l2-fields.js';\nregisterL2Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 43
+      "fileCount": 45
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -3225,6 +3317,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-interactive.logic.ts",
           "l1-interactive.tsx",
           "l1-new-inputs.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-tree.tsx",
           "l1-wave2-formatted.tsx",
           "l1-wave2-inputs.tsx",
@@ -3265,6 +3359,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-interactive.logic.ts",
           "l1-interactive.tsx",
           "l1-new-inputs.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-tree.tsx",
           "l1-wave2-formatted.tsx",
           "l1-wave2-inputs.tsx",
@@ -3310,7 +3406,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL2Elements } from './components/emr/l2-fields.js';\nregisterL2Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 67
+      "fileCount": 69
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -3386,6 +3482,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-interactive.logic.ts",
           "l1-interactive.tsx",
           "l1-new-inputs.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-tree.tsx",
           "l1-wave2-formatted.tsx",
           "l1-wave2-inputs.tsx",
@@ -3430,6 +3528,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-interactive.logic.ts",
           "l1-interactive.tsx",
           "l1-new-inputs.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-tree.tsx",
           "l1-wave2-formatted.tsx",
           "l1-wave2-inputs.tsx",
@@ -3480,7 +3580,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL3Elements } from './components/emr/l3-structures.js';\nregisterL3Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 53
+      "fileCount": 55
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -3606,6 +3706,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-interactive.logic.ts",
           "l1-interactive.tsx",
           "l1-new-inputs.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-tree.tsx",
           "l1-wave2-formatted.tsx",
           "l1-wave2-inputs.tsx",
@@ -3649,6 +3751,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-interactive.logic.ts",
           "l1-interactive.tsx",
           "l1-new-inputs.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-tree.tsx",
           "l1-wave2-formatted.tsx",
           "l1-wave2-inputs.tsx",
@@ -3699,7 +3803,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL3Elements } from './components/emr/l3-structures.js';\nregisterL3Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 76
+      "fileCount": 78
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -3843,6 +3947,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-interactive.logic.ts",
           "l1-interactive.tsx",
           "l1-new-inputs.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-tree.tsx",
           "l1-wave2-formatted.tsx",
           "l1-wave2-inputs.tsx",
@@ -3887,6 +3993,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-interactive.logic.ts",
           "l1-interactive.tsx",
           "l1-new-inputs.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-tree.tsx",
           "l1-wave2-formatted.tsx",
           "l1-wave2-inputs.tsx",
@@ -3937,7 +4045,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL3Elements } from './components/emr/l3-structures.js';\nregisterL3Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 80
+      "fileCount": 82
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -4008,6 +4116,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
           "l1-interactive-shared.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l3-structures.logic.ts",
           "l3-structures.tsx",
@@ -4036,6 +4146,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
           "l1-interactive-shared.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l3-structures.logic.ts",
           "l3-structures.tsx",
@@ -4077,7 +4189,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL3Elements } from './components/emr/l3-structures.js';\nregisterL3Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 37
+      "fileCount": 39
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -4156,6 +4268,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
           "l1-interactive-shared.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l3-structures.logic.ts",
           "l3-structures.tsx",
@@ -4184,6 +4298,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
           "l1-interactive-shared.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l3-structures.logic.ts",
           "l3-structures.tsx",
@@ -4225,7 +4341,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL3Elements } from './components/emr/l3-structures.js';\nregisterL3Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 37
+      "fileCount": 39
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -4292,6 +4408,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
           "l1-interactive-shared.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l3-structures.logic.ts",
           "l3-structures.tsx",
@@ -4320,6 +4438,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
           "l1-interactive-shared.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l3-structures.logic.ts",
           "l3-structures.tsx",
@@ -4361,7 +4481,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL3Elements } from './components/emr/l3-structures.js';\nregisterL3Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 37
+      "fileCount": 39
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -4434,6 +4554,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
           "l1-interactive-shared.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l3-structures.logic.ts",
           "l3-structures.tsx",
@@ -4462,6 +4584,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
           "l1-interactive-shared.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l3-structures.logic.ts",
           "l3-structures.tsx",
@@ -4515,7 +4639,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL4Elements } from './components/emr/l4-domain.js';\nregisterL4Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 50
+      "fileCount": 52
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -4588,6 +4712,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
           "l1-interactive-shared.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l3-structures.logic.ts",
           "l3-structures.tsx",
@@ -4616,6 +4742,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
           "l1-interactive-shared.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l3-structures.logic.ts",
           "l3-structures.tsx",
@@ -4669,7 +4797,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL4Elements } from './components/emr/l4-domain.js';\nregisterL4Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 50
+      "fileCount": 52
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -4741,6 +4869,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
           "l1-interactive-shared.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l3-structures.logic.ts",
           "l3-structures.tsx",
@@ -4769,6 +4899,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
           "l1-interactive-shared.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l3-structures.logic.ts",
           "l3-structures.tsx",
@@ -4822,7 +4954,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL4Elements } from './components/emr/l4-domain.js';\nregisterL4Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 50
+      "fileCount": 52
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -4894,6 +5026,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
           "l1-interactive-shared.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l3-structures.logic.ts",
           "l3-structures.tsx",
@@ -4922,6 +5056,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
           "l1-interactive-shared.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l3-structures.logic.ts",
           "l3-structures.tsx",
@@ -4975,7 +5111,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL4Elements } from './components/emr/l4-domain.js';\nregisterL4Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 50
+      "fileCount": 52
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -5047,6 +5183,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-interactive-shared.ts",
           "l1-interactive.logic.ts",
           "l1-interactive.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l2-field-frame.tsx",
           "l2-fields.logic.ts",
@@ -5081,6 +5219,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-interactive-shared.ts",
           "l1-interactive.logic.ts",
           "l1-interactive.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l2-field-frame.tsx",
           "l2-fields.logic.ts",
@@ -5137,7 +5277,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL4Elements } from './components/emr/l4-domain.js';\nregisterL4Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 52
+      "fileCount": 54
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -5207,6 +5347,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-interactive-shared.ts",
           "l1-interactive.logic.ts",
           "l1-interactive.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l4-lists-queue.tsx",
           "l4-lists-shared.tsx",
@@ -5241,6 +5383,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-interactive-shared.ts",
           "l1-interactive.logic.ts",
           "l1-interactive.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l4-lists-queue.tsx",
           "l4-lists-shared.tsx",
@@ -5274,7 +5418,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL4OperationsElements } from './components/emr/l4-operations.js';\nregisterL4OperationsElements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 29
+      "fileCount": 31
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -5344,6 +5488,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-interactive-shared.ts",
           "l1-interactive.logic.ts",
           "l1-interactive.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l4-lists-queue.tsx",
           "l4-lists-shared.tsx",
@@ -5378,6 +5524,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-interactive-shared.ts",
           "l1-interactive.logic.ts",
           "l1-interactive.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l4-lists-queue.tsx",
           "l4-lists-shared.tsx",
@@ -5411,7 +5559,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL4OperationsElements } from './components/emr/l4-operations.js';\nregisterL4OperationsElements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 29
+      "fileCount": 31
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -5475,6 +5623,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
           "l1-interactive-shared.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l4-lists-shared.tsx",
           "l4-shell-sheet.tsx",
@@ -5507,6 +5657,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
           "l1-interactive-shared.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l4-lists-shared.tsx",
           "l4-shell-sheet.tsx",
@@ -5542,7 +5694,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL4OperationsElements } from './components/emr/l4-operations.js';\nregisterL4OperationsElements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 27
+      "fileCount": 29
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -5607,6 +5759,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
           "l1-interactive-shared.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l4-web-shell-nav.tsx",
           "l4-web-shell.logic.ts",
@@ -5633,6 +5787,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
           "l1-interactive-shared.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l4-web-shell-nav.tsx",
           "l4-web-shell.logic.ts",
@@ -5663,7 +5819,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL4OperationsElements } from './components/emr/l4-operations.js';\nregisterL4OperationsElements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 21
+      "fileCount": 23
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -5734,6 +5890,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-interactive.logic.ts",
           "l1-interactive.tsx",
           "l1-new-inputs.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-tree.tsx",
           "l1-wave2-formatted.tsx",
           "l1-wave2-inputs.tsx",
@@ -5779,6 +5937,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-interactive.logic.ts",
           "l1-interactive.tsx",
           "l1-new-inputs.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-tree.tsx",
           "l1-wave2-formatted.tsx",
           "l1-wave2-inputs.tsx",
@@ -5820,7 +5980,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL4OperationsElements } from './components/emr/l4-operations.js';\nregisterL4OperationsElements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 40
+      "fileCount": 42
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -5899,6 +6059,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-interactive.logic.ts",
           "l1-interactive.tsx",
           "l1-new-inputs.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-tree.tsx",
           "l1-wave2-formatted.tsx",
           "l1-wave2-inputs.tsx",
@@ -5945,6 +6107,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-interactive.logic.ts",
           "l1-interactive.tsx",
           "l1-new-inputs.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-tree.tsx",
           "l1-wave2-formatted.tsx",
           "l1-wave2-inputs.tsx",
@@ -5986,7 +6150,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL4ClinicalElements } from './components/emr/l4-clinical.js';\nregisterL4ClinicalElements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 42
+      "fileCount": 44
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -6122,6 +6286,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-interactive.logic.ts",
           "l1-interactive.tsx",
           "l1-new-inputs.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-tree.tsx",
           "l1-wave2-formatted.tsx",
           "l1-wave2-inputs.tsx",
@@ -6168,6 +6334,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-interactive.logic.ts",
           "l1-interactive.tsx",
           "l1-new-inputs.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-tree.tsx",
           "l1-wave2-formatted.tsx",
           "l1-wave2-inputs.tsx",
@@ -6209,7 +6377,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL4ClinicalElements } from './components/emr/l4-clinical.js';\nregisterL4ClinicalElements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 72
+      "fileCount": 74
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -6283,6 +6451,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-interactive.logic.ts",
           "l1-interactive.tsx",
           "l1-new-inputs.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-tree.tsx",
           "l1-wave2-formatted.tsx",
           "l1-wave2-inputs.tsx",
@@ -6329,6 +6499,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-interactive.logic.ts",
           "l1-interactive.tsx",
           "l1-new-inputs.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-tree.tsx",
           "l1-wave2-formatted.tsx",
           "l1-wave2-inputs.tsx",
@@ -6370,7 +6542,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL4ClinicalElements } from './components/emr/l4-clinical.js';\nregisterL4ClinicalElements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 41
+      "fileCount": 43
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -6440,6 +6612,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-interactive.logic.ts",
           "l1-interactive.tsx",
           "l1-new-inputs.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-tree.tsx",
           "l1-wave2-formatted.tsx",
           "l1-wave2-inputs.tsx",
@@ -6485,6 +6659,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-interactive.logic.ts",
           "l1-interactive.tsx",
           "l1-new-inputs.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-tree.tsx",
           "l1-wave2-formatted.tsx",
           "l1-wave2-inputs.tsx",
@@ -6526,7 +6702,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL4OperationsElements } from './components/emr/l4-operations.js';\nregisterL4OperationsElements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 40
+      "fileCount": 42
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -6600,6 +6776,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-interactive.logic.ts",
           "l1-interactive.tsx",
           "l1-new-inputs.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-tree.tsx",
           "l1-wave2-formatted.tsx",
           "l1-wave2-inputs.tsx",
@@ -6645,6 +6823,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-interactive.logic.ts",
           "l1-interactive.tsx",
           "l1-new-inputs.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-tree.tsx",
           "l1-wave2-formatted.tsx",
           "l1-wave2-inputs.tsx",
@@ -6686,7 +6866,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL4OperationsElements } from './components/emr/l4-operations.js';\nregisterL4OperationsElements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 40
+      "fileCount": 42
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -6760,6 +6940,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-interactive.logic.ts",
           "l1-interactive.tsx",
           "l1-new-inputs.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-tree.tsx",
           "l1-wave2-formatted.tsx",
           "l1-wave2-inputs.tsx",
@@ -6805,6 +6987,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-interactive.logic.ts",
           "l1-interactive.tsx",
           "l1-new-inputs.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-tree.tsx",
           "l1-wave2-formatted.tsx",
           "l1-wave2-inputs.tsx",
@@ -6846,7 +7030,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL4OperationsElements } from './components/emr/l4-operations.js';\nregisterL4OperationsElements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 40
+      "fileCount": 42
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -6929,6 +7113,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-interactive.logic.ts",
           "l1-interactive.tsx",
           "l1-new-inputs.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-tree.tsx",
           "l1-wave2-formatted.tsx",
           "l1-wave2-inputs.tsx",
@@ -6974,6 +7160,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-interactive.logic.ts",
           "l1-interactive.tsx",
           "l1-new-inputs.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-tree.tsx",
           "l1-wave2-formatted.tsx",
           "l1-wave2-inputs.tsx",
@@ -7015,7 +7203,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL4OperationsElements } from './components/emr/l4-operations.js';\nregisterL4OperationsElements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 45
+      "fileCount": 47
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -7095,6 +7283,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-interactive.logic.ts",
           "l1-interactive.tsx",
           "l1-new-inputs.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-tree.tsx",
           "l1-wave2-formatted.tsx",
           "l1-wave2-inputs.tsx",
@@ -7140,6 +7330,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-interactive.logic.ts",
           "l1-interactive.tsx",
           "l1-new-inputs.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-tree.tsx",
           "l1-wave2-formatted.tsx",
           "l1-wave2-inputs.tsx",
@@ -7181,7 +7373,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL4OperationsElements } from './components/emr/l4-operations.js';\nregisterL4OperationsElements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 44
+      "fileCount": 46
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -7265,6 +7457,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-interactive.logic.ts",
           "l1-interactive.tsx",
           "l1-new-inputs.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-tree.tsx",
           "l1-wave2-formatted.tsx",
           "l1-wave2-inputs.tsx",
@@ -7310,6 +7504,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-interactive.logic.ts",
           "l1-interactive.tsx",
           "l1-new-inputs.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-tree.tsx",
           "l1-wave2-formatted.tsx",
           "l1-wave2-inputs.tsx",
@@ -7351,7 +7547,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL4OperationsElements } from './components/emr/l4-operations.js';\nregisterL4OperationsElements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 45
+      "fileCount": 47
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -7437,6 +7633,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-interactive.logic.ts",
           "l1-interactive.tsx",
           "l1-new-inputs.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-tree.tsx",
           "l1-wave2-formatted.tsx",
           "l1-wave2-inputs.tsx",
@@ -7482,6 +7680,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-interactive.logic.ts",
           "l1-interactive.tsx",
           "l1-new-inputs.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-tree.tsx",
           "l1-wave2-formatted.tsx",
           "l1-wave2-inputs.tsx",
@@ -7523,7 +7723,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL4ClinicalElements } from './components/emr/l4-clinical.js';\nregisterL4ClinicalElements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 44
+      "fileCount": 46
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -7589,6 +7789,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-field-chrome.tsx",
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l4-ophthalmology.logic.ts",
           "l4-ophthalmology.tsx",
@@ -7615,6 +7817,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-field-chrome.tsx",
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l4-ophthalmology.logic.ts",
           "l4-ophthalmology.tsx",
@@ -7645,7 +7849,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL4ClinicalElements } from './components/emr/l4-clinical.js';\nregisterL4ClinicalElements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 21
+      "fileCount": 23
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -7710,6 +7914,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-field-chrome.tsx",
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l4-ophthalmology.logic.ts",
           "l4-ophthalmology.tsx",
@@ -7736,6 +7942,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-field-chrome.tsx",
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l4-ophthalmology.logic.ts",
           "l4-ophthalmology.tsx",
@@ -7766,7 +7974,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL4ClinicalElements } from './components/emr/l4-clinical.js';\nregisterL4ClinicalElements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 21
+      "fileCount": 23
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -7861,6 +8069,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-field-chrome.tsx",
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l4-lists-shared.tsx",
           "l4-medications.logic.ts",
@@ -7889,6 +8099,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-field-chrome.tsx",
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l4-lists-shared.tsx",
           "l4-medications.logic.ts",
@@ -7943,7 +8155,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL4Elements } from './components/emr/l4-domain.js';\nregisterL4Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 49
+      "fileCount": 51
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -8083,6 +8295,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-interactive.logic.ts",
           "l1-interactive.tsx",
           "l1-new-inputs.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-tree.tsx",
           "l1-wave2-formatted.tsx",
           "l1-wave2-inputs.tsx",
@@ -8130,6 +8344,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-interactive.logic.ts",
           "l1-interactive.tsx",
           "l1-new-inputs.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-tree.tsx",
           "l1-wave2-formatted.tsx",
           "l1-wave2-inputs.tsx",
@@ -8183,7 +8399,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL6AuthoringSurfaces } from './components/emr/l6-authoring-surfaces.js';\nregisterL6AuthoringSurfaces();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 82
+      "fileCount": 84
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -8256,6 +8472,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-interactive.logic.ts",
           "l1-interactive.tsx",
           "l1-new-inputs.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-tree.tsx",
           "l1-wave2-formatted.tsx",
           "l1-wave2-inputs.tsx",
@@ -8303,6 +8521,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-interactive.logic.ts",
           "l1-interactive.tsx",
           "l1-new-inputs.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-tree.tsx",
           "l1-wave2-formatted.tsx",
           "l1-wave2-inputs.tsx",
@@ -8356,7 +8576,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL6AuthoringSurfaces } from './components/emr/l6-authoring-surfaces.js';\nregisterL6AuthoringSurfaces();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 55
+      "fileCount": 57
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -8429,6 +8649,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-interactive.logic.ts",
           "l1-interactive.tsx",
           "l1-new-inputs.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-tree.tsx",
           "l1-wave2-formatted.tsx",
           "l1-wave2-inputs.tsx",
@@ -8476,6 +8698,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-interactive.logic.ts",
           "l1-interactive.tsx",
           "l1-new-inputs.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-tree.tsx",
           "l1-wave2-formatted.tsx",
           "l1-wave2-inputs.tsx",
@@ -8529,7 +8753,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL6AuthoringSurfaces } from './components/emr/l6-authoring-surfaces.js';\nregisterL6AuthoringSurfaces();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 55
+      "fileCount": 57
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -8602,6 +8826,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-interactive.logic.ts",
           "l1-interactive.tsx",
           "l1-new-inputs.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-tree.tsx",
           "l1-wave2-formatted.tsx",
           "l1-wave2-inputs.tsx",
@@ -8649,6 +8875,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-interactive.logic.ts",
           "l1-interactive.tsx",
           "l1-new-inputs.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-tree.tsx",
           "l1-wave2-formatted.tsx",
           "l1-wave2-inputs.tsx",
@@ -8702,7 +8930,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL6AuthoringSurfaces } from './components/emr/l6-authoring-surfaces.js';\nregisterL6AuthoringSurfaces();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 55
+      "fileCount": 57
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -8846,6 +9074,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-interactive.logic.ts",
           "l1-interactive.tsx",
           "l1-new-inputs.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-tree.tsx",
           "l1-wave2-formatted.tsx",
           "l1-wave2-inputs.tsx",
@@ -8893,6 +9123,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-interactive.logic.ts",
           "l1-interactive.tsx",
           "l1-new-inputs.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-tree.tsx",
           "l1-wave2-formatted.tsx",
           "l1-wave2-inputs.tsx",
@@ -8946,7 +9178,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL6AuthoringSurfaces } from './components/emr/l6-authoring-surfaces.js';\nregisterL6AuthoringSurfaces();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 88
+      "fileCount": 90
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -9084,6 +9316,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-interactive.logic.ts",
           "l1-interactive.tsx",
           "l1-new-inputs.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-tree.tsx",
           "l1-wave2-formatted.tsx",
           "l1-wave2-inputs.tsx",
@@ -9131,6 +9365,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-interactive.logic.ts",
           "l1-interactive.tsx",
           "l1-new-inputs.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-tree.tsx",
           "l1-wave2-formatted.tsx",
           "l1-wave2-inputs.tsx",
@@ -9184,7 +9420,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL6AuthoringSurfaces } from './components/emr/l6-authoring-surfaces.js';\nregisterL6AuthoringSurfaces();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 86
+      "fileCount": 88
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -9257,6 +9493,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-field-chrome.tsx",
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l4-ophthalmology.logic.ts",
           "l4-ophthalmology.tsx",
@@ -9283,6 +9521,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-field-chrome.tsx",
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l4-ophthalmology.logic.ts",
           "l4-ophthalmology.tsx",
@@ -9313,7 +9553,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL4ClinicalElements } from './components/emr/l4-clinical.js';\nregisterL4ClinicalElements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 21
+      "fileCount": 23
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -9390,6 +9630,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-interactive.logic.ts",
           "l1-interactive.tsx",
           "l1-new-inputs.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-tree.tsx",
           "l1-wave2-formatted.tsx",
           "l1-wave2-inputs.tsx",
@@ -9433,6 +9675,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-interactive.logic.ts",
           "l1-interactive.tsx",
           "l1-new-inputs.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-tree.tsx",
           "l1-wave2-formatted.tsx",
           "l1-wave2-inputs.tsx",
@@ -9483,7 +9727,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL3Elements } from './components/emr/l3-structures.js';\nregisterL3Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 50
+      "fileCount": 52
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -9560,6 +9804,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-interactive.logic.ts",
           "l1-interactive.tsx",
           "l1-new-inputs.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-tree.tsx",
           "l1-wave2-formatted.tsx",
           "l1-wave2-inputs.tsx",
@@ -9603,6 +9849,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-interactive.logic.ts",
           "l1-interactive.tsx",
           "l1-new-inputs.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-tree.tsx",
           "l1-wave2-formatted.tsx",
           "l1-wave2-inputs.tsx",
@@ -9653,7 +9901,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL3Elements } from './components/emr/l3-structures.js';\nregisterL3Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 50
+      "fileCount": 52
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -9728,6 +9976,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-field-chrome.tsx",
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l4-ophthalmology.logic.ts",
           "l4-ophthalmology.tsx",
@@ -9754,6 +10004,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-field-chrome.tsx",
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l4-ophthalmology.logic.ts",
           "l4-ophthalmology.tsx",
@@ -9784,7 +10036,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL4ClinicalElements } from './components/emr/l4-clinical.js';\nregisterL4ClinicalElements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 23
+      "fileCount": 25
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -9853,6 +10105,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-field-chrome.tsx",
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l4-ophthalmology.logic.ts",
           "l4-ophthalmology.tsx",
@@ -9879,6 +10133,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-field-chrome.tsx",
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l4-ophthalmology.logic.ts",
           "l4-ophthalmology.tsx",
@@ -9909,7 +10165,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL4ClinicalElements } from './components/emr/l4-clinical.js';\nregisterL4ClinicalElements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 21
+      "fileCount": 23
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -9988,6 +10244,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-field-chrome.tsx",
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l4-lists-shared.tsx",
           "l4-observations-notes.logic.ts",
@@ -10016,6 +10274,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-field-chrome.tsx",
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l4-lists-shared.tsx",
           "l4-observations-notes.logic.ts",
@@ -10047,7 +10307,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL4ObservationElements } from './components/emr/l4-observations.js';\nregisterL4ObservationElements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 25
+      "fileCount": 27
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -10130,6 +10390,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-field-chrome.tsx",
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l4-lists-shared.tsx",
           "l4-observations-notes.logic.ts",
@@ -10158,6 +10420,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-field-chrome.tsx",
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l4-lists-shared.tsx",
           "l4-observations-notes.logic.ts",
@@ -10189,7 +10453,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL4ObservationElements } from './components/emr/l4-observations.js';\nregisterL4ObservationElements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 24
+      "fileCount": 26
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -10262,6 +10526,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-field-chrome.tsx",
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l4-lists-shared.tsx",
           "l4-observations-notes.logic.ts",
@@ -10290,6 +10556,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-field-chrome.tsx",
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l4-lists-shared.tsx",
           "l4-observations-notes.logic.ts",
@@ -10321,7 +10589,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL4ObservationElements } from './components/emr/l4-observations.js';\nregisterL4ObservationElements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 23
+      "fileCount": 25
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -10394,6 +10662,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-field-chrome.tsx",
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l4-lists-shared.tsx",
           "l4-observations-notes.logic.ts",
@@ -10422,6 +10692,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-field-chrome.tsx",
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l4-lists-shared.tsx",
           "l4-observations-notes.logic.ts",
@@ -10453,7 +10725,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL4ObservationElements } from './components/emr/l4-observations.js';\nregisterL4ObservationElements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 23
+      "fileCount": 25
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -10537,6 +10809,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-interactive-shared.ts",
           "l1-interactive.logic.ts",
           "l1-interactive.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l2-field-frame.tsx",
           "l2-fields.logic.ts",
@@ -10568,6 +10842,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-interactive-shared.ts",
           "l1-interactive.logic.ts",
           "l1-interactive.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l2-field-frame.tsx",
           "l2-fields.logic.ts",
@@ -10607,7 +10883,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL2Elements } from './components/emr/l2-fields.js';\nregisterL2Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 37
+      "fileCount": 39
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -10684,6 +10960,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-interactive-shared.ts",
           "l1-interactive.logic.ts",
           "l1-interactive.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l2-field-frame.tsx",
           "l2-fields.logic.ts",
@@ -10718,6 +10996,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-interactive-shared.ts",
           "l1-interactive.logic.ts",
           "l1-interactive.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l2-field-frame.tsx",
           "l2-fields.logic.ts",
@@ -10751,7 +11031,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL4ObservationElements } from './components/emr/l4-observations.js';\nregisterL4ObservationElements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 29
+      "fileCount": 31
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -10823,6 +11103,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-field-chrome.tsx",
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l4-lists-shared.tsx",
           "l4-medications.logic.ts",
@@ -10851,6 +11133,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-field-chrome.tsx",
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l4-lists-shared.tsx",
           "l4-medications.logic.ts",
@@ -10905,7 +11189,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL4Elements } from './components/emr/l4-domain.js';\nregisterL4Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 46
+      "fileCount": 48
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -10992,6 +11276,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-field-chrome.tsx",
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l4-lists-shared.tsx",
           "l4-medications.logic.ts",
@@ -11020,6 +11306,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-field-chrome.tsx",
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l4-lists-shared.tsx",
           "l4-medications.logic.ts",
@@ -11051,7 +11339,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL4ClinicalElements } from './components/emr/l4-clinical.js';\nregisterL4ClinicalElements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 29
+      "fileCount": 31
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -11137,6 +11425,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-interactive-shared.ts",
           "l1-interactive.logic.ts",
           "l1-interactive.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l4-lists-queue.tsx",
           "l4-lists-shared.tsx",
@@ -11171,6 +11461,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-interactive-shared.ts",
           "l1-interactive.logic.ts",
           "l1-interactive.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l4-lists-queue.tsx",
           "l4-lists-shared.tsx",
@@ -11204,7 +11496,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL4OperationsElements } from './components/emr/l4-operations.js';\nregisterL4OperationsElements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 34
+      "fileCount": 36
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -11283,6 +11575,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-interactive.logic.ts",
           "l1-interactive.tsx",
           "l1-new-inputs.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-tree.tsx",
           "l1-wave2-formatted.tsx",
           "l1-wave2-inputs.tsx",
@@ -11326,6 +11620,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-interactive.logic.ts",
           "l1-interactive.tsx",
           "l1-new-inputs.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-tree.tsx",
           "l1-wave2-formatted.tsx",
           "l1-wave2-inputs.tsx",
@@ -11376,7 +11672,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL3Elements } from './components/emr/l3-structures.js';\nregisterL3Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 50
+      "fileCount": 52
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -11446,6 +11742,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
           "l1-inputs.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "labels.tsx",
           "primitives.tsx",
@@ -11471,6 +11769,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
           "l1-inputs.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "labels.tsx",
           "primitives.tsx",
@@ -11505,7 +11805,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL1Elements } from './components/emr/l1-primitives.js';\nregisterL1Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 28
+      "fileCount": 30
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -11574,6 +11874,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
           "l1-inputs.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "labels.tsx",
           "primitives.tsx",
@@ -11599,6 +11901,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
           "l1-inputs.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "labels.tsx",
           "primitives.tsx",
@@ -11633,7 +11937,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL1Elements } from './components/emr/l1-primitives.js';\nregisterL1Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 28
+      "fileCount": 30
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -11705,6 +12009,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-field-chrome.tsx",
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "labels.tsx",
           "primitives.tsx",
@@ -11729,6 +12035,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-field-chrome.tsx",
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "labels.tsx",
           "primitives.tsx",
@@ -11763,7 +12071,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL1Elements } from './components/emr/l1-primitives.js';\nregisterL1Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 25
+      "fileCount": 27
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -11842,6 +12150,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-interactive-shared.ts",
           "l1-interactive.logic.ts",
           "l1-interactive.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l2-field-frame.tsx",
           "l2-fields.logic.ts",
@@ -11876,6 +12186,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-interactive-shared.ts",
           "l1-interactive.logic.ts",
           "l1-interactive.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l2-field-frame.tsx",
           "l2-fields.logic.ts",
@@ -11917,7 +12229,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL2Elements } from './components/emr/l2-fields.js';\nregisterL2Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 37
+      "fileCount": 39
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -11995,6 +12307,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-interactive-shared.ts",
           "l1-interactive.logic.ts",
           "l1-interactive.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l2-field-frame.tsx",
           "l2-fields.logic.ts",
@@ -12026,6 +12340,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-interactive-shared.ts",
           "l1-interactive.logic.ts",
           "l1-interactive.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l2-field-frame.tsx",
           "l2-fields.logic.ts",
@@ -12065,7 +12381,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL2Elements } from './components/emr/l2-fields.js';\nregisterL2Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 35
+      "fileCount": 37
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -12141,6 +12457,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-interactive-shared.ts",
           "l1-interactive.logic.ts",
           "l1-interactive.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l2-field-frame.tsx",
           "l2-fields.logic.ts",
@@ -12175,6 +12493,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-interactive-shared.ts",
           "l1-interactive.logic.ts",
           "l1-interactive.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l2-field-frame.tsx",
           "l2-fields.logic.ts",
@@ -12215,7 +12535,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL2Elements } from './components/emr/l2-fields.js';\nregisterL2Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 38
+      "fileCount": 40
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -12286,6 +12606,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
           "l1-interactive-shared.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l3-structures.logic.ts",
           "l3-structures.tsx",
@@ -12314,6 +12636,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
           "l1-interactive-shared.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l3-structures.logic.ts",
           "l3-structures.tsx",
@@ -12355,7 +12679,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL3Elements } from './components/emr/l3-structures.js';\nregisterL3Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 35
+      "fileCount": 37
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -12432,6 +12756,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
           "l1-inputs.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "labels.tsx",
           "primitives.tsx",
@@ -12461,6 +12787,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
           "l1-inputs.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "labels.tsx",
           "primitives.tsx",
@@ -12500,7 +12828,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL3Elements } from './components/emr/l3-structures.js';\nregisterL3Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 39
+      "fileCount": 41
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -12572,6 +12900,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-interactive-shared.ts",
           "l1-interactive.logic.ts",
           "l1-interactive.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "labels.tsx",
           "primitives.tsx",
@@ -12600,6 +12930,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-interactive-shared.ts",
           "l1-interactive.logic.ts",
           "l1-interactive.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "labels.tsx",
           "primitives.tsx",
@@ -12634,7 +12966,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL1Elements } from './components/emr/l1-primitives.js';\nregisterL1Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 29
+      "fileCount": 31
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -12698,6 +13030,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-field-chrome.tsx",
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "labels.tsx",
           "primitives.tsx",
@@ -12722,6 +13056,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-field-chrome.tsx",
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "labels.tsx",
           "primitives.tsx",
@@ -12757,7 +13093,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL1Elements } from './components/emr/l1-primitives.js';\nregisterL1Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 25
+      "fileCount": 27
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -12837,6 +13173,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-interactive-shared.ts",
           "l1-interactive.logic.ts",
           "l1-interactive.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l2-field-frame.tsx",
           "l2-fields.logic.ts",
@@ -12873,6 +13211,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-interactive-shared.ts",
           "l1-interactive.logic.ts",
           "l1-interactive.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l2-field-frame.tsx",
           "l2-fields.logic.ts",
@@ -12917,7 +13257,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL4PrivacyIdentityElements } from './components/emr/l4-privacy-identity.js';\nregisterL4PrivacyIdentityElements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 45
+      "fileCount": 47
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -12998,6 +13338,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-interactive.logic.ts",
           "l1-interactive.tsx",
           "l1-new-inputs.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-tree.tsx",
           "l1-wave2-formatted.tsx",
           "l1-wave2-inputs.tsx",
@@ -13044,6 +13386,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-interactive.logic.ts",
           "l1-interactive.tsx",
           "l1-new-inputs.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-tree.tsx",
           "l1-wave2-formatted.tsx",
           "l1-wave2-inputs.tsx",
@@ -13094,7 +13438,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL4PrivacyIdentityElements } from './components/emr/l4-privacy-identity.js';\nregisterL4PrivacyIdentityElements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 55
+      "fileCount": 57
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -13159,6 +13503,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-field-chrome.tsx",
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "labels.tsx",
           "primitives.tsx",
@@ -13184,6 +13530,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-field-chrome.tsx",
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "labels.tsx",
           "primitives.tsx",
@@ -13222,7 +13570,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL4PrivacyIdentityElements } from './components/emr/l4-privacy-identity.js';\nregisterL4PrivacyIdentityElements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 31
+      "fileCount": 33
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -13290,6 +13638,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-interactive-shared.ts",
           "l1-interactive.logic.ts",
           "l1-interactive.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l2-field-frame.tsx",
           "l2-fields.logic.ts",
@@ -13326,6 +13676,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-interactive-shared.ts",
           "l1-interactive.logic.ts",
           "l1-interactive.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l2-field-frame.tsx",
           "l2-fields.logic.ts",
@@ -13370,7 +13722,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL4PrivacyIdentityElements } from './components/emr/l4-privacy-identity.js';\nregisterL4PrivacyIdentityElements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 41
+      "fileCount": 43
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -13440,6 +13792,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-field-chrome.tsx",
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l4-privacy-grants.tsx",
           "l4-privacy-shared.tsx",
@@ -13467,6 +13821,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-field-chrome.tsx",
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l4-privacy-grants.tsx",
           "l4-privacy-shared.tsx",
@@ -13508,7 +13864,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL4PrivacyIdentityElements } from './components/emr/l4-privacy-identity.js';\nregisterL4PrivacyIdentityElements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 33
+      "fileCount": 35
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -13574,6 +13930,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-field-chrome.tsx",
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l4-privacy-log.tsx",
           "l4-privacy-shared.tsx",
@@ -13601,6 +13959,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-field-chrome.tsx",
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l4-privacy-log.tsx",
           "l4-privacy-shared.tsx",
@@ -13642,7 +14002,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL4PrivacyIdentityElements } from './components/emr/l4-privacy-identity.js';\nregisterL4PrivacyIdentityElements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 32
+      "fileCount": 34
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -13726,6 +14086,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-interactive.logic.ts",
           "l1-interactive.tsx",
           "l1-new-inputs.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-tree.tsx",
           "l1-wave2-formatted.tsx",
           "l1-wave2-inputs.tsx",
@@ -13770,6 +14132,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-interactive.logic.ts",
           "l1-interactive.tsx",
           "l1-new-inputs.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-tree.tsx",
           "l1-wave2-formatted.tsx",
           "l1-wave2-inputs.tsx",
@@ -13820,7 +14184,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL4PrivacyIdentityElements } from './components/emr/l4-privacy-identity.js';\nregisterL4PrivacyIdentityElements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 53
+      "fileCount": 55
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -13895,6 +14259,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-interactive.logic.ts",
           "l1-interactive.tsx",
           "l1-new-inputs.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-tree.tsx",
           "l1-wave2-formatted.tsx",
           "l1-wave2-inputs.tsx",
@@ -13943,6 +14309,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-interactive.logic.ts",
           "l1-interactive.tsx",
           "l1-new-inputs.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-tree.tsx",
           "l1-wave2-formatted.tsx",
           "l1-wave2-inputs.tsx",
@@ -13997,7 +14365,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL4PrivacyIdentityElements } from './components/emr/l4-privacy-identity.js';\nregisterL4PrivacyIdentityElements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 55
+      "fileCount": 57
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -14069,6 +14437,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-interactive-shared.ts",
           "l1-interactive.logic.ts",
           "l1-interactive.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l2-field-frame.tsx",
           "l2-fields.logic.ts",
@@ -14103,6 +14473,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-interactive-shared.ts",
           "l1-interactive.logic.ts",
           "l1-interactive.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l2-field-frame.tsx",
           "l2-fields.logic.ts",
@@ -14145,7 +14517,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL4PrivacyIdentityElements } from './components/emr/l4-privacy-identity.js';\nregisterL4PrivacyIdentityElements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 39
+      "fileCount": 41
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -14224,6 +14596,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-interactive-shared.ts",
           "l1-interactive.logic.ts",
           "l1-interactive.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l2-field-frame.tsx",
           "l2-fields.logic.ts",
@@ -14258,6 +14632,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-interactive-shared.ts",
           "l1-interactive.logic.ts",
           "l1-interactive.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l2-field-frame.tsx",
           "l2-fields.logic.ts",
@@ -14300,7 +14676,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL4PrivacyIdentityElements } from './components/emr/l4-privacy-identity.js';\nregisterL4PrivacyIdentityElements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 42
+      "fileCount": 44
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -14378,6 +14754,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-interactive-shared.ts",
           "l1-interactive.logic.ts",
           "l1-interactive.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l2-field-frame.tsx",
           "l2-fields.logic.ts",
@@ -14413,6 +14791,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-interactive-shared.ts",
           "l1-interactive.logic.ts",
           "l1-interactive.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l2-field-frame.tsx",
           "l2-fields.logic.ts",
@@ -14456,7 +14836,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL4PrivacyIdentityElements } from './components/emr/l4-privacy-identity.js';\nregisterL4PrivacyIdentityElements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 43
+      "fileCount": 45
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -14539,6 +14919,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-interactive.logic.ts",
           "l1-interactive.tsx",
           "l1-new-inputs.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-tree.tsx",
           "l1-wave2-formatted.tsx",
           "l1-wave2-inputs.tsx",
@@ -14581,6 +14963,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-interactive.logic.ts",
           "l1-interactive.tsx",
           "l1-new-inputs.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-tree.tsx",
           "l1-wave2-formatted.tsx",
           "l1-wave2-inputs.tsx",
@@ -14629,7 +15013,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL4PrivacyIdentityElements } from './components/emr/l4-privacy-identity.js';\nregisterL4PrivacyIdentityElements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 51
+      "fileCount": 53
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -14700,6 +15084,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-interactive.logic.ts",
           "l1-interactive.tsx",
           "l1-new-inputs.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-tree.tsx",
           "l1-wave2-formatted.tsx",
           "l1-wave2-inputs.tsx",
@@ -14742,6 +15128,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-interactive.logic.ts",
           "l1-interactive.tsx",
           "l1-new-inputs.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-tree.tsx",
           "l1-wave2-formatted.tsx",
           "l1-wave2-inputs.tsx",
@@ -14790,7 +15178,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL4PrivacyIdentityElements } from './components/emr/l4-privacy-identity.js';\nregisterL4PrivacyIdentityElements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 47
+      "fileCount": 49
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -14861,6 +15249,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-interactive-shared.ts",
           "l1-interactive.logic.ts",
           "l1-interactive.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l2-field-frame.tsx",
           "l2-fields.logic.ts",
@@ -14897,6 +15287,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-interactive-shared.ts",
           "l1-interactive.logic.ts",
           "l1-interactive.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l2-field-frame.tsx",
           "l2-fields.logic.ts",
@@ -14941,7 +15333,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL4PrivacyIdentityElements } from './components/emr/l4-privacy-identity.js';\nregisterL4PrivacyIdentityElements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 41
+      "fileCount": 43
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -15011,6 +15403,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-field-chrome.tsx",
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l4-drafts.tsx",
           "l4-privacy-shared.tsx",
@@ -15038,6 +15432,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-field-chrome.tsx",
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l4-drafts.tsx",
           "l4-privacy-shared.tsx",
@@ -15079,7 +15475,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL4PrivacyIdentityElements } from './components/emr/l4-privacy-identity.js';\nregisterL4PrivacyIdentityElements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 33
+      "fileCount": 35
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -15161,6 +15557,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-interactive-shared.ts",
           "l1-interactive.logic.ts",
           "l1-interactive.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l2-field-frame.tsx",
           "l2-fields.logic.ts",
@@ -15197,6 +15595,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-interactive-shared.ts",
           "l1-interactive.logic.ts",
           "l1-interactive.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l2-field-frame.tsx",
           "l2-fields.logic.ts",
@@ -15231,7 +15631,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL4OperationsElements } from './components/emr/l4-operations.js';\nregisterL4OperationsElements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 38
+      "fileCount": 40
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -15312,6 +15712,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-interactive-shared.ts",
           "l1-interactive.logic.ts",
           "l1-interactive.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l2-field-frame.tsx",
           "l2-fields.logic.ts",
@@ -15348,6 +15750,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-interactive-shared.ts",
           "l1-interactive.logic.ts",
           "l1-interactive.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l2-field-frame.tsx",
           "l2-fields.logic.ts",
@@ -15382,7 +15786,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL4OperationsElements } from './components/emr/l4-operations.js';\nregisterL4OperationsElements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 38
+      "fileCount": 40
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -15463,6 +15867,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-interactive-shared.ts",
           "l1-interactive.logic.ts",
           "l1-interactive.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l2-field-frame.tsx",
           "l2-fields.logic.ts",
@@ -15499,6 +15905,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-interactive-shared.ts",
           "l1-interactive.logic.ts",
           "l1-interactive.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l2-field-frame.tsx",
           "l2-fields.logic.ts",
@@ -15533,7 +15941,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL4OperationsElements } from './components/emr/l4-operations.js';\nregisterL4OperationsElements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 38
+      "fileCount": 40
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -15606,6 +16014,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-interactive-shared.ts",
           "l1-interactive.logic.ts",
           "l1-interactive.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l4-history-episode.tsx",
           "labels.tsx",
@@ -15636,6 +16046,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-interactive-shared.ts",
           "l1-interactive.logic.ts",
           "l1-interactive.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l4-history-episode.tsx",
           "labels.tsx",
@@ -15665,7 +16077,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL4OperationsElements } from './components/emr/l4-operations.js';\nregisterL4OperationsElements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 27
+      "fileCount": 29
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -15742,6 +16154,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-interactive-shared.ts",
           "l1-interactive.logic.ts",
           "l1-interactive.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l2-field-frame.tsx",
           "l2-fields.logic.ts",
@@ -15780,6 +16194,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-interactive-shared.ts",
           "l1-interactive.logic.ts",
           "l1-interactive.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l2-field-frame.tsx",
           "l2-fields.logic.ts",
@@ -15816,7 +16232,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL4OperationsElements } from './components/emr/l4-operations.js';\nregisterL4OperationsElements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 35
+      "fileCount": 37
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -15879,6 +16295,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-field-chrome.tsx",
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l4-lists-shared.tsx",
           "l4-records.logic.ts",
@@ -15909,6 +16327,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-field-chrome.tsx",
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l4-lists-shared.tsx",
           "l4-records.logic.ts",
@@ -15942,7 +16362,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL4OperationsElements } from './components/emr/l4-operations.js';\nregisterL4OperationsElements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 25
+      "fileCount": 27
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -16004,6 +16424,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-field-chrome.tsx",
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "labels.tsx",
           "primitives.tsx",
@@ -16031,6 +16453,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-field-chrome.tsx",
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "labels.tsx",
           "primitives.tsx",
@@ -16061,7 +16485,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL4OperationsElements } from './components/emr/l4-operations.js';\nregisterL4OperationsElements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 22
+      "fileCount": 24
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -16127,6 +16551,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-field-chrome.tsx",
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "labels.tsx",
           "primitives.tsx",
@@ -16154,6 +16580,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-field-chrome.tsx",
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "labels.tsx",
           "primitives.tsx",
@@ -16190,7 +16618,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL4MobileChartsElements } from './components/emr/l4-mobile-charts.js';\nregisterL4MobileChartsElements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 31
+      "fileCount": 33
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -16256,6 +16684,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-field-chrome.tsx",
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "labels.tsx",
           "primitives.tsx",
@@ -16283,6 +16713,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-field-chrome.tsx",
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "labels.tsx",
           "primitives.tsx",
@@ -16319,7 +16751,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL4MobileChartsElements } from './components/emr/l4-mobile-charts.js';\nregisterL4MobileChartsElements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 31
+      "fileCount": 33
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -16392,6 +16824,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-interactive.logic.ts",
           "l1-interactive.tsx",
           "l1-new-inputs.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-tree.tsx",
           "l1-wave2-formatted.tsx",
           "l1-wave2-inputs.tsx",
@@ -16434,6 +16868,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-interactive.logic.ts",
           "l1-interactive.tsx",
           "l1-new-inputs.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-tree.tsx",
           "l1-wave2-formatted.tsx",
           "l1-wave2-inputs.tsx",
@@ -16480,7 +16916,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL4MobileChartsElements } from './components/emr/l4-mobile-charts.js';\nregisterL4MobileChartsElements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 48
+      "fileCount": 50
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -16555,6 +16991,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-interactive.logic.ts",
           "l1-interactive.tsx",
           "l1-new-inputs.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-tree.tsx",
           "l1-wave2-formatted.tsx",
           "l1-wave2-inputs.tsx",
@@ -16597,6 +17035,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-interactive.logic.ts",
           "l1-interactive.tsx",
           "l1-new-inputs.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-tree.tsx",
           "l1-wave2-formatted.tsx",
           "l1-wave2-inputs.tsx",
@@ -16643,7 +17083,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL4MobileChartsElements } from './components/emr/l4-mobile-charts.js';\nregisterL4MobileChartsElements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 48
+      "fileCount": 50
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -16716,6 +17156,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-interactive.logic.ts",
           "l1-interactive.tsx",
           "l1-new-inputs.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-tree.tsx",
           "l1-wave2-formatted.tsx",
           "l1-wave2-inputs.tsx",
@@ -16758,6 +17200,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-interactive.logic.ts",
           "l1-interactive.tsx",
           "l1-new-inputs.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-tree.tsx",
           "l1-wave2-formatted.tsx",
           "l1-wave2-inputs.tsx",
@@ -16804,7 +17248,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL4MobileChartsElements } from './components/emr/l4-mobile-charts.js';\nregisterL4MobileChartsElements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 48
+      "fileCount": 50
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -16877,6 +17321,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-interactive.logic.ts",
           "l1-interactive.tsx",
           "l1-new-inputs.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-tree.tsx",
           "l1-wave2-formatted.tsx",
           "l1-wave2-inputs.tsx",
@@ -16919,6 +17365,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-interactive.logic.ts",
           "l1-interactive.tsx",
           "l1-new-inputs.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-tree.tsx",
           "l1-wave2-formatted.tsx",
           "l1-wave2-inputs.tsx",
@@ -16965,7 +17413,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL4MobileChartsElements } from './components/emr/l4-mobile-charts.js';\nregisterL4MobileChartsElements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 48
+      "fileCount": 50
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -17038,6 +17486,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-interactive.logic.ts",
           "l1-interactive.tsx",
           "l1-new-inputs.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-tree.tsx",
           "l1-wave2-formatted.tsx",
           "l1-wave2-inputs.tsx",
@@ -17080,6 +17530,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-interactive.logic.ts",
           "l1-interactive.tsx",
           "l1-new-inputs.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-tree.tsx",
           "l1-wave2-formatted.tsx",
           "l1-wave2-inputs.tsx",
@@ -17124,7 +17576,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL1Elements } from './components/emr/l1-primitives.js';\nregisterL1Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 44
+      "fileCount": 46
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -17188,6 +17640,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-field-chrome.tsx",
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l4-shell-sheet.tsx",
           "labels.tsx",
@@ -17212,6 +17666,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-field-chrome.tsx",
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l4-shell-sheet.tsx",
           "labels.tsx",
@@ -17249,7 +17705,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL4MobileChartsElements } from './components/emr/l4-mobile-charts.js';\nregisterL4MobileChartsElements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 30
+      "fileCount": 32
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -17315,6 +17771,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
           "l1-interactive-shared.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l4-lists-shared.tsx",
           "l4-shell-sheet.tsx",
@@ -17347,6 +17805,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
           "l1-interactive-shared.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l4-lists-shared.tsx",
           "l4-shell-sheet.tsx",
@@ -17390,7 +17850,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL4MobileChartsElements } from './components/emr/l4-mobile-charts.js';\nregisterL4MobileChartsElements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 38
+      "fileCount": 40
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -17458,6 +17918,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
           "l1-interactive-shared.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l4-lists-shared.tsx",
           "l4-shell-sheet.tsx",
@@ -17490,6 +17952,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
           "l1-interactive-shared.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l4-lists-shared.tsx",
           "l4-shell-sheet.tsx",
@@ -17533,7 +17997,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL4MobileChartsElements } from './components/emr/l4-mobile-charts.js';\nregisterL4MobileChartsElements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 38
+      "fileCount": 40
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -17604,6 +18068,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-field-chrome.tsx",
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l4-prescribing-table.tsx",
           "labels.tsx",
@@ -17629,6 +18095,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-field-chrome.tsx",
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l4-prescribing-table.tsx",
           "labels.tsx",
@@ -17681,7 +18149,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL4Elements } from './components/emr/l4-domain.js';\nregisterL4Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 46
+      "fileCount": 48
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -17750,6 +18218,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-field-chrome.tsx",
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l4-encounter-surfaces.tsx",
           "labels.tsx",
@@ -17775,6 +18245,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-field-chrome.tsx",
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l4-encounter-surfaces.tsx",
           "labels.tsx",
@@ -17827,7 +18299,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL4Elements } from './components/emr/l4-domain.js';\nregisterL4Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 46
+      "fileCount": 48
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -17903,6 +18375,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-field-chrome.tsx",
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l4-encounter-surfaces.tsx",
           "labels.tsx",
@@ -17928,6 +18402,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-field-chrome.tsx",
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l4-encounter-surfaces.tsx",
           "labels.tsx",
@@ -17980,7 +18456,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL4Elements } from './components/emr/l4-domain.js';\nregisterL4Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 46
+      "fileCount": 48
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -18050,6 +18526,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-field-chrome.tsx",
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l4-encounter-surfaces.tsx",
           "labels.tsx",
@@ -18075,6 +18553,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-field-chrome.tsx",
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l4-encounter-surfaces.tsx",
           "labels.tsx",
@@ -18127,7 +18607,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL4Elements } from './components/emr/l4-domain.js';\nregisterL4Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 46
+      "fileCount": 48
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -18197,6 +18677,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-field-chrome.tsx",
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l4-encounter-surfaces.tsx",
           "labels.tsx",
@@ -18222,6 +18704,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-field-chrome.tsx",
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l4-encounter-surfaces.tsx",
           "labels.tsx",
@@ -18274,7 +18758,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL4Elements } from './components/emr/l4-domain.js';\nregisterL4Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 46
+      "fileCount": 48
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -18339,6 +18823,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-field-chrome.tsx",
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l4-clinical-note.tsx",
           "labels.tsx",
@@ -18364,6 +18850,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-field-chrome.tsx",
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l4-clinical-note.tsx",
           "labels.tsx",
@@ -18393,7 +18881,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL4ClinicalNoteElements } from './components/emr/l4-clinical-note.js';\nregisterL4ClinicalNoteElements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 20
+      "fileCount": 22
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -18458,6 +18946,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-inputs.logic.ts",
           "l1-interactive-shared.ts",
           "l1-new-inputs.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "labels.tsx",
           "primitives.tsx",
@@ -18484,6 +18974,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-inputs.logic.ts",
           "l1-interactive-shared.ts",
           "l1-new-inputs.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "labels.tsx",
           "primitives.tsx",
@@ -18514,7 +19006,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL1ExtraElements } from './components/emr/l1-primitives-extra.js';\nregisterL1ExtraElements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 24
+      "fileCount": 26
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -18581,6 +19073,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-inputs.logic.ts",
           "l1-interactive-shared.ts",
           "l1-new-inputs.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "labels.tsx",
           "primitives.tsx",
@@ -18607,6 +19101,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-inputs.logic.ts",
           "l1-interactive-shared.ts",
           "l1-new-inputs.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "labels.tsx",
           "primitives.tsx",
@@ -18637,7 +19133,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL1ExtraElements } from './components/emr/l1-primitives-extra.js';\nregisterL1ExtraElements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 26
+      "fileCount": 28
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -18704,6 +19200,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-inputs.logic.ts",
           "l1-interactive-shared.ts",
           "l1-new-inputs.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "labels.tsx",
           "primitives.tsx",
@@ -18730,6 +19228,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-inputs.logic.ts",
           "l1-interactive-shared.ts",
           "l1-new-inputs.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "labels.tsx",
           "primitives.tsx",
@@ -18760,7 +19260,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL1ExtraElements } from './components/emr/l1-primitives-extra.js';\nregisterL1ExtraElements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 26
+      "fileCount": 28
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -18825,6 +19325,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-inputs.logic.ts",
           "l1-interactive-shared.ts",
           "l1-new-inputs.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "labels.tsx",
           "primitives.tsx",
@@ -18851,6 +19353,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-inputs.logic.ts",
           "l1-interactive-shared.ts",
           "l1-new-inputs.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "labels.tsx",
           "primitives.tsx",
@@ -18881,7 +19385,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL1ExtraElements } from './components/emr/l1-primitives-extra.js';\nregisterL1ExtraElements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 24
+      "fileCount": 26
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -18947,6 +19451,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-inputs.logic.ts",
           "l1-interactive-shared.ts",
           "l1-new-inputs.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "labels.tsx",
           "primitives.tsx",
@@ -18973,6 +19479,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-inputs.logic.ts",
           "l1-interactive-shared.ts",
           "l1-new-inputs.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "labels.tsx",
           "primitives.tsx",
@@ -19003,7 +19511,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL1ExtraElements } from './components/emr/l1-primitives-extra.js';\nregisterL1ExtraElements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 24
+      "fileCount": 26
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -19068,6 +19576,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-inputs.logic.ts",
           "l1-interactive-shared.ts",
           "l1-new-inputs.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "labels.tsx",
           "primitives.tsx",
@@ -19094,6 +19604,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-inputs.logic.ts",
           "l1-interactive-shared.ts",
           "l1-new-inputs.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "labels.tsx",
           "primitives.tsx",
@@ -19124,7 +19636,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL1ExtraElements } from './components/emr/l1-primitives-extra.js';\nregisterL1ExtraElements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 24
+      "fileCount": 26
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -19191,6 +19703,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-inputs.logic.ts",
           "l1-interactive-shared.ts",
           "l1-new-inputs.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "labels.tsx",
           "primitives.tsx",
@@ -19217,6 +19731,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-inputs.logic.ts",
           "l1-interactive-shared.ts",
           "l1-new-inputs.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "labels.tsx",
           "primitives.tsx",
@@ -19247,7 +19763,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL1ExtraElements } from './components/emr/l1-primitives-extra.js';\nregisterL1ExtraElements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 26
+      "fileCount": 28
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -19311,6 +19827,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-inputs.logic.ts",
           "l1-interactive-shared.ts",
           "l1-new-inputs.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "labels.tsx",
           "primitives.tsx",
@@ -19337,6 +19855,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-inputs.logic.ts",
           "l1-interactive-shared.ts",
           "l1-new-inputs.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "labels.tsx",
           "primitives.tsx",
@@ -19367,7 +19887,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL1ExtraElements } from './components/emr/l1-primitives-extra.js';\nregisterL1ExtraElements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 23
+      "fileCount": 25
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -19410,7 +19930,8 @@ export const EMR_REGISTRY_MANIFEST = {
         "component": "EmrDialogComponent",
         "selector": "emr-dialog",
         "files": [
-          "primitives/emr-overlays.component.ts"
+          "primitives/emr-overlays.component.ts",
+          "primitives/emr-overlays.logic.ts"
         ],
         "dependencies": [
           "@drguptavivek/emr-controller"
@@ -19425,6 +19946,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-inputs.logic.ts",
           "l1-interactive-shared.ts",
           "l1-overlays.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "labels.tsx",
           "theme.tsx",
           "tokens.ts"
@@ -19443,6 +19966,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-inputs.logic.ts",
           "l1-interactive-shared.ts",
           "l1-overlays.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "labels.tsx",
           "theme.tsx",
           "tokens.ts"
@@ -19471,7 +19996,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL1ExtraElements } from './components/emr/l1-primitives-extra.js';\nregisterL1ExtraElements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 14
+      "fileCount": 17
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -19513,7 +20038,8 @@ export const EMR_REGISTRY_MANIFEST = {
         "component": "EmrPopoverComponent",
         "selector": "emr-popover",
         "files": [
-          "primitives/emr-overlays.component.ts"
+          "primitives/emr-overlays.component.ts",
+          "primitives/emr-overlays.logic.ts"
         ],
         "dependencies": [
           "@drguptavivek/emr-controller"
@@ -19528,6 +20054,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-inputs.logic.ts",
           "l1-interactive-shared.ts",
           "l1-overlays.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "labels.tsx",
           "theme.tsx",
           "tokens.ts"
@@ -19546,6 +20074,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-inputs.logic.ts",
           "l1-interactive-shared.ts",
           "l1-overlays.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "labels.tsx",
           "theme.tsx",
           "tokens.ts"
@@ -19574,7 +20104,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL1ExtraElements } from './components/emr/l1-primitives-extra.js';\nregisterL1ExtraElements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 14
+      "fileCount": 17
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -19616,7 +20146,8 @@ export const EMR_REGISTRY_MANIFEST = {
         "component": "EmrTooltipComponent",
         "selector": "emr-tooltip",
         "files": [
-          "primitives/emr-overlays.component.ts"
+          "primitives/emr-overlays.component.ts",
+          "primitives/emr-overlays.logic.ts"
         ],
         "dependencies": [
           "@drguptavivek/emr-controller"
@@ -19631,6 +20162,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-inputs.logic.ts",
           "l1-interactive-shared.ts",
           "l1-overlays.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "labels.tsx",
           "theme.tsx",
           "tokens.ts"
@@ -19649,6 +20182,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-inputs.logic.ts",
           "l1-interactive-shared.ts",
           "l1-overlays.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "labels.tsx",
           "theme.tsx",
           "tokens.ts"
@@ -19677,7 +20212,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL1ExtraElements } from './components/emr/l1-primitives-extra.js';\nregisterL1ExtraElements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 14
+      "fileCount": 17
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -19740,6 +20275,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-field-chrome.tsx",
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "labels.tsx",
           "primitives.tsx",
@@ -19764,6 +20301,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-field-chrome.tsx",
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "labels.tsx",
           "primitives.tsx",
@@ -19794,7 +20333,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL1ExtraElements } from './components/emr/l1-primitives-extra.js';\nregisterL1ExtraElements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 22
+      "fileCount": 24
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -19857,6 +20396,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-field-chrome.tsx",
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "labels.tsx",
           "primitives.tsx",
@@ -19881,6 +20422,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-field-chrome.tsx",
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "labels.tsx",
           "primitives.tsx",
@@ -19911,7 +20454,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL1ExtraElements } from './components/emr/l1-primitives-extra.js';\nregisterL1ExtraElements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 22
+      "fileCount": 24
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -19974,6 +20517,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-field-chrome.tsx",
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "labels.tsx",
           "primitives.tsx",
@@ -19998,6 +20543,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-field-chrome.tsx",
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "labels.tsx",
           "primitives.tsx",
@@ -20028,7 +20575,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL1ExtraElements } from './components/emr/l1-primitives-extra.js';\nregisterL1ExtraElements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 22
+      "fileCount": 24
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -20091,6 +20638,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-field-chrome.tsx",
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "labels.tsx",
           "primitives.tsx",
@@ -20115,6 +20664,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-field-chrome.tsx",
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "labels.tsx",
           "primitives.tsx",
@@ -20145,7 +20696,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL1ExtraElements } from './components/emr/l1-primitives-extra.js';\nregisterL1ExtraElements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 22
+      "fileCount": 24
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -20211,6 +20762,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-inputs.logic.ts",
           "l1-interactive-shared.ts",
           "l1-new-inputs.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "labels.tsx",
           "primitives.tsx",
@@ -20237,6 +20790,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-inputs.logic.ts",
           "l1-interactive-shared.ts",
           "l1-new-inputs.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "labels.tsx",
           "primitives.tsx",
@@ -20267,7 +20822,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL1ExtraElements } from './components/emr/l1-primitives-extra.js';\nregisterL1ExtraElements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 24
+      "fileCount": 26
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -20358,6 +20913,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-interactive.logic.ts",
           "l1-interactive.tsx",
           "l1-new-inputs.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l2-contract-fields.tsx",
           "l2-field-frame.tsx",
@@ -20391,6 +20948,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-interactive.logic.ts",
           "l1-interactive.tsx",
           "l1-new-inputs.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l2-contract-fields.tsx",
           "l2-field-frame.tsx",
@@ -20422,7 +20981,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL2ExtraElements } from './components/emr/l2-fields-extra.js';\nregisterL2ExtraElements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 44
+      "fileCount": 46
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -20514,6 +21073,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-interactive.logic.ts",
           "l1-interactive.tsx",
           "l1-new-inputs.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l2-contract-fields.tsx",
           "l2-field-frame.tsx",
@@ -20547,6 +21108,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-interactive.logic.ts",
           "l1-interactive.tsx",
           "l1-new-inputs.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l2-contract-fields.tsx",
           "l2-field-frame.tsx",
@@ -20578,7 +21141,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL2ExtraElements } from './components/emr/l2-fields-extra.js';\nregisterL2ExtraElements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 44
+      "fileCount": 46
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -20670,6 +21233,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-interactive.logic.ts",
           "l1-interactive.tsx",
           "l1-new-inputs.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l2-contract-fields.tsx",
           "l2-field-frame.tsx",
@@ -20703,6 +21268,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-interactive.logic.ts",
           "l1-interactive.tsx",
           "l1-new-inputs.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l2-contract-fields.tsx",
           "l2-field-frame.tsx",
@@ -20734,7 +21301,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL2ExtraElements } from './components/emr/l2-fields-extra.js';\nregisterL2ExtraElements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 44
+      "fileCount": 46
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -20823,6 +21390,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-interactive.logic.ts",
           "l1-interactive.tsx",
           "l1-new-inputs.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l2-contract-fields.tsx",
           "l2-field-frame.tsx",
@@ -20856,6 +21425,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-interactive.logic.ts",
           "l1-interactive.tsx",
           "l1-new-inputs.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l2-contract-fields.tsx",
           "l2-field-frame.tsx",
@@ -20887,7 +21458,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL2ExtraElements } from './components/emr/l2-fields-extra.js';\nregisterL2ExtraElements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 44
+      "fileCount": 46
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -20978,6 +21549,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-interactive.logic.ts",
           "l1-interactive.tsx",
           "l1-new-inputs.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l2-contract-fields.tsx",
           "l2-field-frame.tsx",
@@ -21011,6 +21584,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-interactive.logic.ts",
           "l1-interactive.tsx",
           "l1-new-inputs.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l2-contract-fields.tsx",
           "l2-field-frame.tsx",
@@ -21042,7 +21617,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL2ExtraElements } from './components/emr/l2-fields-extra.js';\nregisterL2ExtraElements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 44
+      "fileCount": 46
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -21135,6 +21710,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-interactive.logic.ts",
           "l1-interactive.tsx",
           "l1-new-inputs.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l2-contract-fields.tsx",
           "l2-field-frame.tsx",
@@ -21168,6 +21745,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-interactive.logic.ts",
           "l1-interactive.tsx",
           "l1-new-inputs.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l2-contract-fields.tsx",
           "l2-field-frame.tsx",
@@ -21199,7 +21778,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL2ExtraElements } from './components/emr/l2-fields-extra.js';\nregisterL2ExtraElements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 44
+      "fileCount": 46
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -21287,6 +21866,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-interactive.logic.ts",
           "l1-interactive.tsx",
           "l1-new-inputs.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l2-contract-fields.tsx",
           "l2-field-frame.tsx",
@@ -21320,6 +21901,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-interactive.logic.ts",
           "l1-interactive.tsx",
           "l1-new-inputs.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l2-contract-fields.tsx",
           "l2-field-frame.tsx",
@@ -21351,7 +21934,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL2ExtraElements } from './components/emr/l2-fields-extra.js';\nregisterL2ExtraElements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 44
+      "fileCount": 46
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -21433,6 +22016,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-inputs.tsx",
           "l1-interactive-shared.ts",
           "l1-new-inputs.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l2-field-frame.tsx",
           "l2-fields.logic.ts",
@@ -21463,6 +22048,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-inputs.tsx",
           "l1-interactive-shared.ts",
           "l1-new-inputs.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l2-field-frame.tsx",
           "l2-fields.logic.ts",
@@ -21494,7 +22081,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL2ExtraElements } from './components/emr/l2-fields-extra.js';\nregisterL2ExtraElements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 35
+      "fileCount": 37
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -21577,6 +22164,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-inputs.tsx",
           "l1-interactive-shared.ts",
           "l1-new-inputs.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l2-field-frame.tsx",
           "l2-fields.logic.ts",
@@ -21607,6 +22196,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-inputs.tsx",
           "l1-interactive-shared.ts",
           "l1-new-inputs.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l2-field-frame.tsx",
           "l2-fields.logic.ts",
@@ -21638,7 +22229,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL2ExtraElements } from './components/emr/l2-fields-extra.js';\nregisterL2ExtraElements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 35
+      "fileCount": 37
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -21716,6 +22307,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-inputs.tsx",
           "l1-interactive-shared.ts",
           "l1-new-inputs.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l2-field-frame.tsx",
           "l2-fields.logic.ts",
@@ -21746,6 +22339,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-inputs.tsx",
           "l1-interactive-shared.ts",
           "l1-new-inputs.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l2-field-frame.tsx",
           "l2-fields.logic.ts",
@@ -21777,7 +22372,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL2ExtraElements } from './components/emr/l2-fields-extra.js';\nregisterL2ExtraElements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 35
+      "fileCount": 37
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -21861,6 +22456,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-inputs.tsx",
           "l1-interactive-shared.ts",
           "l1-new-inputs.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l2-field-frame.tsx",
           "l2-fields.logic.ts",
@@ -21891,6 +22488,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-inputs.tsx",
           "l1-interactive-shared.ts",
           "l1-new-inputs.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l2-field-frame.tsx",
           "l2-fields.logic.ts",
@@ -21922,7 +22521,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL2ExtraElements } from './components/emr/l2-fields-extra.js';\nregisterL2ExtraElements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 36
+      "fileCount": 38
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -22008,6 +22607,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-inputs.tsx",
           "l1-interactive-shared.ts",
           "l1-new-inputs.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l2-field-frame.tsx",
           "l2-fields.logic.ts",
@@ -22038,6 +22639,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-inputs.tsx",
           "l1-interactive-shared.ts",
           "l1-new-inputs.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l2-field-frame.tsx",
           "l2-fields.logic.ts",
@@ -22069,7 +22672,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL2ExtraElements } from './components/emr/l2-fields-extra.js';\nregisterL2ExtraElements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 36
+      "fileCount": 38
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -22151,6 +22754,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-inputs.tsx",
           "l1-interactive-shared.ts",
           "l1-new-inputs.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l2-field-frame.tsx",
           "l2-fields.logic.ts",
@@ -22181,6 +22786,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-inputs.tsx",
           "l1-interactive-shared.ts",
           "l1-new-inputs.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l2-field-frame.tsx",
           "l2-fields.logic.ts",
@@ -22212,7 +22819,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL2ExtraElements } from './components/emr/l2-fields-extra.js';\nregisterL2ExtraElements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 36
+      "fileCount": 38
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -22279,6 +22886,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-inputs.logic.ts",
           "l1-interactive-shared.ts",
           "l1-new-inputs.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "labels.tsx",
           "primitives.tsx",
@@ -22305,6 +22914,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-inputs.logic.ts",
           "l1-interactive-shared.ts",
           "l1-new-inputs.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "labels.tsx",
           "primitives.tsx",
@@ -22335,7 +22946,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL1Wave2Elements } from './components/emr/l1-primitives-wave2.js';\nregisterL1Wave2Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 26
+      "fileCount": 28
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -22398,6 +23009,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
           "l1-interactive-shared.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-tree.tsx",
           "l1-wave2.logic.ts",
           "labels.tsx",
@@ -22423,6 +23036,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
           "l1-interactive-shared.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-tree.tsx",
           "l1-wave2.logic.ts",
           "labels.tsx",
@@ -22454,7 +23069,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL1Wave2Elements } from './components/emr/l1-primitives-wave2.js';\nregisterL1Wave2Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 23
+      "fileCount": 25
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -22517,6 +23132,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
           "l1-interactive-shared.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-tree.tsx",
           "l1-wave2.logic.ts",
           "labels.tsx",
@@ -22542,6 +23159,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
           "l1-interactive-shared.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-tree.tsx",
           "l1-wave2.logic.ts",
           "labels.tsx",
@@ -22573,7 +23192,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL1Wave2Elements } from './components/emr/l1-primitives-wave2.js';\nregisterL1Wave2Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 23
+      "fileCount": 25
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -22638,6 +23257,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-icon-glyphs.ts",
           "l1-image.tsx",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "labels.tsx",
           "primitives.tsx",
@@ -22662,6 +23283,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-icon-glyphs.ts",
           "l1-image.tsx",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "labels.tsx",
           "primitives.tsx",
@@ -22692,7 +23315,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL1Wave2Elements } from './components/emr/l1-primitives-wave2.js';\nregisterL1Wave2Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 22
+      "fileCount": 24
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -22757,6 +23380,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-icon-glyphs.ts",
           "l1-image.tsx",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "labels.tsx",
           "primitives.tsx",
@@ -22781,6 +23406,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-icon-glyphs.ts",
           "l1-image.tsx",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "labels.tsx",
           "primitives.tsx",
@@ -22811,7 +23438,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL1Wave2Elements } from './components/emr/l1-primitives-wave2.js';\nregisterL1Wave2Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 22
+      "fileCount": 24
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -22876,6 +23503,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-icon-glyphs.ts",
           "l1-image.tsx",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "labels.tsx",
           "primitives.tsx",
@@ -22900,6 +23529,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-icon-glyphs.ts",
           "l1-image.tsx",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "labels.tsx",
           "primitives.tsx",
@@ -22930,7 +23561,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL1Wave2Elements } from './components/emr/l1-primitives-wave2.js';\nregisterL1Wave2Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 22
+      "fileCount": 24
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -22994,6 +23625,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
           "l1-interactive-shared.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2-inputs.tsx",
           "l1-wave2.logic.ts",
           "labels.tsx",
@@ -23019,6 +23652,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
           "l1-interactive-shared.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2-inputs.tsx",
           "l1-wave2.logic.ts",
           "labels.tsx",
@@ -23050,7 +23685,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL1Wave2Elements } from './components/emr/l1-primitives-wave2.js';\nregisterL1Wave2Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 24
+      "fileCount": 26
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -23114,6 +23749,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
           "l1-interactive-shared.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2-inputs.tsx",
           "l1-wave2.logic.ts",
           "labels.tsx",
@@ -23139,6 +23776,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
           "l1-interactive-shared.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2-inputs.tsx",
           "l1-wave2.logic.ts",
           "labels.tsx",
@@ -23170,7 +23809,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL1Wave2Elements } from './components/emr/l1-primitives-wave2.js';\nregisterL1Wave2Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 24
+      "fileCount": 26
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -23234,6 +23873,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
           "l1-interactive-shared.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2-inputs.tsx",
           "l1-wave2.logic.ts",
           "labels.tsx",
@@ -23259,6 +23900,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
           "l1-interactive-shared.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2-inputs.tsx",
           "l1-wave2.logic.ts",
           "labels.tsx",
@@ -23290,7 +23933,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL1Wave2Elements } from './components/emr/l1-primitives-wave2.js';\nregisterL1Wave2Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 24
+      "fileCount": 26
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -23790,6 +24433,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-inputs.logic.ts",
           "l1-interactive-shared.ts",
           "l1-native-action-menu.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2-navigation.tsx",
           "l1-wave2.logic.ts",
           "labels.tsx",
@@ -23816,6 +24461,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-inputs.logic.ts",
           "l1-interactive-shared.ts",
           "l1-native-action-menu.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2-navigation.tsx",
           "l1-wave2.logic.ts",
           "labels.tsx",
@@ -23847,7 +24494,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL1Wave2Elements } from './components/emr/l1-primitives-wave2.js';\nregisterL1Wave2Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 25
+      "fileCount": 27
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -23913,6 +24560,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-inputs.logic.ts",
           "l1-interactive-shared.ts",
           "l1-native-action-menu.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2-navigation.tsx",
           "l1-wave2.logic.ts",
           "labels.tsx",
@@ -23939,6 +24588,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-inputs.logic.ts",
           "l1-interactive-shared.ts",
           "l1-native-action-menu.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2-navigation.tsx",
           "l1-wave2.logic.ts",
           "labels.tsx",
@@ -23970,7 +24621,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL1Wave2Elements } from './components/emr/l1-primitives-wave2.js';\nregisterL1Wave2Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 25
+      "fileCount": 27
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -24035,6 +24686,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-inputs.logic.ts",
           "l1-interactive-shared.ts",
           "l1-native-action-menu.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2-navigation.tsx",
           "l1-wave2.logic.ts",
           "labels.tsx",
@@ -24061,6 +24714,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-inputs.logic.ts",
           "l1-interactive-shared.ts",
           "l1-native-action-menu.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2-navigation.tsx",
           "l1-wave2.logic.ts",
           "labels.tsx",
@@ -24092,7 +24747,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL1Wave2Elements } from './components/emr/l1-primitives-wave2.js';\nregisterL1Wave2Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 25
+      "fileCount": 27
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -24157,6 +24812,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-inputs.logic.ts",
           "l1-interactive-shared.ts",
           "l1-native-action-menu.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2-navigation.tsx",
           "l1-wave2.logic.ts",
           "labels.tsx",
@@ -24183,6 +24840,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-inputs.logic.ts",
           "l1-interactive-shared.ts",
           "l1-native-action-menu.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2-navigation.tsx",
           "l1-wave2.logic.ts",
           "labels.tsx",
@@ -24214,7 +24873,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL1Wave2Elements } from './components/emr/l1-primitives-wave2.js';\nregisterL1Wave2Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 25
+      "fileCount": 27
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -24279,6 +24938,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-inputs.logic.ts",
           "l1-interactive-shared.ts",
           "l1-native-action-menu.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2-navigation.tsx",
           "l1-wave2.logic.ts",
           "labels.tsx",
@@ -24305,6 +24966,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-inputs.logic.ts",
           "l1-interactive-shared.ts",
           "l1-native-action-menu.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2-navigation.tsx",
           "l1-wave2.logic.ts",
           "labels.tsx",
@@ -24336,7 +24999,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL1Wave2Elements } from './components/emr/l1-primitives-wave2.js';\nregisterL1Wave2Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 25
+      "fileCount": 27
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -24401,6 +25064,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-inputs.logic.ts",
           "l1-interactive-shared.ts",
           "l1-native-action-menu.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2-navigation.tsx",
           "l1-wave2.logic.ts",
           "labels.tsx",
@@ -24427,6 +25092,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-inputs.logic.ts",
           "l1-interactive-shared.ts",
           "l1-native-action-menu.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2-navigation.tsx",
           "l1-wave2.logic.ts",
           "labels.tsx",
@@ -24458,7 +25125,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL1Wave2Elements } from './components/emr/l1-primitives-wave2.js';\nregisterL1Wave2Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 25
+      "fileCount": 27
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -24550,6 +25217,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-interactive.logic.ts",
           "l1-interactive.tsx",
           "l1-new-inputs.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l2-contract-fields.tsx",
           "l2-field-frame.tsx",
@@ -24583,6 +25252,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-interactive.logic.ts",
           "l1-interactive.tsx",
           "l1-new-inputs.tsx",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l2-contract-fields.tsx",
           "l2-field-frame.tsx",
@@ -24614,7 +25285,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL2ExtraElements } from './components/emr/l2-fields-extra.js';\nregisterL2ExtraElements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 44
+      "fileCount": 46
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -24680,6 +25351,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
           "l1-interactive-shared.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l3-workstation.logic.ts",
           "l3-workstation.tsx",
@@ -24707,6 +25380,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
           "l1-interactive-shared.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l3-workstation.logic.ts",
           "l3-workstation.tsx",
@@ -24738,7 +25413,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL3WorkstationElements } from './components/emr/l3-workstation.js';\nregisterL3WorkstationElements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 24
+      "fileCount": 26
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -24804,6 +25479,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
           "l1-interactive-shared.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l3-workstation.logic.ts",
           "l3-workstation.tsx",
@@ -24831,6 +25508,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
           "l1-interactive-shared.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l3-workstation.logic.ts",
           "l3-workstation.tsx",
@@ -24862,7 +25541,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL3WorkstationElements } from './components/emr/l3-workstation.js';\nregisterL3WorkstationElements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 24
+      "fileCount": 26
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -24930,6 +25609,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
           "l1-interactive-shared.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l3-workstation.logic.ts",
           "l3-workstation.tsx",
@@ -24957,6 +25638,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
           "l1-interactive-shared.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l3-workstation.logic.ts",
           "l3-workstation.tsx",
@@ -24988,7 +25671,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL3WorkstationElements } from './components/emr/l3-workstation.js';\nregisterL3WorkstationElements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 24
+      "fileCount": 26
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -25055,6 +25738,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
           "l1-interactive-shared.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l3-workstation.logic.ts",
           "l3-workstation.tsx",
@@ -25082,6 +25767,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
           "l1-interactive-shared.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l3-workstation.logic.ts",
           "l3-workstation.tsx",
@@ -25113,7 +25800,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL3WorkstationElements } from './components/emr/l3-workstation.js';\nregisterL3WorkstationElements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 24
+      "fileCount": 26
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -25176,6 +25863,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-field-chrome.tsx",
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l6-builders.logic.ts",
           "l6-builders.tsx",
@@ -25202,6 +25891,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-field-chrome.tsx",
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l6-builders.logic.ts",
           "l6-builders.tsx",
@@ -25232,7 +25923,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL6BuilderElements } from './components/emr/l6-builders.js';\nregisterL6BuilderElements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 21
+      "fileCount": 23
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -25294,6 +25985,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-field-chrome.tsx",
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l6-builders.logic.ts",
           "l6-builders.tsx",
@@ -25320,6 +26013,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-field-chrome.tsx",
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l6-builders.logic.ts",
           "l6-builders.tsx",
@@ -25350,7 +26045,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL6BuilderElements } from './components/emr/l6-builders.js';\nregisterL6BuilderElements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 21
+      "fileCount": 23
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -25413,6 +26108,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-field-chrome.tsx",
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l6-builders.logic.ts",
           "l6-builders.tsx",
@@ -25439,6 +26136,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-field-chrome.tsx",
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l6-builders.logic.ts",
           "l6-builders.tsx",
@@ -25469,7 +26168,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL6BuilderElements } from './components/emr/l6-builders.js';\nregisterL6BuilderElements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 21
+      "fileCount": 23
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -25531,6 +26230,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-field-chrome.tsx",
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l4-ophthalmology-glaucoma-motility.logic.ts",
           "l4-ophthalmology-glaucoma-motility.tsx",
@@ -25556,6 +26257,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-field-chrome.tsx",
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l4-ophthalmology-glaucoma-motility.logic.ts",
           "l4-ophthalmology-glaucoma-motility.tsx",
@@ -25586,7 +26289,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL4OphthalmologyGlaucomaMotilityElements } from './components/emr/l4-ophthalmology-glaucoma-motility.js';\nregisterL4OphthalmologyGlaucomaMotilityElements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 20
+      "fileCount": 22
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -25649,6 +26352,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-field-chrome.tsx",
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l4-ophthalmology-glaucoma-motility.logic.ts",
           "l4-ophthalmology-glaucoma-motility.tsx",
@@ -25674,6 +26379,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-field-chrome.tsx",
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l4-ophthalmology-glaucoma-motility.logic.ts",
           "l4-ophthalmology-glaucoma-motility.tsx",
@@ -25704,7 +26411,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL4OphthalmologyGlaucomaMotilityElements } from './components/emr/l4-ophthalmology-glaucoma-motility.js';\nregisterL4OphthalmologyGlaucomaMotilityElements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 20
+      "fileCount": 22
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -25766,6 +26473,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-field-chrome.tsx",
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l4-ophthalmology-glaucoma-motility.logic.ts",
           "l4-ophthalmology-glaucoma-motility.tsx",
@@ -25791,6 +26500,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-field-chrome.tsx",
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l4-ophthalmology-glaucoma-motility.logic.ts",
           "l4-ophthalmology-glaucoma-motility.tsx",
@@ -25821,7 +26532,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL4OphthalmologyGlaucomaMotilityElements } from './components/emr/l4-ophthalmology-glaucoma-motility.js';\nregisterL4OphthalmologyGlaucomaMotilityElements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 20
+      "fileCount": 22
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -25885,6 +26596,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-field-chrome.tsx",
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l4-ophthalmology-cataract-retina-cornea.logic.ts",
           "l4-ophthalmology-cataract-retina-cornea.tsx",
@@ -25911,6 +26624,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-field-chrome.tsx",
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l4-ophthalmology-cataract-retina-cornea.logic.ts",
           "l4-ophthalmology-cataract-retina-cornea.tsx",
@@ -25941,7 +26656,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL4OphthalmologyCataractRetinaCorneaElements } from './components/emr/l4-ophthalmology-cataract-retina-cornea.js';\nregisterL4OphthalmologyCataractRetinaCorneaElements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 21
+      "fileCount": 23
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -26005,6 +26720,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-field-chrome.tsx",
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l4-ophthalmology-cataract-retina-cornea.logic.ts",
           "l4-ophthalmology-cataract-retina-cornea.tsx",
@@ -26031,6 +26748,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-field-chrome.tsx",
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l4-ophthalmology-cataract-retina-cornea.logic.ts",
           "l4-ophthalmology-cataract-retina-cornea.tsx",
@@ -26061,7 +26780,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL4OphthalmologyCataractRetinaCorneaElements } from './components/emr/l4-ophthalmology-cataract-retina-cornea.js';\nregisterL4OphthalmologyCataractRetinaCorneaElements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 21
+      "fileCount": 23
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -26125,6 +26844,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-field-chrome.tsx",
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l4-ophthalmology-cataract-retina-cornea.logic.ts",
           "l4-ophthalmology-cataract-retina-cornea.tsx",
@@ -26151,6 +26872,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-field-chrome.tsx",
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l4-ophthalmology-cataract-retina-cornea.logic.ts",
           "l4-ophthalmology-cataract-retina-cornea.tsx",
@@ -26181,7 +26904,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL4OphthalmologyCataractRetinaCorneaElements } from './components/emr/l4-ophthalmology-cataract-retina-cornea.js';\nregisterL4OphthalmologyCataractRetinaCorneaElements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 21
+      "fileCount": 23
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -26245,6 +26968,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-field-chrome.tsx",
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l4-ophthalmology-cataract-retina-cornea.logic.ts",
           "l4-ophthalmology-cataract-retina-cornea.tsx",
@@ -26271,6 +26996,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-field-chrome.tsx",
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l4-ophthalmology-cataract-retina-cornea.logic.ts",
           "l4-ophthalmology-cataract-retina-cornea.tsx",
@@ -26301,7 +27028,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL4OphthalmologyCataractRetinaCorneaElements } from './components/emr/l4-ophthalmology-cataract-retina-cornea.js';\nregisterL4OphthalmologyCataractRetinaCorneaElements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 21
+      "fileCount": 23
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -26364,6 +27091,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-field-chrome.tsx",
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l4-ophthalmology-cataract-retina-cornea.logic.ts",
           "l4-ophthalmology-cataract-retina-cornea.tsx",
@@ -26390,6 +27119,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-field-chrome.tsx",
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l4-ophthalmology-cataract-retina-cornea.logic.ts",
           "l4-ophthalmology-cataract-retina-cornea.tsx",
@@ -26420,7 +27151,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL4OphthalmologyCataractRetinaCorneaElements } from './components/emr/l4-ophthalmology-cataract-retina-cornea.js';\nregisterL4OphthalmologyCataractRetinaCorneaElements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 21
+      "fileCount": 23
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -26482,6 +27213,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-field-chrome.tsx",
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l4-hospital-operations.logic.ts",
           "l4-hospital-operations.tsx",
@@ -26508,6 +27241,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-field-chrome.tsx",
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l4-hospital-operations.logic.ts",
           "l4-hospital-operations.tsx",
@@ -26538,7 +27273,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL4HospitalOperationsElements } from './components/emr/l4-hospital-operations.js';\nregisterL4HospitalOperationsElements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 21
+      "fileCount": 23
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -26600,6 +27335,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-field-chrome.tsx",
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l4-hospital-operations.logic.ts",
           "l4-hospital-operations.tsx",
@@ -26626,6 +27363,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-field-chrome.tsx",
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l4-hospital-operations.logic.ts",
           "l4-hospital-operations.tsx",
@@ -26656,7 +27395,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL4HospitalOperationsElements } from './components/emr/l4-hospital-operations.js';\nregisterL4HospitalOperationsElements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 21
+      "fileCount": 23
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -26719,6 +27458,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-field-chrome.tsx",
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l4-hospital-operations.logic.ts",
           "l4-hospital-operations.tsx",
@@ -26745,6 +27486,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-field-chrome.tsx",
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l4-hospital-operations.logic.ts",
           "l4-hospital-operations.tsx",
@@ -26775,7 +27518,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL4HospitalOperationsElements } from './components/emr/l4-hospital-operations.js';\nregisterL4HospitalOperationsElements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 21
+      "fileCount": 23
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -26838,6 +27581,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-field-chrome.tsx",
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l4-hospital-operations.logic.ts",
           "l4-hospital-operations.tsx",
@@ -26864,6 +27609,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-field-chrome.tsx",
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l4-hospital-operations.logic.ts",
           "l4-hospital-operations.tsx",
@@ -26894,7 +27641,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL4HospitalOperationsElements } from './components/emr/l4-hospital-operations.js';\nregisterL4HospitalOperationsElements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 21
+      "fileCount": 23
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -26956,6 +27703,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-field-chrome.tsx",
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l4-acute-lab-perioperative.logic.ts",
           "l4-acute-lab-perioperative.tsx",
@@ -26981,6 +27730,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-field-chrome.tsx",
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l4-acute-lab-perioperative.logic.ts",
           "l4-acute-lab-perioperative.tsx",
@@ -27011,7 +27762,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL4AcuteLabPerioperativeElements } from './components/emr/l4-acute-lab-perioperative.js';\nregisterL4AcuteLabPerioperativeElements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 20
+      "fileCount": 22
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -27073,6 +27824,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-field-chrome.tsx",
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l4-acute-lab-perioperative.logic.ts",
           "l4-acute-lab-perioperative.tsx",
@@ -27098,6 +27851,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-field-chrome.tsx",
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l4-acute-lab-perioperative.logic.ts",
           "l4-acute-lab-perioperative.tsx",
@@ -27128,7 +27883,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL4AcuteLabPerioperativeElements } from './components/emr/l4-acute-lab-perioperative.js';\nregisterL4AcuteLabPerioperativeElements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 20
+      "fileCount": 22
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -27190,6 +27945,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-field-chrome.tsx",
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l4-acute-lab-perioperative.logic.ts",
           "l4-acute-lab-perioperative.tsx",
@@ -27215,6 +27972,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-field-chrome.tsx",
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l4-acute-lab-perioperative.logic.ts",
           "l4-acute-lab-perioperative.tsx",
@@ -27245,7 +28004,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL4AcuteLabPerioperativeElements } from './components/emr/l4-acute-lab-perioperative.js';\nregisterL4AcuteLabPerioperativeElements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 20
+      "fileCount": 22
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -27307,6 +28066,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-field-chrome.tsx",
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l4-acute-lab-perioperative.logic.ts",
           "l4-acute-lab-perioperative.tsx",
@@ -27332,6 +28093,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-field-chrome.tsx",
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l4-acute-lab-perioperative.logic.ts",
           "l4-acute-lab-perioperative.tsx",
@@ -27362,7 +28125,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL4AcuteLabPerioperativeElements } from './components/emr/l4-acute-lab-perioperative.js';\nregisterL4AcuteLabPerioperativeElements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 20
+      "fileCount": 22
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -27424,6 +28187,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-field-chrome.tsx",
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l4-acute-lab-perioperative.logic.ts",
           "l4-acute-lab-perioperative.tsx",
@@ -27449,6 +28214,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-field-chrome.tsx",
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l4-acute-lab-perioperative.logic.ts",
           "l4-acute-lab-perioperative.tsx",
@@ -27479,7 +28246,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL4AcuteLabPerioperativeElements } from './components/emr/l4-acute-lab-perioperative.js';\nregisterL4AcuteLabPerioperativeElements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 20
+      "fileCount": 22
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -27541,6 +28308,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-field-chrome.tsx",
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l4-acute-lab-perioperative.logic.ts",
           "l4-acute-lab-perioperative.tsx",
@@ -27566,6 +28335,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-field-chrome.tsx",
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l4-acute-lab-perioperative.logic.ts",
           "l4-acute-lab-perioperative.tsx",
@@ -27596,7 +28367,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL4AcuteLabPerioperativeElements } from './components/emr/l4-acute-lab-perioperative.js';\nregisterL4AcuteLabPerioperativeElements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 20
+      "fileCount": 22
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -27658,6 +28429,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-field-chrome.tsx",
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l4-acute-lab-perioperative.logic.ts",
           "l4-acute-lab-perioperative.tsx",
@@ -27683,6 +28456,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-field-chrome.tsx",
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l4-acute-lab-perioperative.logic.ts",
           "l4-acute-lab-perioperative.tsx",
@@ -27713,7 +28488,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL4AcuteLabPerioperativeElements } from './components/emr/l4-acute-lab-perioperative.js';\nregisterL4AcuteLabPerioperativeElements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 20
+      "fileCount": 22
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -27775,6 +28550,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-field-chrome.tsx",
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l4-acute-lab-perioperative.logic.ts",
           "l4-acute-lab-perioperative.tsx",
@@ -27800,6 +28577,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-field-chrome.tsx",
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l4-acute-lab-perioperative.logic.ts",
           "l4-acute-lab-perioperative.tsx",
@@ -27830,7 +28609,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL4AcuteLabPerioperativeElements } from './components/emr/l4-acute-lab-perioperative.js';\nregisterL4AcuteLabPerioperativeElements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 20
+      "fileCount": 22
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -27892,6 +28671,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-field-chrome.tsx",
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l4-acute-lab-perioperative.logic.ts",
           "l4-acute-lab-perioperative.tsx",
@@ -27917,6 +28698,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-field-chrome.tsx",
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l4-acute-lab-perioperative.logic.ts",
           "l4-acute-lab-perioperative.tsx",
@@ -27947,7 +28730,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL4AcuteLabPerioperativeElements } from './components/emr/l4-acute-lab-perioperative.js';\nregisterL4AcuteLabPerioperativeElements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 20
+      "fileCount": 22
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -28010,6 +28793,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-field-chrome.tsx",
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l4-maternal-peds-specialty-abdm.logic.ts",
           "l4-maternal-peds-specialty-abdm.tsx",
@@ -28036,6 +28821,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-field-chrome.tsx",
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l4-maternal-peds-specialty-abdm.logic.ts",
           "l4-maternal-peds-specialty-abdm.tsx",
@@ -28066,7 +28853,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL4MaternalPedsSpecialtyAbdmElements } from './components/emr/l4-maternal-peds-specialty-abdm.js';\nregisterL4MaternalPedsSpecialtyAbdmElements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 21
+      "fileCount": 23
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -28129,6 +28916,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-field-chrome.tsx",
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l4-maternal-peds-specialty-abdm.logic.ts",
           "l4-maternal-peds-specialty-abdm.tsx",
@@ -28155,6 +28944,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-field-chrome.tsx",
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l4-maternal-peds-specialty-abdm.logic.ts",
           "l4-maternal-peds-specialty-abdm.tsx",
@@ -28185,7 +28976,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL4MaternalPedsSpecialtyAbdmElements } from './components/emr/l4-maternal-peds-specialty-abdm.js';\nregisterL4MaternalPedsSpecialtyAbdmElements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 21
+      "fileCount": 23
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -28249,6 +29040,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-field-chrome.tsx",
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l4-maternal-peds-specialty-abdm.logic.ts",
           "l4-maternal-peds-specialty-abdm.tsx",
@@ -28275,6 +29068,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-field-chrome.tsx",
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l4-maternal-peds-specialty-abdm.logic.ts",
           "l4-maternal-peds-specialty-abdm.tsx",
@@ -28305,7 +29100,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL4MaternalPedsSpecialtyAbdmElements } from './components/emr/l4-maternal-peds-specialty-abdm.js';\nregisterL4MaternalPedsSpecialtyAbdmElements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 21
+      "fileCount": 23
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -28368,6 +29163,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-field-chrome.tsx",
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l4-maternal-peds-specialty-abdm.logic.ts",
           "l4-maternal-peds-specialty-abdm.tsx",
@@ -28394,6 +29191,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-field-chrome.tsx",
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l4-maternal-peds-specialty-abdm.logic.ts",
           "l4-maternal-peds-specialty-abdm.tsx",
@@ -28424,7 +29223,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL4MaternalPedsSpecialtyAbdmElements } from './components/emr/l4-maternal-peds-specialty-abdm.js';\nregisterL4MaternalPedsSpecialtyAbdmElements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 21
+      "fileCount": 23
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -28487,6 +29286,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-field-chrome.tsx",
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l4-maternal-peds-specialty-abdm.logic.ts",
           "l4-maternal-peds-specialty-abdm.tsx",
@@ -28513,6 +29314,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-field-chrome.tsx",
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l4-maternal-peds-specialty-abdm.logic.ts",
           "l4-maternal-peds-specialty-abdm.tsx",
@@ -28543,7 +29346,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL4MaternalPedsSpecialtyAbdmElements } from './components/emr/l4-maternal-peds-specialty-abdm.js';\nregisterL4MaternalPedsSpecialtyAbdmElements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 21
+      "fileCount": 23
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -28606,6 +29409,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-field-chrome.tsx",
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l4-maternal-peds-specialty-abdm.logic.ts",
           "l4-maternal-peds-specialty-abdm.tsx",
@@ -28632,6 +29437,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-field-chrome.tsx",
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l4-maternal-peds-specialty-abdm.logic.ts",
           "l4-maternal-peds-specialty-abdm.tsx",
@@ -28662,7 +29469,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL4MaternalPedsSpecialtyAbdmElements } from './components/emr/l4-maternal-peds-specialty-abdm.js';\nregisterL4MaternalPedsSpecialtyAbdmElements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 21
+      "fileCount": 23
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -28725,6 +29532,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-field-chrome.tsx",
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l4-maternal-peds-specialty-abdm.logic.ts",
           "l4-maternal-peds-specialty-abdm.tsx",
@@ -28751,6 +29560,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-field-chrome.tsx",
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l4-maternal-peds-specialty-abdm.logic.ts",
           "l4-maternal-peds-specialty-abdm.tsx",
@@ -28781,7 +29592,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL4MaternalPedsSpecialtyAbdmElements } from './components/emr/l4-maternal-peds-specialty-abdm.js';\nregisterL4MaternalPedsSpecialtyAbdmElements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 21
+      "fileCount": 23
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -28844,6 +29655,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-field-chrome.tsx",
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l4-maternal-peds-specialty-abdm.logic.ts",
           "l4-maternal-peds-specialty-abdm.tsx",
@@ -28870,6 +29683,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-field-chrome.tsx",
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l4-maternal-peds-specialty-abdm.logic.ts",
           "l4-maternal-peds-specialty-abdm.tsx",
@@ -28900,7 +29715,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL4MaternalPedsSpecialtyAbdmElements } from './components/emr/l4-maternal-peds-specialty-abdm.js';\nregisterL4MaternalPedsSpecialtyAbdmElements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 21
+      "fileCount": 23
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -28963,6 +29778,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-field-chrome.tsx",
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l4-maternal-peds-specialty-abdm.logic.ts",
           "l4-maternal-peds-specialty-abdm.tsx",
@@ -28989,6 +29806,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-field-chrome.tsx",
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l4-maternal-peds-specialty-abdm.logic.ts",
           "l4-maternal-peds-specialty-abdm.tsx",
@@ -29019,7 +29838,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL4MaternalPedsSpecialtyAbdmElements } from './components/emr/l4-maternal-peds-specialty-abdm.js';\nregisterL4MaternalPedsSpecialtyAbdmElements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 21
+      "fileCount": 23
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -29083,6 +29902,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-field-chrome.tsx",
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l4-maternal-peds-specialty-abdm.logic.ts",
           "l4-maternal-peds-specialty-abdm.tsx",
@@ -29109,6 +29930,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-field-chrome.tsx",
           "l1-icon-glyphs.ts",
           "l1-inputs.logic.ts",
+          "l1-tooltip-context.ts",
+          "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
           "l4-maternal-peds-specialty-abdm.logic.ts",
           "l4-maternal-peds-specialty-abdm.tsx",
@@ -29139,7 +29962,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL4MaternalPedsSpecialtyAbdmElements } from './components/emr/l4-maternal-peds-specialty-abdm.js';\nregisterL4MaternalPedsSpecialtyAbdmElements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 21
+      "fileCount": 23
     }
   ]
 } as const;

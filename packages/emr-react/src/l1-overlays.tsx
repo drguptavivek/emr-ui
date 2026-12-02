@@ -1,6 +1,18 @@
 'use client';
 
-import { useEffect, useId, useRef, useState, type ComponentRef, type ReactNode } from 'react';
+import {
+  cloneElement,
+  isValidElement,
+  useCallback,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+  type ComponentRef,
+  type ReactElement,
+  type ReactNode,
+} from 'react';
 import {
   Modal,
   Platform,
@@ -11,9 +23,25 @@ import {
   useWindowDimensions,
   View,
   type PressableStateCallbackType,
+  type ViewStyle,
 } from 'react-native';
+import {
+  EMR_TOOLTIP_FOCUSABLE_SELECTOR,
+  EMR_TOOLTIP_TOUCH_LONG_PRESS_MS,
+  computeEmrTooltipPlacement,
+  createInitialEmrTooltipState,
+  isEmrTooltipOpen,
+  mergeEmrAriaDescribedBy,
+  normalizeEmrTooltipContent,
+  reduceEmrTooltipState,
+  removeEmrAriaDescribedBy,
+  resolveEmrTooltipNativeAccessibility,
+  type EmrTooltipEvent,
+  type EmrTooltipPlacement,
+} from './l1-tooltip.logic';
 import { SvgIcon } from './icons';
 import { webProps } from './l1-interactive-shared';
+import { EmrTooltipContext } from './l1-tooltip-context';
 import { useEmrLabels } from './labels';
 import { focusRing, fontFamily, fontWeight, useEmrTheme } from './theme';
 
@@ -295,10 +323,49 @@ export function EmrPopover({
 // 12. EmrTooltip
 // ---------------------------------------------------------------------------
 
+function hasReadableNativeTextDescendant(node: unknown): boolean {
+  if (typeof node === 'string') return node.trim().length > 0;
+  if (typeof node === 'number') return true;
+  if (Array.isArray(node)) return node.some(hasReadableNativeTextDescendant);
+  if (isValidElement(node)) {
+    const props = node.props as { accessibilityLabel?: unknown; children?: unknown };
+    if (typeof props.accessibilityLabel === 'string' && props.accessibilityLabel.trim().length > 0) {
+      return true;
+    }
+    return hasReadableNativeTextDescendant(props.children);
+  }
+  return false;
+}
+
+function findFocusableDomTarget(
+  wrapEl: HTMLElement,
+  bubbleEl: HTMLElement | null,
+  preferred?: HTMLElement | null,
+): HTMLElement | null {
+  if (
+    preferred &&
+    preferred !== wrapEl &&
+    wrapEl.contains(preferred) &&
+    (!bubbleEl || !bubbleEl.contains(preferred))
+  ) {
+    return preferred;
+  }
+  if (typeof wrapEl.querySelectorAll !== 'function') return null;
+  const candidates = Array.from(
+    wrapEl.querySelectorAll<HTMLElement>(EMR_TOOLTIP_FOCUSABLE_SELECTOR),
+  );
+  for (const candidate of candidates) {
+    if (!bubbleEl || !bubbleEl.contains(candidate)) {
+      return candidate;
+    }
+  }
+  return null;
+}
+
 export function EmrTooltip({
   content,
   controlId,
-  disabled,
+  disabled = false,
   children,
 }: {
   content: string;
@@ -309,65 +376,414 @@ export function EmrTooltip({
   const t = useEmrTheme();
   const generatedId = useId();
   const tipId = controlId ?? `${generatedId}-tooltip`;
-  const [visible, setVisible] = useState(false);
+  const normalizedContent = normalizeEmrTooltipContent(content);
+  const hasContent = !disabled && normalizedContent.length > 0;
+
+  const [tooltipState, setTooltipState] = useState(createInitialEmrTooltipState);
+  const [placement, setPlacement] = useState<EmrTooltipPlacement>('top');
+  const [offsetX, setOffsetX] = useState(0);
+
+  const wrapRef = useRef<ComponentRef<typeof View>>(null);
+  const bubbleRef = useRef<ComponentRef<typeof View>>(null);
+  const wiredRef = useRef<{ target: HTMLElement; id: string } | null>(null);
+  const touchTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const placementRafRef = useRef<number | null>(null);
+  const mountedRef = useRef(true);
+
+  const visible = isEmrTooltipOpen(tooltipState, content, disabled);
+  const visibleRef = useRef(visible);
+  visibleRef.current = visible;
+
+  const dispatch = useCallback((event: EmrTooltipEvent) => {
+    setTooltipState((current) => reduceEmrTooltipState(current, event));
+  }, []);
+
+  const cancelTouchTimer = useCallback(() => {
+    if (touchTimerRef.current !== null) {
+      clearTimeout(touchTimerRef.current);
+      touchTimerRef.current = null;
+    }
+  }, []);
+
+  const cancelPlacementRaf = useCallback(() => {
+    if (placementRafRef.current !== null) {
+      const wrapEl = wrapRef.current as unknown as HTMLElement | null;
+      wrapEl?.ownerDocument?.defaultView?.cancelAnimationFrame?.(placementRafRef.current);
+      placementRafRef.current = null;
+    }
+  }, []);
+
+  const clearWiredTrigger = useCallback(() => {
+    const prev = wiredRef.current;
+    if (prev) {
+      const next = removeEmrAriaDescribedBy(
+        prev.target.getAttribute('aria-describedby'),
+        prev.id,
+      );
+      if (next) prev.target.setAttribute('aria-describedby', next);
+      else prev.target.removeAttribute('aria-describedby');
+      wiredRef.current = null;
+    }
+  }, []);
+
+  const syncTriggerAccessibility = useCallback(
+    (preferred?: HTMLElement | null) => {
+      if (Platform.OS !== 'web') return;
+      const wrapEl = wrapRef.current as unknown as HTMLElement | null;
+      const bubbleEl = bubbleRef.current as unknown as HTMLElement | null;
+      if (!wrapEl || !hasContent) {
+        clearWiredTrigger();
+        return;
+      }
+
+      const nextTarget = findFocusableDomTarget(
+        wrapEl,
+        bubbleEl,
+        preferred ?? wiredRef.current?.target ?? null,
+      );
+      if (!nextTarget) {
+        clearWiredTrigger();
+        return;
+      }
+
+      const prev = wiredRef.current;
+      if (prev && (prev.target !== nextTarget || prev.id !== tipId)) {
+        clearWiredTrigger();
+      }
+
+      const merged = mergeEmrAriaDescribedBy(
+        nextTarget.getAttribute('aria-describedby'),
+        tipId,
+      );
+      if (merged && nextTarget.getAttribute('aria-describedby') !== merged) {
+        nextTarget.setAttribute('aria-describedby', merged);
+      }
+      wiredRef.current = { target: nextTarget, id: tipId };
+    },
+    [clearWiredTrigger, hasContent, tipId],
+  );
+
+  const updatePlacement = useCallback(() => {
+    if (Platform.OS !== 'web') return;
+    const wrapEl = wrapRef.current as unknown as HTMLElement | null;
+    if (!wrapEl || typeof wrapEl.getBoundingClientRect !== 'function') return;
+
+    const measure = () => {
+      if (!mountedRef.current) return;
+      const target = wiredRef.current?.target ?? wrapEl;
+      const triggerRect = target.getBoundingClientRect();
+      const bubbleEl = bubbleRef.current as unknown as HTMLElement | null;
+      const bubbleRect =
+        bubbleEl && typeof bubbleEl.getBoundingClientRect === 'function'
+          ? bubbleEl.getBoundingClientRect()
+          : null;
+      const view = wrapEl.ownerDocument?.defaultView;
+      const result = computeEmrTooltipPlacement({
+        triggerRect,
+        viewportWidth: view?.innerWidth ?? 1280,
+        viewportHeight: view?.innerHeight ?? 800,
+        bubbleWidth: bubbleRect && bubbleRect.width > 0 ? bubbleRect.width : undefined,
+        bubbleHeight: bubbleRect && bubbleRect.height > 0 ? bubbleRect.height : undefined,
+      });
+      setPlacement(result.placement);
+      setOffsetX(result.offsetX);
+    };
+
+    measure();
+    cancelPlacementRaf();
+    const view = wrapEl.ownerDocument?.defaultView;
+    if (view?.requestAnimationFrame) {
+      placementRafRef.current = view.requestAnimationFrame(() => {
+        placementRafRef.current = null;
+        if (mountedRef.current && visibleRef.current) measure();
+      });
+    }
+  }, [cancelPlacementRaf]);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+      cancelTouchTimer();
+      cancelPlacementRaf();
+      clearWiredTrigger();
+    };
+  }, [cancelPlacementRaf, cancelTouchTimer, clearWiredTrigger]);
+
+  useEffect(() => {
+    if (disabled) {
+      dispatch({ type: 'disabled' });
+    }
+  }, [disabled, dispatch]);
+
+  useEffect(() => {
+    if (Platform.OS !== 'web') return;
+    syncTriggerAccessibility();
+  }, [hasContent, syncTriggerAccessibility, tipId, children]);
+
+  useEffect(() => {
+    if (Platform.OS !== 'web') return;
+    const bubbleEl = bubbleRef.current as unknown as HTMLElement | null;
+    if (bubbleEl) {
+      bubbleEl.hidden = !visible;
+    }
+    if (visible) {
+      updatePlacement();
+    }
+  }, [hasContent, updatePlacement, visible]);
 
   useEffect(() => {
     if (!visible || Platform.OS !== 'web') return;
     const g = globalThis as {
-      addEventListener?: (type: string, fn: (e: { key?: string }) => void) => void;
-      removeEventListener?: (type: string, fn: (e: { key?: string }) => void) => void;
+      addEventListener?: (
+        type: string,
+        fn: (e: { key?: string; target?: unknown; stopPropagation?: () => void }) => void,
+        options?: boolean | AddEventListenerOptions,
+      ) => void;
+      removeEventListener?: (
+        type: string,
+        fn: (e: { key?: string; target?: unknown; stopPropagation?: () => void }) => void,
+        options?: boolean | EventListenerOptions,
+      ) => void;
     };
-    const onKey = (e: { key?: string }) => {
-      if (e.key === 'Escape') setVisible(false);
+    const onKey = (e: { key?: string; stopPropagation?: () => void }) => {
+      if (e.key === 'Escape') {
+        e.stopPropagation?.();
+        dispatch({ type: 'escape' });
+      }
     };
-    g.addEventListener?.('keydown', onKey);
-    return () => g.removeEventListener?.('keydown', onKey);
-  }, [visible]);
+    const onPointerDown = (e: { target?: unknown }) => {
+      if (!tooltipState.touchOpen) return;
+      const wrapEl = wrapRef.current as unknown as HTMLElement | null;
+      if (wrapEl && typeof Node !== 'undefined' && e.target instanceof Node && wrapEl.contains(e.target)) {
+        return;
+      }
+      dispatch({ type: 'outsidePress' });
+    };
+    g.addEventListener?.('keydown', onKey, true);
+    g.addEventListener?.('pointerdown', onPointerDown);
+    return () => {
+      g.removeEventListener?.('keydown', onKey, true);
+      g.removeEventListener?.('pointerdown', onPointerDown);
+    };
+  }, [dispatch, tooltipState.touchOpen, visible]);
 
-  if (disabled || !content) {
-    return <>{children}</>;
+  const handleNativeLongPress = useCallback(() => {
+    if (!hasContent) return;
+    dispatch({ type: 'touchToggle' });
+  }, [dispatch, hasContent]);
+
+  const tooltipContextValue = useMemo(
+    () => ({
+      content: normalizedContent,
+      disabled: !hasContent,
+      onLongPress: handleNativeLongPress,
+    }),
+    [handleNativeLongPress, hasContent, normalizedContent],
+  );
+
+  if (Platform.OS !== 'web') {
+    let nativeChild: ReactNode = children;
+    if (hasContent && isValidElement(children)) {
+      interface TooltipNativeChildProps {
+        accessibilityLabel?: unknown;
+        accessibilityHint?: unknown;
+        ariaLabel?: unknown;
+        label?: unknown;
+        children?: unknown;
+        onLongPress?: unknown;
+      }
+      const childEl = children as ReactElement<TooltipNativeChildProps>;
+      const childProps = childEl.props;
+      const existingLabel =
+        typeof childProps.accessibilityLabel === 'string'
+          ? childProps.accessibilityLabel
+          : typeof childProps.ariaLabel === 'string'
+            ? childProps.ariaLabel
+            : typeof childProps.label === 'string'
+              ? childProps.label
+              : undefined;
+      const existingHint =
+        typeof childProps.accessibilityHint === 'string'
+          ? childProps.accessibilityHint
+          : undefined;
+      const hasReadableText = hasReadableNativeTextDescendant(childProps.children);
+      const nativeA11y = resolveEmrTooltipNativeAccessibility({
+        content: normalizedContent,
+        disabled: false,
+        existingLabel,
+        existingHint,
+        fallbackToLabel: !existingLabel && !hasReadableText,
+      });
+      const existingOnLongPress =
+        typeof childProps.onLongPress === 'function'
+          ? (childProps.onLongPress as (...args: unknown[]) => void)
+          : undefined;
+
+      // Apply native accessibilityHint / fallback label directly when wrapping RN primitives
+      // (while EmrButton/EmrIconButton also consume EmrTooltipContext inside ButtonSurface).
+      if (childEl.type === Pressable || childEl.type === View) {
+        nativeChild = cloneElement(childEl, {
+          ...(nativeA11y.accessibilityLabel !== undefined
+            ? { accessibilityLabel: nativeA11y.accessibilityLabel }
+            : {}),
+          ...(nativeA11y.accessibilityHint !== undefined
+            ? { accessibilityHint: nativeA11y.accessibilityHint }
+            : {}),
+          ...(childEl.type === Pressable
+            ? {
+                onLongPress: (...args: unknown[]) => {
+                  existingOnLongPress?.(...args);
+                  handleNativeLongPress();
+                },
+              }
+            : {}),
+        });
+      }
+    }
+
+    return (
+      <EmrTooltipContext.Provider value={tooltipContextValue}>
+        <View style={[styles.tooltipWrap, visible ? styles.tooltipWrapOpen : undefined]}>
+          {nativeChild}
+          {hasContent && visible ? (
+            <Pressable
+              onPress={() => dispatch({ type: 'outsidePress' })}
+              style={[
+                styles.tooltipBridge,
+                styles.tooltipBridgeTop,
+              ]}
+            >
+              <View
+                style={[
+                  styles.tooltipBubble,
+                  {
+                    backgroundColor: t.text,
+                    borderColor: t.border,
+                  },
+                ]}
+              >
+                <Text
+                  style={{
+                    color: t.surface,
+                    fontSize: t.textXs,
+                    fontFamily: fontFamily(t),
+                    fontWeight: fontWeight(t.weightMedium),
+                    lineHeight: Math.round(t.textXs * 1.4),
+                  }}
+                >
+                  {normalizedContent}
+                </Text>
+              </View>
+            </Pressable>
+          ) : null}
+        </View>
+      </EmrTooltipContext.Provider>
+    );
   }
 
-  const hoverHandlers =
-    Platform.OS === 'web'
-      ? {
-          onMouseEnter: () => setVisible(true),
-          onMouseLeave: () => setVisible(false),
-          onFocus: () => setVisible(true),
-          onBlur: () => setVisible(false),
-          'aria-describedby': visible ? tipId : undefined,
-        }
-      : null;
+  const webWrapperHandlers = {
+    onMouseEnter: () => {
+      if (!hasContent) return;
+      dispatch({ type: 'pointerEnter' });
+      updatePlacement();
+    },
+    onMouseLeave: () => {
+      dispatch({ type: 'pointerLeave' });
+    },
+    onFocus: (e: { target?: unknown }) => {
+      if (!hasContent) return;
+      const targetEl =
+        typeof HTMLElement !== 'undefined' && e.target instanceof HTMLElement
+          ? e.target
+          : null;
+      syncTriggerAccessibility(targetEl);
+      dispatch({ type: 'focusIn' });
+      updatePlacement();
+    },
+    onBlur: (e: { relatedTarget?: unknown }) => {
+      const wrapEl = wrapRef.current as unknown as HTMLElement | null;
+      if (
+        wrapEl &&
+        typeof Node !== 'undefined' &&
+        e.relatedTarget instanceof Node &&
+        wrapEl.contains(e.relatedTarget)
+      ) {
+        return;
+      }
+      dispatch({ type: 'focusOut' });
+    },
+    onKeyDown: (e: { key?: string; stopPropagation?: () => void }) => {
+      if (e.key === 'Escape' && visible) {
+        e.stopPropagation?.();
+        dispatch({ type: 'escape' });
+      }
+    },
+    onTouchStart: () => {
+      if (!hasContent) return;
+      cancelTouchTimer();
+      touchTimerRef.current = setTimeout(() => {
+        touchTimerRef.current = null;
+        dispatch({ type: 'touchToggle' });
+        updatePlacement();
+      }, EMR_TOOLTIP_TOUCH_LONG_PRESS_MS);
+    },
+    onTouchEnd: cancelTouchTimer,
+    onTouchCancel: cancelTouchTimer,
+    onTouchMove: cancelTouchTimer,
+  };
+
+  const webBubbleSizing = {
+    width: 'max-content',
+    maxWidth: 'min(260px, calc(100vw - 16px))',
+  } as unknown as ViewStyle;
 
   return (
     <View
-      {...(hoverHandlers as object)}
+      ref={wrapRef}
+      {...(webWrapperHandlers as object)}
       style={[styles.tooltipWrap, visible ? styles.tooltipWrapOpen : undefined]}
     >
       {children}
-      {visible ? (
+      {hasContent ? (
         <View
-          pointerEvents="none"
-          nativeID={tipId}
-          {...(webProps({ role: 'tooltip' }) as object)}
+          pointerEvents={visible ? 'auto' : 'none'}
           style={[
-            styles.tooltipBubble,
-            {
-              backgroundColor: t.text,
-              borderColor: t.border,
-            },
+            styles.tooltipBridge,
+            placement === 'bottom' ? styles.tooltipBridgeBottom : styles.tooltipBridgeTop,
+            { left: offsetX },
+            !visible && styles.tooltipHidden,
           ]}
         >
-          <Text
-            style={{
-              color: t.surface,
-              fontSize: t.textXs,
-              fontFamily: fontFamily(t),
-              fontWeight: fontWeight(t.weightMedium),
-            }}
+          <View
+            ref={bubbleRef}
+            nativeID={tipId}
+            {...(webProps({
+              role: 'tooltip',
+              dataSet: { placement },
+            }) as object)}
+            style={[
+              styles.tooltipBubble,
+              webBubbleSizing,
+              {
+                backgroundColor: t.text,
+                borderColor: t.border,
+              },
+              !visible && styles.tooltipHidden,
+            ]}
           >
-            {content}
-          </Text>
+            <Text
+              style={{
+                color: t.surface,
+                fontSize: t.textXs,
+                fontFamily: fontFamily(t),
+                fontWeight: fontWeight(t.weightMedium),
+                lineHeight: Math.round(t.textXs * 1.4),
+              }}
+            >
+              {normalizedContent}
+            </Text>
+          </View>
         </View>
       ) : null}
     </View>
@@ -469,11 +885,23 @@ const styles = StyleSheet.create({
   tooltipWrapOpen: {
     zIndex: 50,
   },
-  tooltipBubble: {
+  tooltipBridge: {
     position: 'absolute',
-    bottom: '100%',
     left: 0,
-    marginBottom: 6,
+    zIndex: 50,
+  },
+  tooltipBridgeTop: {
+    bottom: '100%',
+    paddingBottom: 6,
+  },
+  tooltipBridgeBottom: {
+    top: '100%',
+    paddingTop: 6,
+  },
+  tooltipHidden: {
+    display: 'none',
+  },
+  tooltipBubble: {
     maxWidth: 260,
     paddingHorizontal: 10,
     paddingVertical: 6,

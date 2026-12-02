@@ -26,25 +26,6 @@
   padding-block-start: 60px;
 }
 
-[data-emr-preview="emr-tooltip"] [role="tooltip"],
-[data-emr-preview="emr-tooltip"] emr-tooltip::part(tooltip) {
-  inset: auto auto calc(100% + 6px) 0;
-  transform: none;
-  width: max-content;
-  max-width: 210px;
-  box-sizing: border-box;
-  margin: 0;
-  padding: 5px 9px;
-  white-space: normal;
-  background: var(--emr-text);
-  color: var(--emr-surface);
-  font: var(--emr-weight-medium) var(--emr-text-xs)/1.4 var(--emr-font-family);
-}
-
-[data-emr-preview="emr-tooltip"] [role="tooltip"] > div {
-  font: inherit;
-}
-
 [data-emr-preview="emr-popover"] [role="dialog"],
 [data-emr-preview="emr-popover"] emr-popover::part(panel),
 :is([data-emr-preview="emr-select"], [data-emr-preview="emr-search-select"]) [role="listbox"],

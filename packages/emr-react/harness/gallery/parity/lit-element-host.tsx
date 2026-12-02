@@ -57,6 +57,7 @@ export function LitElementHost({ tag, props, attrs, events, slotHtml, inline = f
   const t = useEmrTheme();
   const containerRef = useRef<HTMLDivElement | null>(null);
   const elRef = useRef<HTMLElement | null>(null);
+  const lastSlotHtmlRef = useRef<string | undefined>(undefined);
   const eventsRef = useRef(events);
   eventsRef.current = events;
 
@@ -113,6 +114,7 @@ export function LitElementHost({ tag, props, attrs, events, slotHtml, inline = f
     if (slotHtml !== undefined) {
       el.innerHTML = slotHtml;
     }
+    lastSlotHtmlRef.current = slotHtml;
     if (attrs) {
       for (const [k, v] of Object.entries(attrs)) {
         if (v === undefined || v === false) el.removeAttribute(k);
@@ -140,8 +142,9 @@ export function LitElementHost({ tag, props, attrs, events, slotHtml, inline = f
   useEffect(() => {
     const el = elRef.current;
     if (!el) return;
-    if (slotHtml !== undefined && el.innerHTML !== slotHtml) {
+    if (slotHtml !== undefined && slotHtml !== lastSlotHtmlRef.current) {
       el.innerHTML = slotHtml;
+      lastSlotHtmlRef.current = slotHtml;
     }
     if (attrs) {
       for (const [k, v] of Object.entries(attrs)) {

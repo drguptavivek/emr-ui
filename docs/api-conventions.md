@@ -24,6 +24,10 @@ Give interactions stable names and typed payloads. An input change uses React an
 
 HTML form submission and browser hover apply to web. On Expo, activation uses native touch and accessibility and gives the host the action through `onPress`. Provide equivalent input and selection behavior through the native control. Scope browser-specific props in the API and usage examples.
 
+For supplementary tooltip text (`EmrTooltip` / `emr-tooltip`), the host or controller owns `content`, while each renderer binds the accessibility relationship directly onto the interactive trigger rather than an outer wrapper:
+- **React Web, Angular, and Lit**: attach `aria-describedby` onto the focused/focusable control (using a same-tree description target when crossing custom-element shadow boundaries in Lit), open on hover, keyboard focus, or touch long-press, persist while hovered, dismiss on `Escape`, and flip/clamp at viewport edges.
+- **Expo (iOS and Android)**: expose the tooltip text on the native trigger via `accessibilityHint` (falling back to `accessibilityLabel` when the trigger has no label of its own) and toggle the visual tooltip on native `onLongPress`, because hover and DOM `aria-describedby` do not exist on native mobile platforms.
+
 See [React Native platform-specific code](https://reactnative.dev/docs/platform-specific-code), [Expo web guidance](https://docs.expo.dev/workflow/web/), [Angular component selectors](https://angular.dev/guide/components/selectors), and [Lit component definition](https://lit.dev/docs/components/defining/).
 
 ## 1. Inputs

@@ -3,21 +3,30 @@ import { property, state } from 'lit/decorators.js';
 import { live } from 'lit/directives/live.js';
 import { resolveEmrIconButtonActionPreset, type EmrIconButtonAction } from '@drguptavivek/emr-controller';
 import {
+  EMR_TOOLTIP_FOCUSABLE_SELECTOR,
+  EMR_TOOLTIP_TOUCH_LONG_PRESS_MS,
   canClearEmrSegmentedControl,
   clearCheckboxGroupValue,
+  computeEmrTooltipPlacement,
   computeSelectAllState,
+  createInitialEmrTooltipState,
   formatCheckboxSelectionCount,
   formatEmrSegmentedBadge,
   groupOptions,
   isCheckboxOptionBlockedByMax,
   isCheckboxOptionLocked,
   isEmrSegmentedOptionDisabled,
+  isEmrTooltipOpen,
+  mergeEmrAriaDescribedBy,
   moveEmrSegmentedFocusIndex,
   normalizeCheckboxGroupVariant,
   normalizeEmrSegmentedOrientation,
   normalizeEmrSegmentedShape,
   normalizeEmrSegmentedSize,
   normalizeEmrSegmentedVariant,
+  normalizeEmrTooltipContent,
+  reduceEmrTooltipState,
+  removeEmrAriaDescribedBy,
   resolveEmrSegmentedSelectAction,
   resolveEmrSegmentedTabStopValue,
   resolveEmrSegmentedValidationState,
@@ -36,6 +45,8 @@ import {
   type EmrSegmentedSize,
   type EmrSegmentedVariant,
   type EmrTone,
+  type EmrTooltipEvent,
+  type EmrTooltipPlacement,
 } from '@drguptavivek/emr-controller';
 import { EmrLitElement, defineEmrElement, emrShadowStyles } from './foundations.js';
 import { renderEmrSvgIcon, type EmrLitIconName } from './icons.js';
@@ -764,19 +775,41 @@ const l1ExtraStyles = css`
   .tooltip-bubble {
     position: absolute;
     bottom: calc(100% + 6px);
-    left: 50%;
-    transform: translateX(-50%);
+    left: 0;
+    transform: translateX(var(--emr-tooltip-offset-x, 0px));
     z-index: 10000;
+    width: max-content;
+    max-width: min(260px, calc(100vw - 16px));
+    box-sizing: border-box;
     padding: 6px 10px;
-    border-radius: var(--emr-radius-sm);
+    border-radius: 6px;
     border: 1px solid var(--emr-border);
     background: var(--emr-text);
     color: var(--emr-surface);
     font-size: var(--emr-text-xs);
     font-weight: var(--emr-weight-medium);
-    white-space: nowrap;
-    pointer-events: none;
+    line-height: 1.4;
+    white-space: normal;
+    pointer-events: auto;
     box-shadow: var(--emr-shadow);
+  }
+  .tooltip-bubble[hidden] {
+    display: none;
+  }
+  .tooltip-bubble::before {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    top: 100%;
+    height: 8px;
+  }
+  .tooltip-bubble--below {
+    bottom: auto;
+    top: calc(100% + 6px);
+  }
+  .tooltip-bubble--below::before {
+    top: auto;
+    bottom: 100%;
   }
 
   .progress-track {
@@ -2194,6 +2227,31 @@ export class EmrPopoverElement extends EmrLitElement {
   }
 }
 
+const TOOLTIP_INTERNAL_DESC_SLOT = 'emr-internal-tooltip-description';
+
+function findDeepFocusableElement(root: Element): HTMLElement | null {
+  if (root instanceof HTMLElement && root.matches(EMR_TOOLTIP_FOCUSABLE_SELECTOR)) {
+    return root;
+  }
+  if (root.shadowRoot) {
+    const inner = root.shadowRoot.querySelector<HTMLElement>(EMR_TOOLTIP_FOCUSABLE_SELECTOR);
+    if (inner) return inner;
+    for (const child of Array.from(root.shadowRoot.children)) {
+      const nested = findDeepFocusableElement(child);
+      if (nested) return nested;
+    }
+  }
+  if (typeof root.querySelector === 'function') {
+    const direct = root.querySelector<HTMLElement>(EMR_TOOLTIP_FOCUSABLE_SELECTOR);
+    if (direct) return direct;
+  }
+  for (const child of Array.from(root.children)) {
+    const nested = findDeepFocusableElement(child);
+    if (nested) return nested;
+  }
+  return null;
+}
+
 /** 11. EmrTooltipElement (`emr-tooltip`) */
 export class EmrTooltipElement extends EmrLitElement {
   static override styles = [emrShadowStyles, l1ExtraStyles];
@@ -2204,33 +2262,330 @@ export class EmrTooltipElement extends EmrLitElement {
   @property({ type: String }) controlId = '';
   @property({ type: Boolean }) disabled = false;
 
-  @state() private active = false;
+  @state() private tooltipState = createInitialEmrTooltipState();
+  @state() private placement: EmrTooltipPlacement = 'top';
+  @state() private offsetX = 0;
+
+  private wiredTarget: HTMLElement | null = null;
+  private wiredDescId: string | null = null;
+  private wiredDescNode: HTMLSpanElement | null = null;
+  private touchTimer: ReturnType<typeof setTimeout> | null = null;
+  private placementRafId: number | null = null;
+  private documentListenersAttached = false;
+  private keydownListenerTarget: EventTarget | null = null;
+
+  private get resolvedId(): string {
+    return this.controlId || this.fallbackId;
+  }
+
+  private get normalizedContent(): string {
+    return normalizeEmrTooltipContent(this.content);
+  }
+
+  private get hasContent(): boolean {
+    return !this.disabled && this.normalizedContent.length > 0;
+  }
+
+  private get visible(): boolean {
+    return isEmrTooltipOpen(this.tooltipState, this.content, this.disabled);
+  }
+
+  override connectedCallback(): void {
+    super.connectedCallback();
+    if (this.hasUpdated) {
+      this.syncTriggerAccessibility();
+    }
+  }
+
+  override disconnectedCallback(): void {
+    super.disconnectedCallback();
+    this.cancelTouchTimer();
+    this.cancelPlacementRaf();
+    this.detachDocumentListeners();
+    this.clearWiredTrigger();
+  }
+
+  protected override willUpdate(changed: PropertyValues): void {
+    super.willUpdate(changed);
+    if (changed.has('disabled') && this.disabled) {
+      this.tooltipState = reduceEmrTooltipState(this.tooltipState, { type: 'disabled' });
+    }
+  }
+
+  protected override updated(changed: PropertyValues): void {
+    super.updated(changed);
+    this.syncTriggerAccessibility();
+    if (this.visible) {
+      this.attachDocumentListeners();
+    } else {
+      this.detachDocumentListeners();
+    }
+  }
+
+  private dispatchState(event: EmrTooltipEvent): void {
+    this.tooltipState = reduceEmrTooltipState(this.tooltipState, event);
+  }
+
+  private readonly onDocumentKeyDown = (event: Event): void => {
+    const keyEvent = event as KeyboardEvent;
+    if (keyEvent.key === 'Escape' && this.visible) {
+      keyEvent.stopPropagation();
+      this.dispatchState({ type: 'escape' });
+    }
+  };
+
+  private readonly onDocumentPointerDown = (event: PointerEvent): void => {
+    if (!this.tooltipState.touchOpen) return;
+    if (event.composedPath().includes(this)) return;
+    this.dispatchState({ type: 'outsidePress' });
+  };
+
+  private attachDocumentListeners(): void {
+    if (this.documentListenersAttached || typeof document === 'undefined') return;
+    const keyTarget: EventTarget = this.ownerDocument?.defaultView ?? document;
+    keyTarget.addEventListener('keydown', this.onDocumentKeyDown, true);
+    document.addEventListener('pointerdown', this.onDocumentPointerDown);
+    this.keydownListenerTarget = keyTarget;
+    this.documentListenersAttached = true;
+  }
+
+  private detachDocumentListeners(): void {
+    if (!this.documentListenersAttached || typeof document === 'undefined') return;
+    (this.keydownListenerTarget ?? this.ownerDocument?.defaultView ?? document).removeEventListener(
+      'keydown',
+      this.onDocumentKeyDown,
+      true,
+    );
+    document.removeEventListener('pointerdown', this.onDocumentPointerDown);
+    this.keydownListenerTarget = null;
+    this.documentListenersAttached = false;
+  }
+
+  private cancelTouchTimer(): void {
+    if (this.touchTimer !== null) {
+      clearTimeout(this.touchTimer);
+      this.touchTimer = null;
+    }
+  }
+
+  private cancelPlacementRaf(): void {
+    if (this.placementRafId !== null) {
+      this.ownerDocument?.defaultView?.cancelAnimationFrame?.(this.placementRafId);
+      this.placementRafId = null;
+    }
+  }
+
+  private onPointerEnter(): void {
+    if (this.disabled) return;
+    this.dispatchState({ type: 'pointerEnter' });
+    this.updatePlacement();
+  }
+
+  private onPointerLeave(): void {
+    this.dispatchState({ type: 'pointerLeave' });
+  }
+
+  private onFocusIn(event: FocusEvent): void {
+    if (this.disabled) return;
+    const focused = this.resolveFocusedTarget(event);
+    this.syncTriggerAccessibility(focused);
+    this.dispatchState({ type: 'focusIn' });
+    this.updatePlacement();
+  }
+
+  private onFocusOut(event: FocusEvent): void {
+    const next = event.relatedTarget;
+    if (next instanceof Node && (this.contains(next) || this.shadowRoot?.contains(next))) {
+      return;
+    }
+    this.dispatchState({ type: 'focusOut' });
+  }
+
+  private onTouchStart(): void {
+    if (this.disabled) return;
+    this.cancelTouchTimer();
+    this.touchTimer = setTimeout(() => {
+      this.touchTimer = null;
+      this.dispatchState({ type: 'touchToggle' });
+      this.updatePlacement();
+    }, EMR_TOOLTIP_TOUCH_LONG_PRESS_MS);
+  }
+
+  private onKeyDown(event: KeyboardEvent): void {
+    if (event.key === 'Escape' && this.visible) {
+      event.stopPropagation();
+      this.dispatchState({ type: 'escape' });
+    }
+  }
+
+  private onSlotChange(): void {
+    this.syncTriggerAccessibility();
+  }
+
+  private resolveFocusedTarget(event: FocusEvent): HTMLElement | null {
+    const path = typeof event.composedPath === 'function' ? event.composedPath() : [event.target];
+    for (const node of path) {
+      if (node === this || node === this.shadowRoot) break;
+      if (node instanceof HTMLElement && !this.shadowRoot?.contains(node)) {
+        return node;
+      }
+    }
+    return null;
+  }
+
+  private findSlottedFocusableTarget(): HTMLElement | null {
+    const slot = this.shadowRoot?.querySelector<HTMLSlotElement>('slot:not([name])');
+    const assigned = slot ? slot.assignedElements({ flatten: true }) : Array.from(this.children);
+    let pendingShadowHost: { updateComplete?: Promise<unknown> } | null = null;
+
+    for (const el of assigned) {
+      if (el.getAttribute('slot') === TOOLTIP_INTERNAL_DESC_SLOT) continue;
+      const found = findDeepFocusableElement(el);
+      if (found) return found;
+      if (el.shadowRoot && 'updateComplete' in el) {
+        pendingShadowHost = el as unknown as { updateComplete?: Promise<unknown> };
+      }
+    }
+
+    if (pendingShadowHost?.updateComplete) {
+      void Promise.resolve(pendingShadowHost.updateComplete).then(() => {
+        if (this.isConnected) this.syncTriggerAccessibility();
+      });
+    }
+    return null;
+  }
+
+  private syncTriggerAccessibility(preferred?: HTMLElement | null): void {
+    if (!this.hasContent) {
+      this.clearWiredTrigger();
+      return;
+    }
+
+    const nextTarget =
+      preferred && !this.shadowRoot?.contains(preferred)
+        ? preferred
+        : this.wiredTarget && this.wiredTarget.isConnected
+          ? this.wiredTarget
+          : this.findSlottedFocusableTarget();
+
+    if (!nextTarget) {
+      this.clearWiredTrigger();
+      return;
+    }
+
+    const descId = `${this.resolvedId}-desc`;
+    const targetRoot = nextTarget.getRootNode();
+    const isShadowTarget = typeof ShadowRoot !== 'undefined' && targetRoot instanceof ShadowRoot;
+
+    if (
+      this.wiredTarget &&
+      (this.wiredTarget !== nextTarget || this.wiredDescId !== descId)
+    ) {
+      this.clearWiredTrigger();
+    }
+
+    let descNode = this.wiredDescNode;
+    const expectedParent: Node = isShadowTarget ? targetRoot : this;
+    if (!descNode || descNode.parentNode !== expectedParent || descNode.id !== descId) {
+      descNode?.remove();
+      descNode = this.ownerDocument.createElement('span');
+      descNode.id = descId;
+      descNode.hidden = true;
+      descNode.setAttribute('data-emr-tooltip-desc', this.resolvedId);
+      if (!isShadowTarget) {
+        descNode.setAttribute('slot', TOOLTIP_INTERNAL_DESC_SLOT);
+      }
+      expectedParent.appendChild(descNode);
+    }
+
+    if (descNode.textContent !== this.normalizedContent) {
+      descNode.textContent = this.normalizedContent;
+    }
+
+    const merged = mergeEmrAriaDescribedBy(nextTarget.getAttribute('aria-describedby'), descId);
+    if (merged && nextTarget.getAttribute('aria-describedby') !== merged) {
+      nextTarget.setAttribute('aria-describedby', merged);
+    }
+
+    this.wiredTarget = nextTarget;
+    this.wiredDescId = descId;
+    this.wiredDescNode = descNode;
+  }
+
+  private clearWiredTrigger(): void {
+    if (this.wiredTarget && this.wiredDescId) {
+      const next = removeEmrAriaDescribedBy(
+        this.wiredTarget.getAttribute('aria-describedby'),
+        this.wiredDescId,
+      );
+      if (next) this.wiredTarget.setAttribute('aria-describedby', next);
+      else this.wiredTarget.removeAttribute('aria-describedby');
+    }
+    this.wiredDescNode?.remove();
+    this.wiredTarget = null;
+    this.wiredDescId = null;
+    this.wiredDescNode = null;
+  }
+
+  private updatePlacement(): void {
+    const measure = () => {
+      const target = this.wiredTarget ?? this.shadowRoot?.querySelector<HTMLElement>('.tooltip-root') ?? this;
+      if (typeof target.getBoundingClientRect !== 'function') return;
+      const triggerRect = target.getBoundingClientRect();
+      const bubble = this.shadowRoot?.querySelector<HTMLElement>('.tooltip-bubble');
+      const bubbleRect = bubble && !bubble.hidden ? bubble.getBoundingClientRect() : null;
+      const view = this.ownerDocument?.defaultView;
+      const result = computeEmrTooltipPlacement({
+        triggerRect,
+        viewportWidth: view?.innerWidth ?? 1280,
+        viewportHeight: view?.innerHeight ?? 800,
+        bubbleWidth: bubbleRect && bubbleRect.width > 0 ? bubbleRect.width : undefined,
+        bubbleHeight: bubbleRect && bubbleRect.height > 0 ? bubbleRect.height : undefined,
+      });
+      if (this.placement !== result.placement) this.placement = result.placement;
+      if (this.offsetX !== result.offsetX) this.offsetX = result.offsetX;
+    };
+    measure();
+    this.cancelPlacementRaf();
+    const view = this.ownerDocument?.defaultView;
+    if (view?.requestAnimationFrame) {
+      this.placementRafId = view.requestAnimationFrame(() => {
+        this.placementRafId = null;
+        if (this.isConnected && this.visible) measure();
+      });
+    }
+  }
 
   override render() {
-    const id = this.controlId || this.fallbackId;
-    const visible = this.active && !this.disabled && !!this.content;
+    const id = this.resolvedId;
+    const text = this.normalizedContent;
+    const visible = this.visible;
 
     return html`<span
       class="tooltip-root"
-      aria-describedby=${visible ? id : nothing}
-      @mouseenter=${() => {
-        if (!this.disabled) this.active = true;
-      }}
-      @mouseleave=${() => {
-        this.active = false;
-      }}
-      @focusin=${() => {
-        if (!this.disabled) this.active = true;
-      }}
-      @focusout=${() => {
-        this.active = false;
-      }}
-      @keydown=${(e: KeyboardEvent) => {
-        if (e.key === 'Escape') this.active = false;
-      }}
+      @mouseenter=${this.onPointerEnter}
+      @mouseleave=${this.onPointerLeave}
+      @focusin=${this.onFocusIn}
+      @focusout=${this.onFocusOut}
+      @touchstart=${this.onTouchStart}
+      @touchend=${this.cancelTouchTimer}
+      @touchcancel=${this.cancelTouchTimer}
+      @touchmove=${this.cancelTouchTimer}
+      @keydown=${this.onKeyDown}
     >
-      <slot></slot>
-      ${visible ? html`<span id=${id} role="tooltip" part="tooltip" class="tooltip-bubble">${this.content}</span>` : nothing}
+      <slot @slotchange=${this.onSlotChange}></slot>
+      <slot name=${TOOLTIP_INTERNAL_DESC_SLOT} hidden></slot>
+      ${this.hasContent
+        ? html`<span
+            id=${id}
+            role="tooltip"
+            part="tooltip"
+            data-placement=${this.placement}
+            class=${`tooltip-bubble${this.placement === 'bottom' ? ' tooltip-bubble--below' : ''}`}
+            style=${`--emr-tooltip-offset-x:${this.offsetX}px`}
+            ?hidden=${!visible}
+          >${text}</span>`
+        : nothing}
     </span>`;
   }
 }
