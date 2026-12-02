@@ -2,6 +2,8 @@
 
 import type { ClinicalFieldValue, ClinicalQuantityValue } from '@drguptavivek/emr-controller';
 import {
+  canStepNumberInput,
+  formatNumberInputText,
   formatTextInputCount,
   formatTimeDisplay,
   isDateTimeOutOfBounds,
@@ -9,16 +11,20 @@ import {
   joinDateTimeParts,
   localDateTimeToUtcIso,
   parseTimeText as parseControllerTimeText,
+  resolveNumberInputEdit,
   resolveQuantityStep,
   resolveTextInputEdit,
   resolveTimePlaceholder,
   sanitizeTimeText as sanitizeControllerTimeText,
   splitDateTimeParts,
+  stepNumberInputValue,
   stepQuantityValue,
   toLocalDateTimeInputValue,
 } from '@drguptavivek/emr-controller';
 
 export {
+  canStepNumberInput,
+  formatNumberInputText,
   formatTextInputCount,
   formatTimeDisplay,
   isDateTimeOutOfBounds,
@@ -26,11 +32,13 @@ export {
   joinDateTimeParts,
   localDateTimeToUtcIso,
   parseControllerTimeText,
+  resolveNumberInputEdit,
   resolveQuantityStep,
   resolveTextInputEdit,
   resolveTimePlaceholder,
   sanitizeControllerTimeText,
   splitDateTimeParts,
+  stepNumberInputValue,
   stepQuantityValue,
   toLocalDateTimeInputValue,
 };

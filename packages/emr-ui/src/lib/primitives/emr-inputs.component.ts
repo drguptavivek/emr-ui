@@ -57,13 +57,17 @@ import {
   parseQuantityDraft,
   parseTimeText,
   parseUiIsoParts,
+  resolveNumberInputEdit,
   resolveQuantityStep,
   resolveTimePlaceholder,
   sanitizeDateDisplayText,
   sanitizeQuantityText,
   sanitizeTimeText,
   splitDateTimeParts,
+  stepNumberInputValue,
   stepNumberValue,
+  canStepNumberInput,
+  formatNumberInputText,
   stepUiCalendarMonth,
   toDateBoundDomValue,
   toDateInputDomValue,
@@ -332,7 +336,7 @@ export class EmrTextInputComponent extends EmrSignalFieldBase {
             <button
               type="button"
               class="emr-input-affix__btn emr-input-affix__btn--leading"
-              [disabled]="disabled() || readOnly() || !canDecrement()"
+              [disabled]="!canDecrement()"
               [attr.aria-label]="'Decrease ' + (label() || 'value')"
               (click)="stepBy(-1)"
             >
@@ -341,11 +345,8 @@ export class EmrTextInputComponent extends EmrSignalFieldBase {
             <input
               class="emr-input-affix__field emr-input-affix__field--centered emr-number-input__control"
               [id]="resolvedId()"
-              type="number"
+              type="text"
               [attr.inputmode]="mode() === 'integer' ? 'numeric' : 'decimal'"
-              [attr.step]="effectiveStep()"
-              [attr.min]="min() ?? null"
-              [attr.max]="max() ?? null"
               [value]="domValue()"
               [placeholder]="placeholder()"
               [required]="required()"
@@ -354,14 +355,14 @@ export class EmrTextInputComponent extends EmrSignalFieldBase {
               [attr.aria-label]="labelHidden() ? (label() || null) : null"
               [attr.aria-invalid]="!!error() || null"
               [attr.aria-describedby]="describedBy()"
-              (wheel)="onWheel($event)"
+              (keydown)="onKeydown($event)"
               (input)="onInput($event)"
               (blur)="onBlur($event)"
             />
             <button
               type="button"
               class="emr-input-affix__btn"
-              [disabled]="disabled() || readOnly() || !canIncrement()"
+              [disabled]="!canIncrement()"
               [attr.aria-label]="'Increase ' + (label() || 'value')"
               (click)="stepBy(1)"
             >
@@ -373,16 +374,14 @@ export class EmrTextInputComponent extends EmrSignalFieldBase {
           }
         </div>
       } @else {
+        <div class="emr-number-stepper-row" [style.width]="'fit-content'">
         <input
           class="emr-control emr-number-input__control"
           [style.width]="inputWidth()"
           [style.max-width]="'100%'"
           [id]="resolvedId()"
-          type="number"
+          type="text"
           [attr.inputmode]="mode() === 'integer' ? 'numeric' : 'decimal'"
-          [attr.step]="effectiveStep()"
-          [attr.min]="min() ?? null"
-          [attr.max]="max() ?? null"
           [value]="domValue()"
           [placeholder]="placeholder()"
           [required]="required()"
@@ -391,10 +390,14 @@ export class EmrTextInputComponent extends EmrSignalFieldBase {
           [attr.aria-label]="labelHidden() ? (label() || null) : null"
           [attr.aria-invalid]="!!error() || null"
           [attr.aria-describedby]="describedBy()"
-          (wheel)="onWheel($event)"
+          (keydown)="onKeydown($event)"
           (input)="onInput($event)"
           (blur)="onBlur($event)"
         />
+          @if (unit()) {
+            <span class="emr-number-stepper-row__unit" aria-hidden="true">{{ unit() }}</span>
+          }
+        </div>
       }
       @if (!labelHidden() && hint()) {
         <span class="emr-field__hint" [id]="resolvedId() + '-hint'">{{ hint() }}</span>
@@ -411,7 +414,7 @@ export class EmrNumberInputComponent extends EmrSignalFieldBase {
   readonly value = input<number | null>(null);
   readonly min = input<number>();
   readonly max = input<number>();
-  readonly step = input(0.01);
+  readonly step = input(1, { transform: (value: number | undefined) => value ?? 1 });
   readonly inputChars = input(5);
   readonly showSteppers = input(false, { transform: booleanAttribute });
   readonly unit = input('');
@@ -425,65 +428,54 @@ export class EmrNumberInputComponent extends EmrSignalFieldBase {
   protected readonly inputWidth = computed(() => `calc(${this.resolvedInputChars()}ch + 26px)`);
   protected readonly stepperWidth = computed(() => `calc(${this.resolvedInputChars()}ch + 114px)`);
 
-  protected readonly effectiveStep = computed(() =>
-    this.mode() === 'integer' ? Math.max(1, Math.round(this.step() >= 1 ? this.step() : 1)) : this.step(),
+  protected readonly domValue = computed(() => formatNumberInputText(this.value()));
+
+  private readonly stepParams = computed(() => ({
+    mode: this.mode(),
+    min: this.min(),
+    max: this.max(),
+    step: this.step(),
+    current: this.value(),
+  }));
+
+  private readonly locked = computed(() => this.disabled() || this.readOnly());
+
+  protected readonly canDecrement = computed(() =>
+    canStepNumberInput({ ...this.stepParams(), locked: this.locked(), direction: -1 }),
   );
 
-  protected readonly domValue = computed(() => {
-    const v = this.value();
-    return v === null || v === undefined || Number.isNaN(v) ? '' : String(v);
-  });
+  protected readonly canIncrement = computed(() =>
+    canStepNumberInput({ ...this.stepParams(), locked: this.locked(), direction: 1 }),
+  );
 
-  protected readonly canDecrement = computed(() => {
-    const min = this.min();
-    const cur = this.value();
-    if (min === undefined || cur === null || cur === undefined) return true;
-    return cur - this.effectiveStep() >= min - 1e-9;
-  });
-
-  protected readonly canIncrement = computed(() => {
-    const max = this.max();
-    const cur = this.value();
-    if (max === undefined || cur === null || cur === undefined) return true;
-    return cur + this.effectiveStep() <= max + 1e-9;
-  });
-
-  protected onWheel(event: WheelEvent): void {
-    (event.currentTarget as HTMLInputElement).blur();
+  protected onKeydown(event: KeyboardEvent): void {
+    if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
+    event.preventDefault();
+    this.stepBy(event.key === 'ArrowUp' ? 1 : -1, event.target as HTMLInputElement);
   }
 
-  protected stepBy(direction: -1 | 1): void {
-    if (this.disabled() || this.readOnly()) return;
-    const next = stepNumberValue(this.value(), direction, {
-      step: this.effectiveStep(),
-      min: this.min(),
-      max: this.max(),
-      mode: this.mode(),
-    });
-    this.valueChange.emit(next);
+  protected stepBy(direction: -1 | 1, field?: HTMLInputElement): void {
+    if (this.locked()) return;
+    if (field) this.scheduleDomSync(field, () => this.domValue(), () => this.value());
+    this.valueChange.emit(stepNumberInputValue({ ...this.stepParams(), direction }));
   }
 
+  /** Shared draft/commit policy: only a complete in-range number (or empty) is emitted; the rest stays a draft until blur. */
   protected onInput(event: Event): void {
     const target = event.target as HTMLInputElement;
-    if (this.readOnly() || this.disabled()) {
-      this.syncElementNow(target, this.domValue());
+    const edit = resolveNumberInputEdit({
+      ...this.stepParams(),
+      locked: this.locked(),
+      accepted: this.value(),
+      proposed: target.value,
+    });
+    if (edit.kind === 'locked') {
+      this.syncElementNow(target, edit.restore);
       return;
     }
-    if (target.validity?.badInput) return;
-    const raw = target.value.trim();
-    if (raw === '') {
-      this.scheduleDomSync(target, () => this.domValue(), () => this.value());
-      this.valueChange.emit(null);
-      return;
-    }
-    const parsed = Number(raw);
-    if (!Number.isFinite(parsed)) {
-      this.syncElementNow(target, this.domValue());
-      return;
-    }
-    const normalized = this.mode() === 'integer' ? Math.trunc(parsed) : parsed;
+    if (edit.kind === 'draft') return;
     this.scheduleDomSync(target, () => this.domValue(), () => this.value());
-    this.valueChange.emit(normalized);
+    this.valueChange.emit(edit.next);
   }
 
   protected onBlur(event: Event): void {

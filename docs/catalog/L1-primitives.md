@@ -130,7 +130,7 @@ interface EmrTextInputProps {
 
 **Need** — Numeric clinical readings (IOP, refractive power, counts) need integer vs. decimal input mode, min/max/step guidance, and a nullable value so "not yet entered" is distinguishable from zero.
 
-**Purpose** — Renders a `type="number"` control with `inputmode`/`step` derived from `mode`. It performs no clinical range validation (min/max are advisory HTML attributes only, not enforced business rules) and no unit conversion.
+**Purpose** — Renders a text control with `inputmode` derived from `mode`, one shared draft/commit policy and the same behaviour in Angular, React and Lit. Typing emits only a complete number inside `min`/`max` (or `null` when emptied); half-typed (`-`, `1.`), non-numeric, fractional-in-integer-mode and out-of-range text stays a draft on screen, is never emitted and snaps back to the accepted value on blur. A comma is read as the decimal point. Buttons, ArrowUp/ArrowDown and the wheel-free control take one `step` (default `1`, whole numbers in `integer` mode), start from `0` when empty, round without float drift (a fractional value in `integer` mode moves to the adjacent whole number) and clamp into `min`/`max`; a button is disabled at its bound. `readOnly`/`disabled` never emit and restore the accepted value. `unit` shows beside the control with or without steppers. No clinical range rules and no unit conversion: the host owns those.
 
 **Width and steppers** — The text entry is sized for five characters by default. Set `inputChars` to show more characters. Longer values remain editable. Enable the EMR increment and decrement buttons with `showSteppers`; the default is a plain numeric entry.
 
@@ -141,7 +141,7 @@ interface EmrNumberInputProps extends EmrFieldProps {
   value: number | null;        // default null
   min?: number;
   max?: number;
-  step: number; // default 0.01
+  step: number; // default 1
 }
 // @Output() valueChange: EventEmitter<number | null>
 // @Output() blurred: EventEmitter<void>
@@ -151,10 +151,10 @@ interface EmrNumberInputProps extends EmrFieldProps {
 
 | name | type | default | notes |
 |---|---|---|---|
-| mode | `'integer' \| 'decimal'` | `'decimal'` | integer forces `step=1` and `inputmode="numeric"` |
+| mode | `'integer' \| 'decimal'` | `'decimal'` | integer rounds `step` to a whole number (min 1) and uses `inputmode="numeric"` |
 | value | `number \| null` | `null` | empty native value emits `null`, not `0` or `NaN` |
-| min / max | `number \| undefined` | `undefined` | forwarded as HTML `min`/`max` only |
-| step | `number` | `0.01` | ignored when `mode === 'integer'` |
+| min / max | `number \| undefined` | `undefined` | typed values outside the range are drafts and never emitted; steps clamp to them |
+| step | `number` | `1` | integer mode rounds it to a whole number |
 | valueChange (output) | `EventEmitter<number \| null>` | — | |
 | blurred (output) | `EventEmitter<void>` | — | |
 
@@ -163,7 +163,7 @@ interface EmrNumberInputProps extends EmrFieldProps {
 <emr-number-input inputId="demo-iop" label="Intraocular pressure" [value]="18" mode="decimal" [step]="0.1" hint="mmHg" />
 ```
 
-**Depends on** — L0 tokens only
+**Depends on** — L0 tokens only; shared mechanics `resolveNumberInputEdit`, `stepNumberInputValue`, `canStepNumberInput` (controller, mirrored in `emr-inputs.logic.ts`)
 **Used by** — not consumed internally
 
 ---

@@ -246,6 +246,22 @@ function buttonLabel({ count, pressed }: { count: number; pressed: boolean | nul
   return pressed === null ? `Confirm action (${count})` : 'Confirm action';
 }
 
+type NumberInputState = {
+  value: number | null;
+  inputChars: number;
+  showSteppers: boolean;
+  mode: 'decimal' | 'integer';
+  /** 'default' leaves `step` unset so every renderer falls back to its inherited default. */
+  step: 'default' | '0.01' | '0.25';
+  range: 'none' | '-3 to 0';
+  unit: '' | 'D';
+  readOnly: boolean;
+  disabled: boolean;
+};
+const numberStepOf = (state: NumberInputState): number | undefined => (state.step === 'default' ? undefined : Number(state.step));
+const numberRangeOf = (state: NumberInputState): [number | undefined, number | undefined] =>
+  state.range === 'none' ? [undefined, undefined] : [-3, 0];
+
 export const PARITY_ENTRIES_L1_L2: readonly ParityEntry[] = [
   // ---- L1 (27) ---------------------------------------------------------------------------
   defineParityEntry<{
@@ -365,18 +381,24 @@ export const PARITY_ENTRIES_L1_L2: readonly ParityEntry[] = [
     ),
   }),
 
-  defineParityEntry<{ value: number | null; inputChars: number; showSteppers: boolean }>({
+  defineParityEntry<NumberInputState>({
     selector: 'emr-number-input',
-    createInitialState: () => ({ value: -1.75, inputChars: 5, showSteppers: false }),
+    createInitialState: () => ({ value: -1.75, inputChars: 5, showSteppers: false, mode: 'decimal', step: 'default', range: 'none', unit: '', readOnly: false, disabled: false }),
     renderReact: ({ state, readOnly, update }) => (
       <EmrNumberInput
         controlId="parity-num-react"
         label="Value"
         inputChars={state.inputChars}
         showSteppers={state.showSteppers}
-        readOnly={readOnly}
+        mode={state.mode}
+        step={numberStepOf(state)}
+        min={numberRangeOf(state)[0]}
+        max={numberRangeOf(state)[1]}
+        unit={state.unit || undefined}
+        readOnly={readOnly || state.readOnly}
+        disabled={state.disabled}
         value={state.value}
-        onValueChange={(v) => update('react', 'onValueChange', v, () => ({ value: v, inputChars: state.inputChars, showSteppers: state.showSteppers }))}
+        onValueChange={(v) => update('react', 'onValueChange', v, () => ({ ...state, value: v }))}
       />
     ),
     renderLit: ({ state, readOnly, update }) => (
@@ -387,11 +409,17 @@ export const PARITY_ENTRIES_L1_L2: readonly ParityEntry[] = [
           label: 'Value',
           inputChars: state.inputChars,
           showSteppers: state.showSteppers,
-          readOnly,
+          mode: state.mode,
+          step: numberStepOf(state),
+          min: numberRangeOf(state)[0],
+          max: numberRangeOf(state)[1],
+          unit: state.unit,
+          readOnly: readOnly || state.readOnly,
+          disabled: state.disabled,
           value: state.value,
         }}
         events={{
-          valueChange: (v) => update('lit', 'valueChange', v, () => ({ value: (v as number | null) ?? null, inputChars: state.inputChars, showSteppers: state.showSteppers })),
+          valueChange: (v) => update('lit', 'valueChange', v, () => ({ ...state, value: (v as number | null) ?? null })),
         }}
       />
     ),

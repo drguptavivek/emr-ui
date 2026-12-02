@@ -455,6 +455,13 @@ const PREVIEW_THEME_VARIABLES = [
           label="Value"
           [inputChars]="numInputChars()"
           [showSteppers]="numShowSteppers()"
+          [mode]="numMode()"
+          [min]="numRange()[0]"
+          [max]="numRange()[1]"
+          [step]="numStep()"
+          [unit]="numUnit()"
+          [readOnly]="numReadOnly() || readOnly()"
+          [disabled]="numDisabled()"
           [value]="numVal()"
           (valueChange)="numVal.set($event); emitState({ value: $event })"
         />
@@ -2002,6 +2009,12 @@ export class PreviewAppComponent implements OnInit, OnDestroy {
   readonly numVal = signal<number | null>(-1.75);
   readonly numInputChars = signal(5);
   readonly numShowSteppers = signal(false);
+  readonly numMode = signal<'decimal' | 'integer'>('decimal');
+  readonly numStep = signal<number | undefined>(undefined);
+  readonly numRange = signal<readonly [number | undefined, number | undefined]>([undefined, undefined]);
+  readonly numUnit = signal('');
+  readonly numReadOnly = signal(false);
+  readonly numDisabled = signal(false);
   readonly dateVal = signal('2026-10-14');
   readonly selectVal = signal<EmrSelectValue>('STAT');
   readonly selectMultiple = signal(false);
@@ -6759,6 +6772,12 @@ export class PreviewAppComponent implements OnInit, OnDestroy {
       this.numVal.set(val);
       if (typeof s['inputChars'] === 'number') this.numInputChars.set(s['inputChars']);
       if (typeof s['showSteppers'] === 'boolean') this.numShowSteppers.set(s['showSteppers']);
+      if (s['mode'] === 'decimal' || s['mode'] === 'integer') this.numMode.set(s['mode']);
+      if (typeof s['step'] === 'string') this.numStep.set(s['step'] === 'default' ? undefined : Number(s['step']));
+      if (typeof s['range'] === 'string') this.numRange.set(s['range'] === 'none' ? [undefined, undefined] : [-3, 0]);
+      if (typeof s['unit'] === 'string') this.numUnit.set(s['unit']);
+      if (typeof s['readOnly'] === 'boolean') this.numReadOnly.set(s['readOnly']);
+      if (typeof s['disabled'] === 'boolean') this.numDisabled.set(s['disabled']);
     } else if (sel === 'emr-quantity-input') {
       if ('value' in s) this.qtyVal.set((s['value'] as number | null) ?? null);
       if ('unit' in s) this.qtyUnit.set((s['unit'] as string | null) ?? null);

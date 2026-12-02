@@ -310,7 +310,7 @@ export const EMR_COMPONENT_API: Readonly<Record<string, ComponentApiDoc>> = {
         "name": "step",
         "type": "unknown",
         "required": false,
-        "defaultValue": "0.01"
+        "defaultValue": "1"
       },
       {
         "name": "inputChars",

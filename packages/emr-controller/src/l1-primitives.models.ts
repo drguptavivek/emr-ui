@@ -3109,6 +3109,105 @@ export function stepQuantityValue(options: {
 }
 
 // ─────────────────────────────────────────────────────────────
+// Number Input policy (shared by React, Lit; mirrored in emr-ui `emr-inputs.logic.ts`)
+// Accepted value = the host's number. Draft = the text on screen while editing. Commit = a draft that is a
+// complete in-range number (or empty), emitted once; anything else stays a draft and is never emitted.
+// ─────────────────────────────────────────────────────────────
+
+export type EmrNumberInputEditKind = 'locked' | 'draft' | 'commit';
+
+/** `commit` carries `next` (null = cleared). `locked` and `draft` never emit; `restore` is what the control shows if the host keeps its value. */
+export interface EmrNumberInputEdit {
+  readonly kind: EmrNumberInputEditKind;
+  readonly next: number | null;
+  readonly restore: string;
+}
+
+export interface EmrNumberInputBounds {
+  readonly mode?: EmrQuantityNumericMode;
+  readonly min?: number;
+  readonly max?: number;
+}
+
+const finiteBound = (n: number | undefined): n is number => typeof n === 'number' && Number.isFinite(n);
+
+/** Accepted value as on-screen text: `null` is empty, never `0`. */
+export function formatNumberInputText(value: number | null | undefined): string {
+  return typeof value === 'number' && Number.isFinite(value) ? String(value) : '';
+}
+
+/**
+ * Gates one typed or pasted edit. Locked (`readOnly` or `disabled`) never emits. Empty commits `null`.
+ * Half-typed (`-`, `1.`), non-numeric, fractional-in-integer-mode and out-of-range text stay a draft: the host is
+ * never asked to accept it. A lone comma is read as the decimal point; spaces are ignored.
+ */
+export function resolveNumberInputEdit(
+  params: EmrNumberInputBounds & {
+    readonly locked: boolean;
+    readonly accepted: number | null | undefined;
+    readonly proposed: string;
+  },
+): EmrNumberInputEdit {
+  const restore = formatNumberInputText(params.accepted);
+  const accepted = params.accepted ?? null;
+  if (params.locked) return { kind: 'locked', next: accepted, restore };
+  const draft = { kind: 'draft', next: accepted, restore } as const;
+  const noSpaces = params.proposed.replace(/[\s\u00A0\u202F]+/g, '');
+  if (noSpaces === '') return { kind: 'commit', next: null, restore };
+  const text = !noSpaces.includes('.') ? noSpaces.replace(',', '.') : noSpaces;
+  const pattern = params.mode === 'integer' ? /^-?\d+$/ : /^-?(\d+(\.\d+)?|\.\d+)$/;
+  if (!pattern.test(text)) return draft;
+  const n = Number(text);
+  if (!Number.isFinite(n)) return draft;
+  if ((finiteBound(params.min) && n < params.min) || (finiteBound(params.max) && n > params.max)) return draft;
+  return { kind: 'commit', next: Object.is(n, -0) ? 0 : n, restore };
+}
+
+const decimalsOf = (n: number): number => {
+  const text = String(n);
+  const dot = text.indexOf('.');
+  return dot >= 0 && !/e/i.test(text) ? text.length - dot - 1 : 0;
+};
+
+/**
+ * Next value for one step (button, ArrowUp/ArrowDown, wheel). Default step is 1 in both modes; integer mode
+ * rounds the step to a whole number. An empty field steps from 0. The result is rounded to the finer of the value and
+ * step decimals (no float drift) and clamped into `[min, max]`, so a step never leaves the range.
+ */
+export function stepNumberInputValue(
+  params: EmrNumberInputBounds & {
+    readonly current: number | null | undefined;
+    readonly direction: -1 | 1;
+    readonly step?: number;
+  },
+): number {
+  const mode = params.mode ?? 'decimal';
+  const step = resolveQuantityStep({ mode, step: params.step });
+  const base = typeof params.current === 'number' && Number.isFinite(params.current) ? params.current : 0;
+  const decimals = Math.min(10, Math.max(decimalsOf(base), decimalsOf(step)));
+  // A fractional value in integer mode moves to the adjacent whole number rather than past it.
+  let next =
+    mode === 'integer' && !Number.isInteger(base)
+      ? params.direction > 0 ? Math.ceil(base) : Math.floor(base)
+      : Number((base + params.direction * step).toFixed(decimals));
+  if (finiteBound(params.min) && next < params.min) next = params.min;
+  if (finiteBound(params.max) && next > params.max) next = params.max;
+  return Object.is(next, -0) ? 0 : next;
+}
+
+/** Whether a stepper button should be enabled: not locked and the step would change the value. */
+export function canStepNumberInput(
+  params: EmrNumberInputBounds & {
+    readonly locked: boolean;
+    readonly current: number | null | undefined;
+    readonly direction: -1 | 1;
+    readonly step?: number;
+  },
+): boolean {
+  return !params.locked && stepNumberInputValue(params) !== (params.current ?? null);
+}
+
+// ─────────────────────────────────────────────────────────────
 // Checkbox Helpers (shared across renderers)
 // ─────────────────────────────────────────────────────────────
 

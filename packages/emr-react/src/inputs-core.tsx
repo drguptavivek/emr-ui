@@ -38,26 +38,27 @@ import {
   isTimeOutOfBounds,
   joinDateTime,
   joinDateTimeParts,
+  canStepNumberInput,
+  isQuantity,
   numberTextOf,
   parseControllerTimeText,
   parseDateText,
   parseIsoParts,
-  parseNumberDraft,
   parseTimeText,
   resolveControlledDateTimeParts,
   resolveControlledNumberDraft,
   resolveControlledTemporalDraft,
+  resolveNumberInputEdit,
   resolveQuantityStep,
   resolveTimePlaceholder,
   sameInstant,
   sanitizeControllerTimeText,
   sanitizeDateText,
-  sanitizeNumberText,
   sanitizeTimeText,
   splitDateTime,
   splitDateTimeParts,
   stepCalendarMonth,
-  stepQuantityValue,
+  stepNumberInputValue,
   todayCalendarParts,
   type DateDisplayFormat,
   type DatePrecision,
@@ -165,6 +166,11 @@ export function NumberInput({
   const [focused, setFocused] = useState(false);
   const [draft, setDraft] = useState(external);
 
+  const mode = integer ? 'integer' : 'decimal';
+  const accepted = typeof value === 'number' ? value : isQuantity(value) ? value.value : null;
+  const locked = !canEdit;
+  const bounds = { mode, min: allowNegative ? min : Math.max(0, min ?? 0), max } as const;
+
   // Sync draft when controller updates value or when input transitions to non-editable / blurred.
   useEffect(() => {
     if (!canEdit || !focused) {
@@ -172,12 +178,10 @@ export function NumberInput({
       return;
     }
     setDraft(current => {
-      const parsed = parseNumberDraft(current);
-      if (!parsed.complete) return current;
-      const extParsed = parseNumberDraft(external);
-      if (extParsed.complete && parsed.value === extParsed.value) return current;
-      return external;
+      const edit = resolveNumberInputEdit({ ...bounds, locked: false, accepted: null, proposed: current });
+      return edit.kind === 'commit' && edit.next !== accepted ? external : current;
     });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [external, canEdit, focused]);
 
   const displayed = resolveControlledNumberDraft({
@@ -188,34 +192,48 @@ export function NumberInput({
   });
 
   const keyboardType: KeyboardTypeOptions = integer ? 'number-pad' : 'decimal-pad';
-  const parsedCurrent = parseNumberDraft(displayed);
-  const currentNum = parsedCurrent.complete ? parsedCurrent.value : null;
-  const effectiveStep =
-    step ??
-    (precision !== undefined
-      ? resolveQuantityStep({ mode: integer ? 'integer' : 'decimal', precision })
-      : integer
-        ? 1
-        : 0.5);
+  const effectiveStep = resolveQuantityStep({ mode, precision, step });
   const targetSize = size === 'lg' ? 48 : Math.max(44, t.controlHeight);
 
-  const canDec = canEdit && (min === undefined || currentNum === null || currentNum - effectiveStep >= min - 1e-9);
-  const canInc = canEdit && (max === undefined || currentNum === null || currentNum + effectiveStep <= max + 1e-9);
+  const canDec = canStepNumberInput({ ...bounds, locked, current: accepted, direction: -1, step: effectiveStep });
+  const canInc = canStepNumberInput({ ...bounds, locked, current: accepted, direction: 1, step: effectiveStep });
 
-  const nudge = (dir: -1 | 1) => {
-    if (!canEdit) return;
-    const next = stepQuantityValue({
-      current: currentNum,
-      delta: dir,
-      mode: integer ? 'integer' : 'decimal',
-      precision,
-      step: effectiveStep,
-      min,
-      max,
-    });
+  const nudge = (direction: -1 | 1) => {
+    if (locked) return;
     setFocused(false);
-    onNumber(next);
+    onNumber(stepNumberInputValue({ ...bounds, current: accepted, direction, step: effectiveStep }));
   };
+
+  // One shared draft/commit policy: only a complete in-range number (or empty) reaches the host.
+  const onDraftText = (text: string) => {
+    if (locked) return;
+    setDraft(text);
+    const edit = resolveNumberInputEdit({ ...bounds, locked, accepted, proposed: text });
+    if (edit.kind === 'commit') onNumber(edit.next);
+  };
+
+  // ArrowUp / ArrowDown take the same step as the buttons (web; native keyboards have no arrow keys).
+  const onArrowKey: NonNullable<ThemedInputProps['onKeyPress']> = e => {
+    props.onKeyPress?.(e);
+    const key = e.nativeEvent?.key;
+    if (key !== 'ArrowUp' && key !== 'ArrowDown') return;
+    (e as { preventDefault?: () => void }).preventDefault?.();
+    nudge(key === 'ArrowUp' ? 1 : -1);
+  };
+
+  const unitLabel = unit ? (
+    <Text
+      aria-hidden
+      style={{
+        color: t.textMuted,
+        fontSize: t.textSm,
+        fontWeight: fontWeight(t.weightMedium),
+        fontFamily: fontFamily(t),
+      }}
+    >
+      {unit}
+    </Text>
+  ) : null;
 
   const charCount = inputChars === undefined ? undefined : Number.isFinite(inputChars) ? Math.max(1, Math.floor(inputChars)) : 5;
   const compactInputWidth = charCount === undefined ? undefined : Math.ceil(charCount * t.textMd * 0.6 + 26);
@@ -239,6 +257,7 @@ export function NumberInput({
             aria-disabled={props.editable === false && !props.readOnly ? true : undefined}
             value={displayed}
             keyboardType={keyboardType}
+            onKeyPress={onArrowKey}
             returnKeyType={onSubmitted ? 'done' : props.returnKeyType}
             onSubmitEditing={() => {
               onSubmitted?.();
@@ -257,15 +276,7 @@ export function NumberInput({
               setDraft(external);
               props.onFocus?.(e);
             }}
-            onChangeText={(text) => {
-              if (!canEdit) return;
-              const clean = sanitizeNumberText(text, integer, allowNegative);
-              setDraft(clean);
-              const parsed = parseNumberDraft(clean);
-              if (parsed.complete) {
-                onNumber(parsed.value);
-              }
-            }}
+            onChangeText={onDraftText}
             onBlur={(e) => {
               setFocused(false);
               setDraft(external);
@@ -273,6 +284,7 @@ export function NumberInput({
             }}
           />
         </View>
+        {unitLabel}
       </View>
     );
   }
@@ -320,6 +332,7 @@ export function NumberInput({
           value={displayed}
           keyboardType={keyboardType}
           inputMode={integer ? 'numeric' : 'decimal'}
+          onKeyPress={onArrowKey}
           returnKeyType={onSubmitted ? 'done' : props.returnKeyType}
           onSubmitEditing={() => {
             onSubmitted?.();
@@ -335,13 +348,7 @@ export function NumberInput({
             setDraft(external);
             props.onBlur?.(e);
           }}
-          onChangeText={text => {
-            if (!canEdit) return;
-            const clean = sanitizeNumberText(text, integer, allowNegative);
-            setDraft(clean);
-            const parsed = parseNumberDraft(clean);
-            if (parsed.complete) onNumber(parsed.value);
-          }}
+          onChangeText={onDraftText}
         />
 
         <Pressable
@@ -366,19 +373,7 @@ export function NumberInput({
           <SvgIcon name="plus" size={14} color={t.text} />
         </Pressable>
       </View>
-      {unit ? (
-        <Text
-          aria-hidden
-          style={{
-            color: t.textMuted,
-            fontSize: t.textSm,
-            fontWeight: fontWeight(t.weightMedium),
-            fontFamily: fontFamily(t),
-          }}
-        >
-          {unit}
-        </Text>
-      ) : null}
+      {unitLabel}
     </View>
   );
 }

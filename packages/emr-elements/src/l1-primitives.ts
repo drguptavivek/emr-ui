@@ -175,7 +175,14 @@ import {
   type EmrToastModel,
   type EmrTone,
 } from '@drguptavivek/emr-controller';
-import { formatTextInputCount, resolveTextInputEdit } from '@drguptavivek/emr-controller';
+import {
+  canStepNumberInput,
+  formatNumberInputText,
+  formatTextInputCount,
+  resolveNumberInputEdit,
+  resolveTextInputEdit,
+  stepNumberInputValue,
+} from '@drguptavivek/emr-controller';
 import {
   buildLitCalendarMonthGrid,
   buildLitYearPage,
@@ -2855,17 +2862,48 @@ export class EmrNumberInputElement extends EmrLitElement {
     return this.readOnly || this.disabled;
   }
 
-  private stepBy(dir: -1 | 1): void {
+  private get bounds() {
+    return { mode: this.mode, min: this.min, max: this.max, step: this.step } as const;
+  }
+
+  private stepBy(direction: -1 | 1): void {
     if (this.locked) return;
     this.draft = undefined;
-    const base = this.value ?? 0;
-    const rawStep = this.mode === 'integer' ? Math.max(1, Math.round(this.step || 1)) : (this.step || 1);
-    let next = Math.round((base + dir * rawStep) * 10000) / 10000;
-    if (this.mode === 'integer') next = Math.round(next);
-    if (this.min !== undefined && next < this.min) next = this.min;
-    if (this.max !== undefined && next > this.max) next = this.max;
-    this.emitValueChange(next);
+    this.emitValueChange(stepNumberInputValue({ ...this.bounds, current: this.value, direction }));
   }
+
+  private canStep(direction: -1 | 1): boolean {
+    return canStepNumberInput({ ...this.bounds, locked: this.locked, current: this.value, direction });
+  }
+
+  /** The draft text while it still belongs to the accepted value, else the accepted value. */
+  private shownText(): string {
+    if (!this.locked && this.draft && (this.value === this.draft.base || this.value === this.draft.parsed)) return this.draft.text;
+    return formatNumberInputText(this.value);
+  }
+
+  private onArrowKey = (e: KeyboardEvent): void => {
+    if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
+    e.preventDefault();
+    this.stepBy(e.key === 'ArrowUp' ? 1 : -1);
+  };
+
+  private onBlurInput = (e: Event): void => {
+    this.draft = undefined;
+    (e.target as HTMLInputElement).value = formatNumberInputText(this.value);
+  };
+
+  /** Shared draft/commit policy: only a complete in-range number (or empty) is emitted; the rest stays a draft until blur. */
+  private onTextInput = (e: Event): void => {
+    const target = e.target as HTMLInputElement;
+    const edit = resolveNumberInputEdit({ ...this.bounds, locked: this.locked, accepted: this.value, proposed: target.value });
+    if (edit.kind === 'locked') {
+      target.value = edit.restore;
+      return;
+    }
+    this.draft = { text: target.value, base: this.value, parsed: edit.kind === 'commit' ? edit.next : undefined };
+    if (edit.kind === 'commit') this.emitValueChange(edit.next);
+  };
 
   override render() {
     if (this.locked) this.draft = undefined;
@@ -2889,7 +2927,7 @@ export class EmrNumberInputElement extends EmrLitElement {
               type="button"
               class="stepper-btn"
               aria-label="Decrease value"
-              ?disabled=${this.disabled}
+              ?disabled=${!this.canStep(-1)}
               @click=${() => this.stepBy(-1)}
             >${renderEmrSvgIcon('minus', 15)}</button>`
           : nothing}
@@ -2899,13 +2937,7 @@ export class EmrNumberInputElement extends EmrLitElement {
           class="stepper-input"
           type="text"
           inputmode=${this.mode === 'integer' ? 'numeric' : 'decimal'}
-          .value=${this.locked
-            ? live(this.value == null ? '' : String(this.value))
-            : this.draft && (this.value === this.draft.base || this.value === this.draft.parsed)
-              ? this.draft.text
-              : this.value == null
-                ? ''
-                : String(this.value)}
+          .value=${this.locked ? live(formatNumberInputText(this.value)) : this.shownText()}
           ?readonly=${this.readOnly}
           ?disabled=${this.disabled}
           ?required=${this.required}
@@ -2913,41 +2945,16 @@ export class EmrNumberInputElement extends EmrLitElement {
           aria-invalid=${this.error ? 'true' : nothing}
           aria-describedby=${!this.labelHidden && (this.error || this.hint) ? msgId : nothing}
           style="width:${inputWidth};"
-          @blur=${(e: Event) => {
-            this.draft = undefined;
-            (e.target as HTMLInputElement).value = this.value == null ? '' : String(this.value);
-          }}
-          @input=${(e: Event) => {
-            if (this.locked) {
-              (e.target as HTMLInputElement).value = this.value == null ? '' : String(this.value);
-              return;
-            }
-            const rawText = (e.target as HTMLInputElement).value;
-            const trimmed = rawText.trim();
-            const parsed = trimmed === '' ? null : Number(trimmed);
-            const isValid =
-              parsed === null ||
-              (Number.isFinite(parsed) && (this.mode !== 'integer' || (!trimmed.includes('.') && Number.isInteger(parsed))));
-            const inRange =
-              parsed === null ||
-              ((this.min === undefined || parsed >= this.min) &&
-                (this.max === undefined || parsed <= this.max));
-            this.draft = {
-              text: rawText,
-              base: this.value,
-              parsed: isValid && inRange ? parsed : undefined,
-            };
-            if (isValid && inRange) {
-              this.emitValueChange(parsed);
-            }
-          }}
+          @blur=${this.onBlurInput}
+          @input=${this.onTextInput}
+          @keydown=${this.onArrowKey}
         />
         ${!this.readOnly
           ? html`<button
               type="button"
               class="stepper-btn"
               aria-label="Increase value"
-              ?disabled=${this.disabled}
+              ?disabled=${!this.canStep(1)}
               @click=${() => this.stepBy(1)}
             >${renderEmrSvgIcon('plus', 15)}</button>`
           : nothing}
@@ -2957,13 +2964,7 @@ export class EmrNumberInputElement extends EmrLitElement {
         class="emr-control"
         type="text"
         inputmode=${this.mode === 'integer' ? 'numeric' : 'decimal'}
-        .value=${this.locked
-          ? live(this.value == null ? '' : String(this.value))
-          : this.draft && (this.value === this.draft.base || this.value === this.draft.parsed)
-            ? this.draft.text
-            : this.value == null
-              ? ''
-              : String(this.value)}
+        .value=${this.locked ? live(formatNumberInputText(this.value)) : this.shownText()}
         ?readonly=${this.readOnly}
         ?disabled=${this.disabled}
         ?required=${this.required}
@@ -2971,28 +2972,9 @@ export class EmrNumberInputElement extends EmrLitElement {
         aria-invalid=${this.error ? 'true' : nothing}
         aria-describedby=${!this.labelHidden && (this.error || this.hint) ? msgId : nothing}
         style="width:${inputWidth};max-width:100%;"
-        @blur=${(e: Event) => {
-          this.draft = undefined;
-          (e.target as HTMLInputElement).value = this.value == null ? '' : String(this.value);
-        }}
-        @input=${(e: Event) => {
-          if (this.locked) {
-            (e.target as HTMLInputElement).value = this.value == null ? '' : String(this.value);
-            return;
-          }
-          const rawText = (e.target as HTMLInputElement).value;
-          const trimmed = rawText.trim();
-          const parsed = trimmed === '' ? null : Number(trimmed);
-          const isValid =
-            parsed === null ||
-            (Number.isFinite(parsed) && (this.mode !== 'integer' || (!trimmed.includes('.') && Number.isInteger(parsed))));
-          const inRange =
-            parsed === null ||
-            ((this.min === undefined || parsed >= this.min) &&
-              (this.max === undefined || parsed <= this.max));
-          this.draft = { text: rawText, base: this.value, parsed: isValid && inRange ? parsed : undefined };
-          if (isValid && inRange) this.emitValueChange(parsed);
-        }}
+        @blur=${this.onBlurInput}
+        @input=${this.onTextInput}
+        @keydown=${this.onArrowKey}
       />`}
       ${this.unit ? html`<span class="emr-muted" aria-hidden="true">${this.unit}</span>` : nothing}
     </div>`;

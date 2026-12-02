@@ -1288,6 +1288,9 @@ function ComponentsDocsInner({ theme }: { readonly theme: ReturnType<typeof useG
                             error: ['', 'Template revision conflict detected.'],
                           }
                         : {}),
+                      ...(activeItem?.selector === 'emr-number-input'
+                        ? { step: ['default', '0.01', '0.25'], range: ['none', '-3 to 0'], unit: ['', 'D'] }
+                        : {}),
                       ...(activeItem?.selector === 'emr-text-input'
                         ? {
                             type: ['text', 'email', 'tel', 'url'],

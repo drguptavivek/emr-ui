@@ -79,8 +79,10 @@ describe('controlled L1 primitives', () => {
     input.value = '-'; input.dispatchEvent(new Event('input'));
     expect(changes).toEqual([]);
     input.value = '1.'; input.dispatchEvent(new Event('input'));
+    expect(changes).toEqual([]);
+    input.value = '1.0'; input.dispatchEvent(new Event('input'));
     expect(changes).toEqual([1]); expect(el.value).toBeNull();
-    el.value = 1; await el.updateComplete; expect(input.value).toBe('1.');
+    el.value = 1; await el.updateComplete; expect(input.value).toBe('1.0');
     el.value = 2; await el.updateComplete; expect(input.value).toBe('2');
     input.value = ''; input.dispatchEvent(new Event('input')); expect(changes).toEqual([1, null]);
     el.remove();
