@@ -4171,6 +4171,25 @@ emr-field-value-row { display: block; container-type: inline-size; }
   border-color: var(--emr-success);
   color: var(--emr-success);
 }
+.emr-copy-button:focus-visible {
+  outline: 2px solid var(--emr-focus);
+  outline-offset: -2px;
+}
+.emr-copy-button--failed {
+  border-color: var(--emr-danger);
+  color: var(--emr-danger);
+}
+.emr-copy-button__label {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+}
+.emr-copy-button__sizer {
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  white-space: nowrap;
+}
 .emr-copy-button--icon-only {
   width: 44px;
   min-width: 44px;

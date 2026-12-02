@@ -641,6 +641,8 @@ describe('Wave 2 L1 & L2 component contracts & upgrades', () => {
     expect(navSrc).toContain("input<string>('/')");
     expect(navSrc).toContain("input<string>('Color')");
     expect(navSrc).toContain("input<string>('Copy')");
+    expect(navSrc).toContain('this.ariaLabel() || this.displayLabel()');
+    expect(navSrc).toContain('@for (outcome of [outcomeSeq()]; track outcome)');
     expect(navSrc).toContain("input<string>('Copied')");
     expect(navSrc).toContain('role="heading"');
     expect(navSrc).toContain('role="alert"');

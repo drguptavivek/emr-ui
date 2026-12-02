@@ -16,7 +16,9 @@ import type {
   EmrCheckboxGroupVariant,
   EmrCollapsedBreadcrumbs,
   EmrColorSwatch,
+  EmrClipboardWriter,
   EmrControlVariant,
+  EmrCopyResult,
   EmrCroppedCanvasPlan,
   EmrDateRangeCalendarCell,
   EmrDateRangeCommitResult,
@@ -2554,8 +2556,31 @@ export function formatCopyButtonLabel(
   copied: boolean,
   label = 'Copy',
   copiedLabel = 'Copied',
+  failed = false,
+  failedLabel = 'Copy failed',
 ): string {
+  if (failed) return failedLabel || 'Copy failed';
   return copied ? copiedLabel || 'Copied' : label || 'Copy';
+}
+
+/**
+ * Calls `writer` synchronously (keeps browser user activation) and reports the real outcome.
+ * No writer is `unavailable`; a throw, rejection or `false` return is `rejected`.
+ */
+export function runEmrClipboardCopy(
+  value: string,
+  writer: EmrClipboardWriter | null | undefined,
+): Promise<EmrCopyResult> {
+  if (typeof writer !== 'function') return Promise.resolve({ ok: false, reason: 'unavailable' });
+  const rejected: EmrCopyResult = { ok: false, reason: 'rejected' };
+  try {
+    return Promise.resolve(writer(value)).then(
+      (written): EmrCopyResult => (written === false ? rejected : { ok: true }),
+      () => rejected,
+    );
+  } catch {
+    return Promise.resolve(rejected);
+  }
 }
 
 const WAVE2_NAV_ICON_PATHS: Readonly<Record<string, readonly string[]>> = {

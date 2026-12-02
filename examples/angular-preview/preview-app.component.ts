@@ -1357,6 +1357,7 @@ const PREVIEW_THEME_VARIABLES = [
             <div style="font-size:var(--emr-text-md);color:var(--emr-text);">17 mmHg (GAT)</div>
           </emr-card>
           <emr-card label="Pachymetry">
+          (copyFailed)="copyButtonFailedCount.set(copyButtonFailedCount() + 1); emitState({ copyFailedCount: copyButtonFailedCount() })"
             <div style="font-size:var(--emr-text-md);color:var(--emr-text);">542 µm / 538 µm</div>
           </emr-card>
         </emr-columns>
@@ -3380,6 +3381,7 @@ export class PreviewAppComponent implements OnInit, OnDestroy {
       disabled: true,
     },
   ];
+  readonly copyButtonFailedCount = signal(0);
   readonly searchCatalog: readonly EmrOption[] = [
     { value: 'alpha', label: 'Alpha' },
     { value: 'beta', label: 'Beta' },
@@ -7890,6 +7892,7 @@ export class PreviewAppComponent implements OnInit, OnDestroy {
       this.resizeObserver.observe(document.body);
     }
     if (stage && typeof MutationObserver !== 'undefined') {
+      if (typeof s['copyFailedCount'] === 'number') this.copyButtonFailedCount.set(s['copyFailedCount']);
       this.contentObserver = new MutationObserver(() => this.schedulePreviewHeight());
       this.contentObserver.observe(stage, { childList: true, subtree: true });
     }

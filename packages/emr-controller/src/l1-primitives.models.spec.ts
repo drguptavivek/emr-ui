@@ -17,6 +17,8 @@ import {
   normalizeOtpSlots,
   normalizeTagInputDraft,
   popLastUnlockedTag,
+  runEmrClipboardCopy,
+  writeEmrWebClipboard,
   rankTagSuggestions,
   removeTagInputAtIndex,
   resolveClosestRangeThumb,
@@ -1353,5 +1355,38 @@ describe('l1-primitives.models pure logic', () => {
     expect(resolveCopyFeedbackDurationMs(-10)).toBe(2000);
     expect(formatCopyButtonLabel(false, 'Copy MRN', 'Copied!')).toBe('Copy MRN');
     expect(formatCopyButtonLabel(true, 'Copy MRN', 'Copied!')).toBe('Copied!');
+  });
+});
+
+describe('runEmrClipboardCopy (Copy Button outcome contract)', () => {
+  it('reports success for a resolved, void or true write', async () => {
+    await expect(runEmrClipboardCopy('MRN-1', async () => undefined)).resolves.toEqual({ ok: true });
+    await expect(runEmrClipboardCopy('MRN-1', () => true)).resolves.toEqual({ ok: true });
+    await expect(runEmrClipboardCopy('MRN-1', () => undefined)).resolves.toEqual({ ok: true });
+  });
+
+  it('writes synchronously so browser user activation is kept', () => {
+    const writer = vi.fn();
+    void runEmrClipboardCopy('MRN-1', writer);
+    expect(writer).toHaveBeenCalledWith('MRN-1');
+  });
+
+  it('reports failure for a missing writer, a rejection, a throw and a false return', async () => {
+    await expect(runEmrClipboardCopy('MRN-1', undefined)).resolves.toEqual({ ok: false, reason: 'unavailable' });
+    await expect(runEmrClipboardCopy('MRN-1', null)).resolves.toEqual({ ok: false, reason: 'unavailable' });
+    await expect(runEmrClipboardCopy('MRN-1', () => Promise.reject(new Error('denied')))).resolves.toEqual({ ok: false, reason: 'rejected' });
+    await expect(runEmrClipboardCopy('MRN-1', () => { throw new Error('blocked'); })).resolves.toEqual({ ok: false, reason: 'rejected' });
+    await expect(runEmrClipboardCopy('MRN-1', () => false)).resolves.toEqual({ ok: false, reason: 'rejected' });
+    await expect(runEmrClipboardCopy('MRN-1', async () => false)).resolves.toEqual({ ok: false, reason: 'rejected' });
+  });
+
+  it('labels the failed state ahead of copied', () => {
+    expect(formatCopyButtonLabel(false, 'Copy', 'Copied', true, 'Copy failed')).toBe('Copy failed');
+    expect(formatCopyButtonLabel(false, 'Copy', 'Copied', true, '')).toBe('Copy failed');
+    expect(formatCopyButtonLabel(true, 'Copy', 'Copied')).toBe('Copied');
+  });
+
+  it('web writer reports false when neither clipboard API nor execCommand exists', () => {
+    expect(writeEmrWebClipboard('MRN-1')).toBe(false);
   });
 });

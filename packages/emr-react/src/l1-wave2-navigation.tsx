@@ -4,11 +4,14 @@ import type {
   EmrAccordionItem,
   EmrBreadcrumbItem,
   EmrCollapsedBreadcrumbs,
+  EmrClipboardWriter,
   EmrColorSwatch,
+  EmrCopyFailure,
   EmrMenuItem,
 } from '@drguptavivek/emr-controller';
 import { type ComponentRef, type ReactNode, type RefObject, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import {
+  AccessibilityInfo,
   Platform,
   Pressable,
   StyleSheet,
@@ -44,7 +47,9 @@ import {
   resolveAccordionExpandedIds,
   resolveColorSwatchTabStopIndex,
   resolveCopyFeedbackDurationMs,
+  runEmrClipboardCopy,
   toggleAccordionId,
+  writeEmrWebClipboard,
 } from './l1-wave2.logic';
 import { EmrBadgeView, resolveButtonPalette, type EmrButtonVariant } from './primitives';
 import { focusRing, fontFamily, fontWeight, useEmrTheme } from './theme';
@@ -1900,29 +1905,45 @@ export interface EmrCopyButtonProps {
   readonly value: string;
   readonly label?: string;
   readonly copiedLabel?: string;
+  /** Shown and announced after a failed copy. */
+  readonly failedLabel?: string;
   readonly iconOnly?: boolean;
   readonly ariaLabel?: string;
   readonly variant?: 'primary' | 'secondary' | 'outline' | 'ghost';
   readonly size?: 'sm' | 'md' | 'lg';
+  /** Feedback reset delay; `0` keeps the feedback until the next copy or `value` change. */
   readonly feedbackDurationMs?: number;
   readonly disabled?: boolean;
+  /**
+   * Clipboard write. Defaults to the browser clipboard on web. Expo has no default:
+   * supply the platform provider (for example `expo-clipboard`) or copy reports `unavailable`.
+   */
+  readonly clipboardWriter?: EmrClipboardWriter;
+  /** Fires once per effective copy, only after the clipboard write succeeded. */
   readonly onCopied?: (value: string) => void;
+  /** Fires once per effective copy attempt that did not reach the clipboard. */
+  readonly onCopyFailed?: (failure: EmrCopyFailure) => void;
   readonly onFocused?: () => void;
   readonly onBlurred?: () => void;
   readonly controlId?: string;
 }
 
+type CopyFeedback = 'idle' | 'copied' | 'failed';
+
 export function EmrCopyButton({
   value,
   label = 'Copy',
   copiedLabel = 'Copied',
+  failedLabel = 'Copy failed',
   iconOnly = false,
   ariaLabel,
   variant = 'outline',
   size = 'sm',
   feedbackDurationMs = 2000,
   disabled = false,
+  clipboardWriter,
   onCopied,
+  onCopyFailed,
   onFocused,
   onBlurred,
   controlId,
@@ -1931,8 +1952,14 @@ export function EmrCopyButton({
   const reactId = useId().replace(/:/g, '');
   const id = controlId ?? `emr-copy-button-${reactId}`;
 
-  const [copied, setCopied] = useState(false);
+  const [feedback, setFeedback] = useState<CopyFeedback>('idle');
+  // Every outcome renders a new status node so a repeat of the same text is announced again.
+  const [outcomeSeq, setOutcomeSeq] = useState(0);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // Bumped on every activation, value/disabled change and unmount: a late write result is ignored.
+  const requestRef = useRef(0);
+  const callbacksRef = useRef({ onCopied, onCopyFailed });
+  callbacksRef.current = { onCopied, onCopyFailed };
 
   const clearTimer = () => {
     if (timerRef.current !== null) {
@@ -1941,37 +1968,51 @@ export function EmrCopyButton({
     }
   };
 
-  useEffect(() => {
-    clearTimer();
-    setCopied(false);
-  }, [value]);
-
-  useEffect(() => () => clearTimer(), []);
-
   const canCopy = canCopyEmrValue(value, disabled);
-  const displayLabel = formatCopyButtonLabel(copied, label, copiedLabel);
-  const resolvedAriaLabel = ariaLabel ?? displayLabel;
+
+  useEffect(() => {
+    requestRef.current += 1;
+    clearTimer();
+    setFeedback('idle');
+  }, [value, canCopy]);
+
+  useEffect(
+    () => () => {
+      requestRef.current += 1;
+      clearTimer();
+    },
+    [],
+  );
+
+  const copied = feedback === 'copied';
+  const failed = feedback === 'failed';
+  const displayLabel = formatCopyButtonLabel(copied, label, copiedLabel, failed, failedLabel);
+  const resolvedAriaLabel = ariaLabel || displayLabel;
+  const statusText = copied ? copiedLabel : failed ? failedLabel : '';
+
+  useEffect(() => {
+    if (statusText && Platform.OS !== 'web') AccessibilityInfo.announceForAccessibility(statusText);
+  }, [statusText]);
 
   const handleCopy = () => {
     if (!canCopy) return;
-    if (
-      Platform.OS === 'web' &&
-      typeof navigator !== 'undefined' &&
-      navigator.clipboard &&
-      typeof navigator.clipboard.writeText === 'function'
-    ) {
-      void navigator.clipboard.writeText(value).catch(() => {});
-    }
-    setCopied(true);
-    onCopied?.(value);
+    const request = ++requestRef.current;
     clearTimer();
-    const ms = resolveCopyFeedbackDurationMs(feedbackDurationMs);
-    if (ms > 0) {
-      timerRef.current = setTimeout(() => {
-        timerRef.current = null;
-        setCopied(false);
-      }, ms);
-    }
+    const writer = clipboardWriter ?? (Platform.OS === 'web' ? writeEmrWebClipboard : undefined);
+    void runEmrClipboardCopy(value, writer).then(result => {
+      if (request !== requestRef.current) return;
+      setFeedback(result.ok ? 'copied' : 'failed');
+      setOutcomeSeq(seq => seq + 1);
+      if (result.ok) callbacksRef.current.onCopied?.(value);
+      else callbacksRef.current.onCopyFailed?.({ value, reason: result.reason });
+      const ms = resolveCopyFeedbackDurationMs(feedbackDurationMs);
+      if (ms > 0) {
+        timerRef.current = setTimeout(() => {
+          timerRef.current = null;
+          setFeedback('idle');
+        }, ms);
+      }
+    });
   };
 
   const height = Math.max(44, size === 'lg' ? 48 : t.controlHeight);
@@ -1991,7 +2032,7 @@ export function EmrCopyButton({
         {...webProps({
           id,
           type: 'button',
-          'data-copied': copied ? 'true' : 'false',
+          dataSet: { copied: copied ? 'true' : 'false', copyState: feedback },
         })}
         style={({ pressed, hovered, focused }: PressState) => {
           const pal = resolveButtonPalette(
@@ -2008,7 +2049,7 @@ export function EmrCopyButton({
               width: iconOnly ? height : undefined,
               paddingHorizontal: padX,
               backgroundColor: pal.backgroundColor,
-              borderColor: copied ? t.success : pal.borderColor,
+              borderColor: copied ? t.success : failed ? t.danger : pal.borderColor,
               opacity: canCopy ? 1 : 0.55,
             },
           ];
@@ -2020,22 +2061,35 @@ export function EmrCopyButton({
             variant,
             Boolean((pressed || hovered) && canCopy),
           );
-          const fg = copied ? t.success : pal.textColor;
+          const fg = copied ? t.success : failed ? t.danger : pal.textColor;
+          const labelStyle = {
+            color: fg,
+            fontSize: textSize,
+            fontWeight: fontWeight(t.weightBold),
+            fontFamily: fontFamily(t),
+          } as const;
           return (
             <View style={styles.copyInner}>
-              <SvgIcon name={copied ? 'check' : 'copy'} size={14} color={fg} />
+              <SvgIcon name={copied ? 'check' : failed ? 'close' : 'copy'} size={14} color={fg} />
               {!iconOnly ? (
-                <Text
-                  numberOfLines={1}
-                  style={{
-                    color: fg,
-                    fontSize: textSize,
-                    fontWeight: fontWeight(t.weightBold),
-                    fontFamily: fontFamily(t),
-                  }}
-                >
-                  {displayLabel}
-                </Text>
+                // Every feedback label is laid out at zero height so the control keeps one width.
+                <View style={styles.copyLabelStack}>
+                  <Text numberOfLines={1} style={labelStyle}>
+                    {displayLabel}
+                  </Text>
+                  {[label, copiedLabel, failedLabel].map((text, index) => (
+                    <Text
+                      key={index}
+                      numberOfLines={1}
+                      aria-hidden
+                      accessibilityElementsHidden
+                      importantForAccessibility="no-hide-descendants"
+                      style={[labelStyle, styles.copyLabelSizer]}
+                    >
+                      {text}
+                    </Text>
+                  ))}
+                </View>
               ) : null}
             </View>
           );
@@ -2047,7 +2101,7 @@ export function EmrCopyButton({
           aria-live="polite"
           style={styles.srOnly}
         >
-          <Text>{copied ? copiedLabel : ''}</Text>
+          <Text key={outcomeSeq}>{statusText}</Text>
         </View>
       ) : null}
     </View>
@@ -2262,7 +2316,16 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 6,
+    gap: 8,
+  },
+  copyLabelStack: {
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  copyLabelSizer: {
+    height: 0,
+    opacity: 0,
+    overflow: 'hidden',
   },
   srOnly: {
     position: 'absolute',

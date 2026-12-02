@@ -1758,7 +1758,7 @@ export class EmrStatTileComponent {
 
 **Need** — MRNs, national health IDs, accession numbers, and SNOMED/ICD codes frequently need one-click clipboard copy with screen-reader confirmation.
 
-**Purpose** — Copies `value` to the clipboard (with SSR-safe fallback, empty-value guard, `outline` default variant, `sm`/`md`/`lg` sizes, `iconOnly`, timed `feedbackDurationMs` reset, immediate reset on `value` change), announces `copiedLabel` via `role="status" aria-live="polite"`, and emits `copied`.
+**Purpose** — Copies `value` through the clipboard provider and reports the real outcome. `copied` (React `onCopied`) fires once, only after the write succeeds. A missing provider, rejection, throw or `false` return fires `copyFailed` (React `onCopyFailed`) with `{ value, reason: 'unavailable' | 'rejected' }`. The label switches to `copiedLabel` or `failedLabel` (check or close icon, success or danger border) inside one reserved width, announced through a polite `role="status"` (web) or `announceForAccessibility` (Expo), and resets after `feedbackDurationMs` (`0` keeps it until the next copy or `value`/`disabled` change). Supports `outline` default, `sm`/`md`/`lg`, `iconOnly`, `ariaLabel`, `disabled` and empty-value gating, and `clipboardWriter` to supply the provider (required on Expo, for example `expo-clipboard`). Repeated activations are latest-wins; a stale write result is ignored. `readOnly` does not apply because copying does not mutate. See [clipboard outcome rules](../api-conventions.md#25-clipboard-actions-report-the-real-outcome).
 
 **Depends on** — L0 tokens and `@drguptavivek/emr-controller` copy helpers
 

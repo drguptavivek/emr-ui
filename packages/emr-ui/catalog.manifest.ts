@@ -2628,7 +2628,7 @@ export const EMR_CATALOG: readonly EmrCatalogEntry[] = [
     file: 'primitives/emr-wave2-navigation.component.ts',
     kind: 'component',
     status: 'stable',
-    summary: 'One-click clipboard copy button (outline default, sm/md/lg, iconOnly, timed copied feedback reset, value-change reset, empty-value guard, polite live-region confirmation).',
+    summary: 'One-click clipboard copy button (outline default, sm/md/lg, iconOnly, accurate copied/copyFailed outcomes from the clipboard provider, failedLabel, stable width, timed feedback reset, value/disabled reset, latest-wins repeats, empty-value guard, polite live-region confirmation).',
     stories: ['foundations-wave2-primitives--navigation-and-actions'],
     dependsOn: [],
   },

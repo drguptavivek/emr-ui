@@ -682,12 +682,14 @@ describe('Wave 2 Part 2 — 20 New Lit Custom Elements (19 L1 + 1 L2) & TypedFie
     const copy = document.createElement('emr-copy-button') as EmrCopyButtonElement;
     copy.value = 'MRN-12345';
     copy.feedbackDurationMs = 500;
+    copy.clipboardWriter = () => undefined;
     host.appendChild(copy);
     await copy.updateComplete;
 
     const copiedVals: string[] = [];
     copy.addEventListener('copied', e => copiedVals.push((e as CustomEvent<string>).detail));
     copy.shadowRoot?.querySelector<HTMLButtonElement>('button')?.click();
+    await vi.advanceTimersByTimeAsync(0);
     await copy.updateComplete;
     expect(copiedVals).toEqual(['MRN-12345']);
     expect(copy.shadowRoot?.querySelector('button')?.getAttribute('data-copied')).toBe('true');
@@ -1150,6 +1152,7 @@ describe('Wave 2 Part 2 — 20 New Lit Custom Elements (19 L1 + 1 L2) & TypedFie
     const copy = document.createElement('emr-copy-button') as EmrCopyButtonElement;
     copy.value = '';
     copy.iconOnly = true;
+    copy.clipboardWriter = () => true;
     host.appendChild(copy);
     await copy.updateComplete;
     const copyBtn = copy.shadowRoot?.querySelector<HTMLButtonElement>('button')!;
@@ -1159,6 +1162,7 @@ describe('Wave 2 Part 2 — 20 New Lit Custom Elements (19 L1 + 1 L2) & TypedFie
     await copy.updateComplete;
     expect(copyBtn.disabled).toBe(false);
     copyBtn.click();
+    await new Promise(resolve => setTimeout(resolve, 0));
     await copy.updateComplete;
     expect(copyBtn.getAttribute('data-copied')).toBe('true');
     expect(copy.shadowRoot?.querySelector('[role="status"]')?.textContent).toContain('Copied');

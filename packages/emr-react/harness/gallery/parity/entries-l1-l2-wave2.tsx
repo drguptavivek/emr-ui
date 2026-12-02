@@ -1860,6 +1860,7 @@ export const PARITY_ENTRIES_L1_L2_WAVE2: readonly ParityEntry[] = [
     iconOnly: boolean;
     disabled: boolean;
     copiedCount: number;
+    copyFailedCount: number;
   }>({
     selector: 'emr-copy-button',
     createInitialState: () => ({
@@ -1868,6 +1869,7 @@ export const PARITY_ENTRIES_L1_L2_WAVE2: readonly ParityEntry[] = [
       iconOnly: false,
       disabled: false,
       copiedCount: 0,
+      copyFailedCount: 0,
     }),
     renderReact: ({ state, update }) => (
       <EmrCopyButton
@@ -1880,6 +1882,9 @@ export const PARITY_ENTRIES_L1_L2_WAVE2: readonly ParityEntry[] = [
         disabled={state.disabled}
         onCopied={(val) =>
           update('react', 'onCopied', val, (prev) => ({ ...prev, copiedCount: prev.copiedCount + 1 }))
+        }
+        onCopyFailed={(failure) =>
+          update('react', 'onCopyFailed', failure, (prev) => ({ ...prev, copyFailedCount: prev.copyFailedCount + 1 }))
         }
       />
     ),
@@ -1898,6 +1903,8 @@ export const PARITY_ENTRIES_L1_L2_WAVE2: readonly ParityEntry[] = [
         events={{
           copied: (val) =>
             update('lit', 'copied', val, (prev) => ({ ...prev, copiedCount: prev.copiedCount + 1 })),
+          copyFailed: (failure) =>
+            update('lit', 'copyFailed', failure, (prev) => ({ ...prev, copyFailedCount: prev.copyFailedCount + 1 })),
         }}
       />
     ),

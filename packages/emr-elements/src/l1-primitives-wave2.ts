@@ -1,5 +1,6 @@
 import { html, css, nothing } from 'lit';
 import { property, state } from 'lit/decorators.js';
+import { keyed } from 'lit/directives/keyed.js';
 import { live } from 'lit/directives/live.js';
 import {
   addTagValues,
@@ -85,6 +86,8 @@ import {
   resolveColorSwatchTabStopIndex,
   resolveComboboxDisplayValue,
   resolveCopyFeedbackDurationMs,
+  runEmrClipboardCopy,
+  writeEmrWebClipboard,
   resolveCustomSearchCandidate,
   resolveDefaultActiveOptionIndex,
   resolveDefaultExpandedTreeIds,
@@ -114,7 +117,9 @@ import {
   type EmrAspectPreset,
   type EmrBadge,
   type EmrBreadcrumbItem,
+  type EmrClipboardWriter,
   type EmrColorSwatch,
+  type EmrCopyFailure,
   type EmrControlVariant,
   type EmrDateRangePreset,
   type EmrDateRangeValue,
@@ -2116,6 +2121,25 @@ const l1Wave2Styles = css`
   .copy-btn--copied {
     border-color: var(--emr-success);
     color: var(--emr-success);
+  }
+  .copy-btn:focus-visible {
+    outline: 2px solid var(--emr-focus);
+    outline-offset: -2px;
+  }
+  .copy-btn--failed {
+    border-color: var(--emr-danger);
+    color: var(--emr-danger);
+  }
+  .copy-btn__label {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .copy-btn__sizer {
+    height: 0;
+    overflow: hidden;
+    visibility: hidden;
+    white-space: nowrap;
   }
   .copy-btn--icon-only {
     width: 44px;
@@ -7819,19 +7843,28 @@ export class EmrCopyButtonElement extends EmrLitElement {
 
   private readonly fallbackId = nextL1Wave2Id('emr-copy-button');
   private copyTimer?: ReturnType<typeof setTimeout>;
+  // Bumped on every activation, value/disabled change and disconnect: a late write result is ignored.
+  private requestId = 0;
 
   @property({ type: String }) controlId = '';
   @property({ type: String }) value = '';
   @property({ type: String }) label = 'Copy';
   @property({ type: String }) copiedLabel = 'Copied';
+  /** Shown and announced after a failed copy. */
+  @property({ type: String }) failedLabel = 'Copy failed';
   @property({ type: Boolean }) iconOnly = false;
   @property({ type: String }) override ariaLabel: string | null = null;
   @property({ type: String }) variant: 'primary' | 'secondary' | 'outline' | 'ghost' = 'outline';
   @property({ type: String }) size: 'sm' | 'md' | 'lg' = 'sm';
+  /** Feedback reset delay; `0` keeps the feedback until the next copy or `value` change. */
   @property({ type: Number }) feedbackDurationMs = 2000;
   @property({ type: Boolean }) disabled = false;
+  /** Overrides the browser clipboard; return or resolve `false`, throw or reject to report failure. */
+  @property({ attribute: false }) clipboardWriter?: EmrClipboardWriter;
 
-  @state() private copied = false;
+  @state() private feedback: 'idle' | 'copied' | 'failed' = 'idle';
+  /** Bumped per outcome so a repeated status message is a new node and is announced again. */
+  @state() private outcomeSeq = 0;
 
   private clearTimer(): void {
     if (this.copyTimer) {
@@ -7841,39 +7874,53 @@ export class EmrCopyButtonElement extends EmrLitElement {
   }
 
   override disconnectedCallback(): void {
+    this.requestId += 1;
     this.clearTimer();
     super.disconnectedCallback();
   }
 
   protected override willUpdate(changed: Map<PropertyKey, unknown>): void {
-    if (changed.has('value')) {
+    if (changed.has('value') || changed.has('disabled')) {
+      this.requestId += 1;
       this.clearTimer();
-      this.copied = false;
+      this.feedback = 'idle';
     }
   }
 
   private handleCopy(): void {
     if (!canCopyEmrValue(this.value, this.disabled)) return;
-    try {
-      void navigator?.clipboard?.writeText?.(this.value);
-    } catch {
-      // Clipboard API unavailable in non-secure / test environments
-    }
-    this.copied = true;
-    this.dispatchEvent(new CustomEvent<string>('copied', { detail: this.value, bubbles: true, composed: true }));
+    const value = this.value;
+    const request = ++this.requestId;
     this.clearTimer();
-    const duration = resolveCopyFeedbackDurationMs(this.feedbackDurationMs);
-    if (duration > 0) {
-      this.copyTimer = setTimeout(() => {
-        this.copyTimer = undefined;
-        this.copied = false;
-      }, duration);
-    }
+    void runEmrClipboardCopy(value, this.clipboardWriter ?? writeEmrWebClipboard).then(result => {
+      if (request !== this.requestId) return;
+      this.feedback = result.ok ? 'copied' : 'failed';
+      this.outcomeSeq += 1;
+      this.dispatchEvent(
+        result.ok
+          ? new CustomEvent<string>('copied', { detail: value, bubbles: true, composed: true })
+          : new CustomEvent<EmrCopyFailure>('copyFailed', {
+              detail: { value, reason: result.reason },
+              bubbles: true,
+              composed: true,
+            }),
+      );
+      const duration = resolveCopyFeedbackDurationMs(this.feedbackDurationMs);
+      if (duration > 0) {
+        this.copyTimer = setTimeout(() => {
+          this.copyTimer = undefined;
+          this.feedback = 'idle';
+        }, duration);
+      }
+    });
   }
 
   override render() {
     const id = this.controlId || this.fallbackId;
-    const text = formatCopyButtonLabel(this.copied, this.label, this.copiedLabel);
+    const copied = this.feedback === 'copied';
+    const failed = this.feedback === 'failed';
+    const text = formatCopyButtonLabel(copied, this.label, this.copiedLabel, failed, this.failedLabel);
+    const status = copied ? this.copiedLabel : failed ? this.failedLabel : '';
     const canCopy = canCopyEmrValue(this.value, this.disabled);
     const sizeCls = this.size === 'sm' ? ' emr-btn--sm' : this.size === 'lg' ? ' emr-btn--lg' : '';
 
@@ -7881,18 +7928,27 @@ export class EmrCopyButtonElement extends EmrLitElement {
       <button
         id=${id}
         type="button"
-        class=${`emr-btn copy-btn emr-btn--${this.variant}${sizeCls}${this.copied ? ' copy-btn--copied' : ''}${this.iconOnly ? ' copy-btn--icon-only' : ''}`}
+        class=${`emr-btn copy-btn emr-btn--${this.variant}${sizeCls}${copied ? ' copy-btn--copied' : ''}${failed ? ' copy-btn--failed' : ''}${this.iconOnly ? ' copy-btn--icon-only' : ''}`}
         aria-label=${this.ariaLabel || text}
-        data-copied=${String(this.copied)}
+        data-copied=${String(copied)}
+        data-copy-state=${this.feedback}
         ?disabled=${!canCopy}
         @click=${() => this.handleCopy()}
         @focus=${() => this.dispatchEvent(new CustomEvent('focused', { bubbles: true, composed: true }))}
         @blur=${() => this.dispatchEvent(new CustomEvent('blurred', { bubbles: true, composed: true }))}
       >
-        ${renderEmrSvgIcon(this.copied ? 'check' : 'copy', 14)}
-        ${!this.iconOnly ? html`<span>${text}</span>` : nothing}
+        ${renderEmrSvgIcon(copied ? 'check' : failed ? 'close' : 'copy', 14)}
+        ${!this.iconOnly
+          ? html`<span class="copy-btn__label">
+              <span>${text}</span>
+              <!-- Every feedback label is laid out at zero height so the control keeps one width. -->
+              ${[this.label || 'Copy', this.copiedLabel || 'Copied', this.failedLabel || 'Copy failed'].map(
+                sizer => html`<span class="copy-btn__sizer" aria-hidden="true">${sizer}</span>`,
+              )}
+            </span>`
+          : nothing}
       </button>
-      <span class="sr-only" role="status" aria-live="polite">${this.copied ? this.copiedLabel : ''}</span>
+      <span class="sr-only" role="status" aria-live="polite">${keyed(this.outcomeSeq, html`<span>${status}</span>`)}</span>
     </span>`;
   }
 }

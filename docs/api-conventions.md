@@ -175,6 +175,19 @@ All components use Angular signal `input()` / `output()`. At the time of writing
 four do (`EmrSeparator`, `EmrCard`, `EmrColumns`, `EmrFieldValueRow`, `EmrSectionCard`,
 `EmrFieldFrame`); the remainder use decorators and are migrated in the same pass as the
 renames above.
+### 2.5 Clipboard actions report the real outcome
+
+`EmrCopyButton` is the reference. `copied` (React `onCopied`) means the clipboard write succeeded; it never fires on a swallowed rejection, an unavailable clipboard, or a `false` return. Every failed attempt fires one `copyFailed` (React `onCopyFailed`) with `{ value, reason }`, where `reason` is `unavailable` (no clipboard provider) or `rejected` (the provider threw, rejected or returned `false`). The button shows and announces `failedLabel` (default `Copy failed`) with a close icon and a danger border, and resets like `copied` after `feedbackDurationMs` (`0` keeps feedback until the next copy or a `value`/`disabled` change).
+
+| Rule | Behavior |
+| --- | --- |
+| Providers | React Web and Lit use the browser clipboard (Async Clipboard API, `execCommand` fallback when absent). Angular uses the CDK `Clipboard`. Expo has no default: pass `clipboardWriter` (for example `expo-clipboard`) or each copy reports `unavailable`. `clipboardWriter` exists in all three renderers and returns or resolves `false`, throws or rejects to fail. |
+| Order and counts | The writer is called synchronously inside the activation, then awaited. One effective activation yields exactly one `copied` or `copyFailed`, after the write settles. A newer activation, a `value` or `disabled` change, or disposal supersedes an in-flight write: its late result changes no state and emits nothing. |
+| Locked | A disabled button or empty `value` does not activate, write or emit. `readOnly` does not apply because copying does not mutate. |
+| Announcement | Web uses one polite `role="status"` region for both outcomes. Expo calls `AccessibilityInfo.announceForAccessibility`. |
+
+---
+
 
 `architecture.spec.ts` currently detects only `@Output()` when checking that interactive
 components expose an output, and carries an exclusion list to work around that. The check

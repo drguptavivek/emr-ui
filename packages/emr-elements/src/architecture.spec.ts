@@ -20,6 +20,7 @@ const ALL_L1_L2_FILES = [...L1_FILES, ...L2_FILES] as const;
 const ALLOWED_L1_IMPORTS = new Set([
   'lit',
   'lit/decorators.js',
+  'lit/directives/keyed.js',
   'lit/directives/live.js',
   'lit/directives/repeat.js',
   '@drguptavivek/emr-controller',

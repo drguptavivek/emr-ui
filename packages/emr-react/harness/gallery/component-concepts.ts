@@ -18,6 +18,7 @@ export const COMPONENT_GUIDANCE: Readonly<Record<string, string>> = {
   'emr-search-input': 'Use Search Input to enter a query. Use Search Select when the user picks a result from a supplied list.',
   'emr-segmented-control': 'Use a few short options to switch the current view, such as List or Grid. The choice takes effect immediately and stays visible. Use tabs for separate sections and Radio Group to record an answer.',
   'emr-icon-button': 'Use a labeled icon for one action, such as play, edit, copy, move up, or unhide. Give repeated buttons an action name that identifies the row or card. The layout determines whether a button is inline or floating.',
+  'emr-copy-button': 'Copy one value, such as an MRN, to the clipboard. The host hears copied only after the write succeeds and copyFailed with a reason when it does not. On Expo, pass clipboardWriter from the platform clipboard package.',
   'emr-pagination': 'Move through one list of pages. The host provides the current page and loads the corresponding items.',
   'emr-menu': 'Open a list of actions from a trigger, such as a button. Use Select for a field value.',
   'emr-split-button': 'Run the primary action from the main button or open a menu of alternatives from the adjacent trigger.',

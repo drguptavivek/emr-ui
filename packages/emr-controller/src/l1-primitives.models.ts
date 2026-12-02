@@ -2653,9 +2653,75 @@ export function resolveCopyFeedbackDurationMs(ms?: number): number {
 export function formatCopyButtonLabel(
   copied: boolean,
   label = 'Copy',
-  copiedLabel = 'Copied'
+  copiedLabel = 'Copied',
+  failed = false,
+  failedLabel = 'Copy failed',
 ): string {
+  if (failed) return failedLabel || 'Copy failed';
   return copied ? copiedLabel || 'Copied' : label || 'Copy';
+}
+
+/** Why a copy request did not reach the clipboard. */
+export type EmrCopyFailureReason = 'unavailable' | 'rejected';
+
+/** Payload of the `copyFailed` event (React `onCopyFailed`). */
+export interface EmrCopyFailure {
+  readonly value: string;
+  readonly reason: EmrCopyFailureReason;
+}
+
+/**
+ * Host or platform clipboard write. Resolve (or return) `true`/nothing for success;
+ * return `false`, throw or reject to report failure.
+ */
+export type EmrClipboardWriter = (text: string) => boolean | void | Promise<boolean | void>;
+
+export type EmrCopyResult =
+  | { readonly ok: true }
+  | { readonly ok: false; readonly reason: EmrCopyFailureReason };
+
+/**
+ * Calls `writer` synchronously (keeps browser user activation) and reports the real outcome.
+ * No writer is `unavailable`; a throw, rejection or `false` return is `rejected`.
+ */
+export function runEmrClipboardCopy(
+  value: string,
+  writer: EmrClipboardWriter | null | undefined,
+): Promise<EmrCopyResult> {
+  if (typeof writer !== 'function') return Promise.resolve({ ok: false, reason: 'unavailable' });
+  const rejected: EmrCopyResult = { ok: false, reason: 'rejected' };
+  try {
+    return Promise.resolve(writer(value)).then(
+      (written): EmrCopyResult => (written === false ? rejected : { ok: true }),
+      () => rejected,
+    );
+  } catch {
+    return Promise.resolve(rejected);
+  }
+}
+
+/** Browser clipboard writer for React Web and Lit: Async Clipboard API, `execCommand` when it is absent. */
+export function writeEmrWebClipboard(text: string): boolean | Promise<void> {
+  const nav = (globalThis as { navigator?: Navigator }).navigator;
+  if (typeof nav?.clipboard?.writeText === 'function') return nav.clipboard.writeText(text);
+  const doc = (globalThis as { document?: Document }).document;
+  if (!doc?.body || typeof doc.execCommand !== 'function') return false;
+  const area = doc.createElement('textarea');
+  area.value = text;
+  area.setAttribute('readonly', '');
+  area.setAttribute('aria-hidden', 'true');
+  area.style.cssText = 'position:fixed;top:0;left:0;opacity:0;pointer-events:none';
+  const previous = doc.activeElement as HTMLElement | null;
+  doc.body.appendChild(area);
+  try {
+    area.select();
+    return doc.execCommand('copy');
+  } catch {
+    return false;
+  } finally {
+    area.remove();
+    previous?.focus?.();
+  }
 }
 
 // ─────────────────────────────────────────────────────────────
