@@ -2440,7 +2440,7 @@ export function EmrCopyButton({
       if (request !== requestRef.current) return;
       setFeedback(result.ok ? 'copied' : 'failed');
       setOutcomeSeq(seq => seq + 1);
-      if (result.ok) callbacksRef.current.onCopied?.(value);
+      if (!('reason' in result)) callbacksRef.current.onCopied?.(value);
       else callbacksRef.current.onCopyFailed?.({ value, reason: result.reason });
       const ms = resolveCopyFeedbackDurationMs(feedbackDurationMs);
       if (ms > 0) {

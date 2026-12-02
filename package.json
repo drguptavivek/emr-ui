@@ -57,6 +57,7 @@
     "@angular/build": "22.1.2",
     "@angular/cli": "22.1.2",
     "@angular/compiler-cli": "22.1.2",
+    "@drguptavivek/emr-controller": "workspace:*",
     "@ng-icons/core": "^35.0.1",
     "@ng-icons/heroicons": "^35.0.1",
     "@playwright/test": "1.55.0",
