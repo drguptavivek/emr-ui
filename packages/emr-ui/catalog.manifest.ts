@@ -3120,3 +3120,110 @@ export const EMR_CATALOG: readonly EmrCatalogEntry[] = [
 
 
 
+
+// ---------------------------------------------------------------------------------------------------------------
+// Devices (docs/RULES.md §6). Every component works on phones, tablets and desktop, on the web and in Expo.
+// Layout adapts by WIDTH CLASS of the component's own container (a master-detail in a 400px side panel on desktop
+// still pushes); only shell patterns (tabs, drawer, sheet, fullscreen) follow the viewport. `expanded` is the
+// reference layout. Anything not listed keeps the same layout at every width and reflows.
+// ---------------------------------------------------------------------------------------------------------------
+
+/** Container width classes: compact < 600px, medium 600–1023px, expanded ≥ 1024px. */
+export const EMR_WIDTH_CLASSES = { compact: 0, medium: 600, expanded: 1024 } as const;
+export type EmrWidthClass = keyof typeof EMR_WIDTH_CLASSES;
+
+export type EmrDeviceAdaptation = 'same' | 'stack' | 'sheet' | 'cards' | 'agenda' | 'split' | 'push' | 'pan' | 'drawer' | 'tabs' | 'fullscreen';
+
+export const EMR_DEVICE_ADAPTATIONS: Readonly<Record<EmrDeviceAdaptation, string>> = {
+  same: 'Same layout; content reflows and wraps within the container.',
+  stack: 'Side-by-side parts stack vertically below the A10 breakpoint.',
+  sheet: 'Popover, menu, listbox or picker opens as a bottom sheet: full width, bottom-anchored, close action, safe-area padding, focus returns to the trigger.',
+  cards: 'Table rows become a list of cards: primary column as title, key columns as label/value pairs, row actions in the card. Same rows, same actions.',
+  agenda: 'A time grid or calendar becomes a day list grouped by time.',
+  split: 'Two panes stay visible; the list narrows to a rail beside the detail.',
+  push: 'One pane at a time: list first, detail pushed on select, Back restores list scroll and selection. Also used for editors that become a full-screen route.',
+  pan: 'Geometry is preserved (time grid, chart, diagram, board): the component pans sideways inside its own box with a pinned label column and sticky header; pinch zoom on touch where the geometry needs it.',
+  drawer: 'Shell only. Side navigation collapses into a drawer opened from the top bar.',
+  tabs: 'Shell only. Primary navigation moves to a bottom tab bar.',
+  fullscreen: 'A viewer or capture surface opens full screen when activated, with its own close action.',
+};
+
+/** Shell-only patterns; catalog.spec.ts rejects them on other selectors. */
+export const EMR_SHELL_SELECTORS: readonly string[] = ['emr-app-shell', 'emr-left-nav', 'emr-top-bar', 'emr-bottom-tab-bar'];
+
+/** What a component needs from the device beyond width. Defaults: no keyboard, no gesture, no native module. */
+export interface EmrDeviceInput {
+  /** Soft keyboard to request (`inputMode`) and to test keyboard avoidance with. */
+  readonly keyboard: 'none' | 'text' | 'numeric' | 'decimal';
+  /** Touch gestures that compete with page scroll. */
+  readonly gesture: 'none' | 'pan' | 'pinch' | 'draw';
+  /** Native capability on Expo, injected by the host or a peer dependency. */
+  readonly native: 'none' | 'picker' | 'camera' | 'file';
+}
+
+export interface EmrDeviceSupport {
+  readonly compact: readonly EmrDeviceAdaptation[];
+  readonly medium: readonly EmrDeviceAdaptation[];
+  readonly expanded: readonly EmrDeviceAdaptation[];
+  readonly input: EmrDeviceInput;
+}
+
+type DeviceOverride = Partial<Pick<EmrDeviceSupport, 'compact' | 'medium'>> & { readonly input?: Partial<EmrDeviceInput> };
+const compact = (...adaptations: EmrDeviceAdaptation[]): DeviceOverride => ({ compact: adaptations });
+const group = (names: string, override: DeviceOverride): [string, DeviceOverride][] =>
+  names.trim().split(/\s+/).map((name) => [`emr-${name}`, override]);
+const merge = (...lists: [string, DeviceOverride][][]): Record<string, DeviceOverride> => {
+  const out: Record<string, DeviceOverride> = {};
+  for (const [selector, override] of lists.flat()) {
+    const prev = out[selector] ?? {};
+    out[selector] = { ...prev, ...override, input: { ...prev.input, ...override.input } };
+  }
+  return out;
+};
+
+/** Selector → how it adapts and what it needs. Keys must be catalog selectors (catalog.spec.ts). */
+export const EMR_DEVICE_OVERRIDES: Readonly<Record<string, DeviceOverride>> = merge(
+  // Layout
+  group('select search-select combobox tree-select tag-input color-picker menu split-button schedule-slot-picker favourites-panel right-flyout', compact('sheet')),
+  group('date-input time-input datetime-input', compact('sheet')),
+  group('date-range-input', compact('stack', 'sheet')),
+  // Dialog: short choices as a sheet; forms go full screen; destructive confirmations stay a centred alert (decided per use).
+  group('dialog', compact('sheet', 'fullscreen')),
+  group('paired-input quantity-input columns paired-field range-field refraction-field visual-acuity-field address-field', compact('stack')),
+  group('clinical-form section-card repeatable-group merge-compare record-diff iol-biometry-planner ophthalmic-operative-record consent-capture order-details triage-assessment-card', compact('stack')),
+  group('data-table clinical-list patient-list work-queue prescribing-table', compact('cards')),
+  group('waitlist-queue referral-tracker booked-not-delivered-list access-log sharing-grants rights-requests encounter-charge-sheet surgical-implant-log immunization-ledger', compact('cards')),
+  // Comparison grids keep rows against columns (OD/OS, home vs inpatient medicines): pan, never cards.
+  group('clinical-matrix specialty-exam-matrix medication-reconciliation', compact('pan')),
+  group('appointment-calendar dose-schedule', compact('agenda')),
+  // The MAR's time-across-drugs view is the safety view: pan, with dose administration pushed per drug.
+  group('inpatient-mar', compact('pan', 'push')),
+  group('ed-track-board ward-bed-board observation-flowsheet lab-cumulative-grid microbiology-antibiogram synchronized-time-grid time-axis fluid-balance-chart anaesthesia-record partogram', compact('pan')),
+  group('growth-chart observation-trend bar-chart funnel-chart waveform-strip-viewer audiogram family-pedigree odontogram hess-screen-chart visual-field-summary corneal-topography-summary chemo-regimen-roadmap gonioscopy-chart ocular-motility-chart', compact('pan')),
+  group('master-detail split-workspace privacy-centre patient-documents hierarchy-order-picker field-library-picker', { compact: ['push'], medium: ['split'] }),
+  group('clinical-note-workspace field-generator validation-rule-editor template-composer logic-rule-builder score-builder fhir-questionnaire-mapper', { compact: ['push'], medium: ['split'] }),
+  group('left-nav', { compact: ['drawer'], medium: ['drawer'] }),
+  group('app-shell', { compact: ['tabs', 'drawer'], medium: ['drawer'] }),
+  group('top-bar-search command-palette image-viewer image-cropper pacs-viewer document-viewer clinical-annotation-canvas signature-capture-field', compact('fullscreen')),
+  // Input
+  group('text-input textarea password-input search-input masked-input combobox tag-input search-select top-bar-search command-palette macro-text-field terminology-search coded-input', { input: { keyboard: 'text' } }),
+  group('number-input numeric-stepper quantity-input paired-input paired-field range-field', { input: { keyboard: 'decimal' } }),
+  group('otp-input phone-input pin-pad identifier-entry', { input: { keyboard: 'numeric' } }),
+  group('date-input time-input datetime-input date-range-input partial-date-field duration-input', { input: { keyboard: 'numeric', native: 'picker' } }),
+  group('signature-capture-field clinical-annotation-canvas', { input: { gesture: 'draw' } }),
+  group('image-viewer pacs-viewer document-viewer image-cropper', { input: { gesture: 'pinch' } }),
+  group('image-upload image-field', { input: { native: 'camera' } }),
+  group('file-trigger attachment-field document-upload-queue upload-queue', { input: { native: 'file' } }),
+);
+
+export function emrDeviceSupport(selector: string): EmrDeviceSupport {
+  const o = EMR_DEVICE_OVERRIDES[selector] ?? {};
+  const compactPatterns = o.compact ?? ['same'];
+  const gesture = o.input?.gesture ?? (compactPatterns.includes('pan') ? 'pan' : 'none');
+  return {
+    compact: compactPatterns,
+    medium: o.medium ?? ['same'],
+    expanded: ['same'],
+    input: { keyboard: o.input?.keyboard ?? 'none', gesture, native: o.input?.native ?? 'none' },
+  };
+}

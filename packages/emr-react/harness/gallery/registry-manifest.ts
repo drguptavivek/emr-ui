@@ -37,6 +37,19 @@ export const EMR_REGISTRY_MANIFEST = {
     "authoring": "Template & terminology authoring",
     "shared": "Shared foundations & form components"
   },
+  "deviceAdaptations": {
+    "same": "Same layout; content reflows and wraps within the container.",
+    "stack": "Side-by-side parts stack vertically below the A10 breakpoint.",
+    "sheet": "Popover, menu, listbox or picker opens as a bottom sheet: full width, bottom-anchored, close action, safe-area padding, focus returns to the trigger.",
+    "cards": "Table rows become a list of cards: primary column as title, key columns as label/value pairs, row actions in the card. Same rows, same actions.",
+    "agenda": "A time grid or calendar becomes a day list grouped by time.",
+    "split": "Two panes stay visible; the list narrows to a rail beside the detail.",
+    "push": "One pane at a time: list first, detail pushed on select, Back restores list scroll and selection. Also used for editors that become a full-screen route.",
+    "pan": "Geometry is preserved (time grid, chart, diagram, board): the component pans sideways inside its own box with a pinned label column and sticky header; pinch zoom on touch where the geometry needs it.",
+    "drawer": "Shell only. Side navigation collapses into a drawer opened from the top bar.",
+    "tabs": "Shell only. Primary navigation moves to a bottom tab bar.",
+    "fullscreen": "A viewer or capture surface opens full screen when activated, with its own close action."
+  },
   "items": [
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -122,6 +135,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "same"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Presentational button primitive with variant, size, loading and block states that emits a clicked event without any business logic.",
       "stories": [
         "foundations-primitives--controls"
@@ -244,6 +273,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "same"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "text",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Single-line controlled text field with hint, warning and error, maxLength counter, Clear, prefix and suffix, emitting valueChange, cleared, focused, blurred and submitted.",
       "stories": [
         "foundations-primitives--controls"
@@ -372,6 +417,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "same"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "decimal",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Numeric input supporting integer or decimal input modes with min/max/step constraints, emitting a nullable numeric valueChange.",
       "stories": [
         "foundations-primitives--controls"
@@ -500,6 +561,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "sheet"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "numeric",
+          "gesture": "none",
+          "native": "picker"
+        }
+      },
       "description": "Native date input wrapped in the shared field layout with min/max bounds and a string-valued valueChange.",
       "stories": [
         "foundations-primitives--controls"
@@ -628,6 +705,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "sheet"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Single- and multi-select combobox/listbox driven by an EmrOption list with grouped options, badges, descriptions, chips, and inline clear.",
       "stories": [
         "foundations-primitives--controls",
@@ -753,6 +846,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "stack"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "decimal",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Paired numeric-value-plus-unit-select control for recording quantities such as weight or dosage.",
       "stories": [
         "foundations-primitives--controls",
@@ -884,6 +993,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "stack"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "decimal",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Two side-by-side text inputs or dropdowns (e.g. right/left eye) sharing one label and a configurable separator glyph.",
       "stories": [
         "foundations-primitives--controls"
@@ -1014,6 +1139,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "same"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Labelled checkbox emitting a boolean checkedChange.",
       "stories": [
         "foundations-primitives--controls"
@@ -1141,6 +1282,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "same"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Accessible switch-styled boolean toggle with tile/inline variants, sm/md sizes, labelPlacement, on/off state labels, loading, invalid/warning/error states, and checkedChange/valueChange.",
       "stories": [
         "foundations-primitives--controls"
@@ -1268,6 +1425,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "same"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "One controlled radio option. Use a Radio Group to coordinate the options for one field.",
       "stories": [
         "foundations-building-blocks--radio-option"
@@ -1358,6 +1531,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "same"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "One record field with mutually exclusive radio options rendered from an EmrOption array.",
       "stories": [
         "foundations-primitives--controls"
@@ -1485,6 +1674,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "same"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Small inline status pill coloured by an EmrTone.",
       "stories": [
         "foundations-primitives--controls"
@@ -1616,6 +1821,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "same"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Compact toned label styled like the badge but intended for removable or selectable chip rows.",
       "stories": [
         "foundations-primitives--controls"
@@ -1741,6 +1962,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "same"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Toned alert banner with a title and projected body content, rendered with role=\"status\".",
       "stories": [
         "foundations-primitives--feedback-states"
@@ -1866,6 +2103,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "same"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Generic empty/loading/error placeholder message block used across list and panel components.",
       "stories": [
         "foundations-primitives--feedback-states"
@@ -1991,6 +2244,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "sheet"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "text",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Async-search combobox with a query input, results listbox, multi-select chip row, and arrow-key option navigation.",
       "stories": [
         "foundations-primitives--search-single",
@@ -2125,6 +2394,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "same"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Accessible tablist of EmrOption-driven tabs with roving-tabindex keyboard navigation.",
       "stories": [
         "foundations-primitives--controls"
@@ -2258,6 +2543,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "same"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Presentation-only horizontal or vertical divider with an optional centred label.",
       "stories": [
         "foundations-layout-primitives--separators"
@@ -2382,6 +2683,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "same"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Controlled numeric/Likert rating scale rendered as a radiogroup pip track with min/max anchors and a controller-supplied selection tone.",
       "stories": [
         "foundations-likert-scale--pain-score",
@@ -2521,6 +2838,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "same"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Controlled visual analogue scale: a ruler with major/minor markers marked anywhere along its length by pointer or keyboard, horizontal or vertical (EQ-5D-5L style thermometer).",
       "stories": [
         "foundations-vas-scale--pain-vas",
@@ -2660,6 +2993,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "same"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Single card surface wrapper with an optional title heading and padded or flush body.",
       "stories": [
         "foundations-layout-primitives--single-card",
@@ -2787,6 +3136,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "stack"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Configurable CSS-grid multi-column layout container driven by a column count or explicit track widths.",
       "stories": [
         "foundations-layout-primitives--two-column",
@@ -2913,6 +3278,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "same"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Full-width four-column (field/value/remarks/notes) row used to lay out clinical findings tables.",
       "stories": [
         "foundations-layout-primitives--field-value-remarks-notes"
@@ -3038,6 +3419,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "same"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Shared label plus control plus hint/warning/error frame that wraps a single projected form control.",
       "stories": [
         "emr-fields-frame-and-typed-field--field-frame-states"
@@ -3196,6 +3593,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "same"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Schema-driven field renderer supporting ClinicalFieldDefinition and EmrFieldDefinition across all value types and widget hints, plus six-state assessment status and validation messages.",
       "stories": [
         "emr-fields-frame-and-typed-field--typed-field-showcase",
@@ -3426,6 +3839,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "stack"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Collapsible schema-section container with a heading, description and status badge, wrapping projected section content.",
       "stories": [
         "emr-structures-section-card-and-repeatable-group--section-card-collapsible"
@@ -3600,6 +4029,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "stack"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Add/remove list of repeatable clinical entries, each rendering its fields via emr-typed-field and emitting ClinicalFormIntent events.",
       "stories": [
         "emr-structures-section-card-and-repeatable-group--repeatable-group-populated",
@@ -3823,6 +4268,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "stack"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Full schema-driven clinical form renderer that lays out sections, single fields and repeatable blocks from a ClinicalFormViewModel and emits ClinicalFormIntent events.",
       "stories": [
         "emr-clinical-forms-history--history",
@@ -4065,6 +4526,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "cards"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Generic titled list of ClinicalListItem rows with selection, loading/error/empty states, add/edit/remove actions, and surface variants.",
       "stories": [
         "emr-patient-and-navigation--clinical-list-empty-read-only"
@@ -4209,6 +4686,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "pan"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "pan",
+          "native": "none"
+        }
+      },
       "description": "Row/column clinical assessment matrix supporting per-cell type-specific editors, custom cell renderers, remarks and assessment-status selectors, with a responsive card fallback.",
       "stories": [
         "emr-clinical-assessment--ophthalmology-odos",
@@ -4361,6 +4854,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "directive",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "same"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Structural template directive (ng-template[emrClinicalCellRenderer]) that registers a custom per-row cell renderer for emr-clinical-matrix.",
       "stories": [
         "emr-clinical-assessment--custom-cell-renderer"
@@ -4502,6 +5011,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "same"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Domain wrapper around emr-clinical-list preconfigured with the \"Medications\" heading and heading id.",
       "stories": [
         "emr-patient-and-navigation--clinical-lists"
@@ -4660,6 +5185,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "same"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Domain wrapper around emr-clinical-list preconfigured with the \"Allergies\" heading and heading id.",
       "stories": [
         "emr-patient-and-navigation--clinical-lists"
@@ -4817,6 +5358,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "same"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Domain wrapper around emr-clinical-list preconfigured with the \"Chronic diseases\" heading and heading id.",
       "stories": [
         "emr-patient-and-navigation--clinical-lists"
@@ -4974,6 +5531,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "same"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Domain wrapper around emr-clinical-list preconfigured with the \"Significant personal history\" heading and heading id.",
       "stories": [
         "emr-patient-and-navigation--clinical-lists"
@@ -5132,6 +5705,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "same"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Patient identity header showing demographics, criticality/VIP/allergy badges and an expandable details region.",
       "stories": [
         "emr-patient-and-navigation--patient-card",
@@ -5297,6 +5886,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "cards"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Searchable, sortable patient results table with loading/error/empty states and row selection.",
       "stories": [
         "emr-patient-and-navigation--patient-list",
@@ -5439,6 +6044,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "same"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Keyboard-navigable horizontal or vertical event timeline coloured by encounter-kind tone.",
       "stories": [
         "emr-clinical-assessment--encounter-timeline-vertical",
@@ -5579,6 +6200,23 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "tabs",
+          "drawer"
+        ],
+        "medium": [
+          "drawer"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Top-level layout shell projecting navigation, main content and overlay regions with light/dark theming.",
       "stories": [
         "emr-patient-and-navigation--application-shell-light",
@@ -5714,6 +6352,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "drawer"
+        ],
+        "medium": [
+          "drawer"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Collapsible, recursively nested primary navigation tree with active/expanded state and badges.",
       "stories": [
         "emr-patient-and-navigation--collapsible-navigation",
@@ -5839,6 +6493,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "sheet"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Focus-trapped modal side panel with header, optional back/close actions and projected body/footer content.",
       "stories": [
         "emr-patient-and-navigation--right-flyout",
@@ -6001,6 +6671,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "same"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Multi-phase clinical checklist (e.g. sign-in/time-out/sign-out) with phase navigation, item completion and signoff display.",
       "stories": [
         "emr-safety-staged-checklist--incomplete",
@@ -6170,6 +6856,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "same"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Pre-anaesthesia checklist wrapper composing patient/procedure context, an embedded emr-clinical-form, validation errors and action buttons.",
       "stories": [
         "emr-safety-pac-checklist--default",
@@ -6397,6 +7099,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "pan"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "pan",
+          "native": "none"
+        }
+      },
       "description": "Family history pedigree list with sex/vital-status/affected legend symbols and an add-person action.",
       "stories": [
         "emr-history-family-history--populated",
@@ -6562,6 +7280,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "same"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "none",
+          "native": "file"
+        }
+      },
       "description": "Native file-picker dropzone plus queued-candidate list for document intake, without performing any upload itself.",
       "stories": [
         "emr-documents--upload-queue"
@@ -6722,6 +7456,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "push"
+        ],
+        "medium": [
+          "split"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Searchable, filterable, sortable patient document library rendered as both a table and a card list with preview/download/delete actions.",
       "stories": [
         "emr-documents--patient-documents",
@@ -6886,6 +7636,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "fullscreen"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "pinch",
+          "native": "none"
+        }
+      },
       "description": "Modal raster document viewer with page/document navigation, zoom, rotate and reset controls for images and paginated PDFs.",
       "stories": [
         "emr-documents--image-viewer",
@@ -7050,6 +7816,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "push"
+        ],
+        "medium": [
+          "split"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Hierarchical catalogue browser (e.g. laboratory/radiology order trees) that composes emr-order-details as the selected-order editing panel.",
       "stories": [
         "emr-orders-and-favourites--laboratory-hierarchy",
@@ -7223,6 +8005,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "stack"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Editable detail rows (checkbox/select/text) for a single selected clinical order.",
       "stories": [
         "emr-orders-and-favourites--order-details-standalone"
@@ -7393,6 +8191,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "sheet"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Tabbed favourites list/editor/apply-result panel for saved order sets, built from emr-tabs and emr-text-input.",
       "stories": [
         "emr-orders-and-favourites--favourites-list",
@@ -7572,6 +8386,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "fullscreen"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "draw",
+          "native": "none"
+        }
+      },
       "description": "Drawing canvas for annotating clinical photographs with text, line, curve, circle, polygon and freeform tools.",
       "stories": [
         "emr-clinical-photo-annotation--dermatology",
@@ -7745,6 +8575,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "same"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Diagnostic report/result summary panel (e.g. perimetry) showing device-supplied findings with loading and error states.",
       "stories": [
         "emr-clinical-assessment-ophthalmology--perimetry-result",
@@ -7870,6 +8716,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "same"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Per-eye spectacle prescription table (sphere/cylinder/axis and related fields) with inline warnings/errors and a read-only rendering mode.",
       "stories": [
         "emr-clinical-assessment-ophthalmology--spectacle-prescription",
@@ -7994,6 +8856,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "agenda"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Unambiguous medicine dose card for every dosage form: frequency and site in words first, 1 - 0 - 1 pattern, slot grid with form icons, PRN limits and taper table.",
       "stories": [
         "emr-medications-dose-schedule--tablet-twice-daily",
@@ -8175,6 +9053,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "push"
+        ],
+        "medium": [
+          "split"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Field-authoring workspace that previews a draft ClinicalFieldDefinition via emr-typed-field alongside terminology-search and validation-rule editing panels.",
       "stories": [
         "emr-authoring-field-generator--blank",
@@ -8419,6 +9313,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "same"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "text",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Terminology concept search-and-bind panel (LOINC/SNOMED/UCUM etc.) for attaching TerminologyBinding entries to an authored field.",
       "stories": [
         "emr-authoring-field-generator--terminology-search-standalone"
@@ -8596,6 +9506,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "push"
+        ],
+        "medium": [
+          "split"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Editor for adding and removing typed validation rules (min/max length, min/max value, precision, pattern, date bounds, allowed values, custom) on an authored field.",
       "stories": [
         "emr-authoring-field-generator--validation-rule-editor-standalone"
@@ -8773,6 +9699,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "push"
+        ],
+        "medium": [
+          "split"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Searchable picker over a controller-supplied reusable field catalogue for adding fields into a template section.",
       "stories": [
         "emr-templates-composer--field-library-picker-standalone"
@@ -8950,6 +9892,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "push"
+        ],
+        "medium": [
+          "split"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Top-level EHR template authoring surface composing template metadata editing, the field library picker and a live template preview.",
       "stories": [
         "emr-templates-composer--empty",
@@ -9198,6 +10156,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "same"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Read-style live preview of a template's fields rendered through emr-clinical-form, plus export-artifact controls.",
       "stories": [
         "emr-templates-composer--preview",
@@ -9442,6 +10416,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "same"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Per-eye OCT record: scan details, frame thumbnails, supplied measurements, coded findings and interpretation; OD and OS side by side, stacked when narrow.",
       "stories": [
         "emr-ophthalmology-oct-record--macular-both-eyes",
@@ -9573,6 +10563,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "same"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Single dense row of 44px icon buttons for any annotation surface: tools, colour, width, undo/redo, zoom and save, with arrow-key roving focus.",
       "stories": [
         "emr-annotation-toolbar--all-tools",
@@ -9747,6 +10753,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "same"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Tight numbered list of annotation layers with select, hide, lock, reorder and delete icon buttons and roving keyboard focus.",
       "stories": [
         "emr-annotation-list--populated",
@@ -9922,6 +10944,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "same"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Optical (power) cross and retinoscopy cross per eye as inline SVG: two meridians at controller-supplied TABO axes, each labelled with its supplied power, plus caption lines.",
       "stories": [
         "emr-ophthalmology-meridian-cross--optical-cross-both-eyes",
@@ -10057,6 +11095,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "pan"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "pan",
+          "native": "none"
+        }
+      },
       "description": "Nine-gaze (3x3) motility or duction grid per eye, or one binocular grid, with supplied values, statuses and badges, and cell selection intents.",
       "stories": [
         "emr-ophthalmology-motility-chart--per-eye-normal",
@@ -10186,6 +11240,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "pan"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "pan",
+          "native": "none"
+        }
+      },
       "description": "Time-series grid of observations with sticky row and column headers and in-component horizontal scroll: vitals, cumulative labs with reference range, intake/output with supplied totals, and medication administration.",
       "stories": [
         "emr-observations-flowsheet--vital-signs",
@@ -10330,6 +11400,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "pan"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "pan",
+          "native": "none"
+        }
+      },
       "description": "Inline SVG line and point chart for one or two series over time (BP, IOP OD/OS, HbA1c, weight-for-age) with supplied reference bands, growth curves and flags; keyboard point navigation and tooltip.",
       "stories": [
         "emr-observations-trend--blood-pressure",
@@ -10473,6 +11559,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "same"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Dictation and typed-note transcript whose evidence spans are inline buttons numbered by the form fields they feed; selecting one highlights those fields.",
       "stories": [
         "emr-notes-transcript--idle",
@@ -10609,6 +11711,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "same"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Suggested form-field values grouped by section, each numbered to match and quoting its transcript passage, with accept, inline edit, reject and reopen; nothing commits until accepted.",
       "stories": [
         "emr-notes-suggestions--pending",
@@ -10745,6 +11863,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "same"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "text",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Capture-side coded entry: chosen SNOMED CT / ICD-10 / LOINC concepts as removable chips showing code system and code as text, plus a terminology search scoped to the answer-value-set binding.",
       "stories": [
         "emr-fields-coded-input--single",
@@ -10903,6 +12037,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "same"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Record-lifecycle strip for capture forms: save/dirty/saving/conflict/error state, author attribution and signature status with signatories; emits save, discard, conflict-resolution, sign and amend intents.",
       "stories": [
         "emr-capture-status-bar--clean",
@@ -11051,6 +12201,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "same"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Controlled card for a controller-computed score: total, band badge, component breakdown, interpretation and computed-at, with a slim banner variant. Never sums, bands or interprets.",
       "stories": [
         "emr-scores-result-card--early-warning-score",
@@ -11210,6 +12376,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "pan"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "pan",
+          "native": "none"
+        }
+      },
       "description": "Two-source medication reconciliation: controller-paired home list and current orders, words-first dose summaries, source badges, per-row decision and required reason, supplied summary counts; table when wide, cards when narrow.",
       "stories": [
         "emr-medications-reconciliation--admission-twenty-rows",
@@ -11359,6 +12541,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "cards"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Station board for OPD flow (Registration to Counselling): equal-height patient cards with MRN first, priority text badges, call-next, move-to select and a single-station list; station tabs on mobile.",
       "stories": [
         "emr-scheduling-work-queue--ophthalmology-opd",
@@ -11516,6 +12714,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "same"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Gallery picker for choosing a background image visually: search, group chips, square thumbnail tiles with a selection check, and a pinned Favourites section with per-tile star toggles.",
       "stories": [
         "emr-annotation-template-gallery--anatomy-gallery",
@@ -11692,6 +12906,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "sheet"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "numeric",
+          "gesture": "none",
+          "native": "picker"
+        }
+      },
       "description": "Native time-of-day input wrapped in the shared field layout with min/max/step bounds, emitting an HH:mm string or null.",
       "stories": [
         "emr-fields-time-and-datetime--time-blank",
@@ -11825,6 +13055,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "sheet"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "numeric",
+          "gesture": "none",
+          "native": "picker"
+        }
+      },
       "description": "Native datetime-local input wrapped in the shared field layout with min/max bounds, emitting a zone-less YYYY-MM-DDTHH:mm string or null.",
       "stories": [
         "emr-fields-time-and-datetime--date-time-populated",
@@ -11957,6 +13203,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "same"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Mechanical state cell: caller-supplied badge, optional value, attribution line and one action.",
       "stories": [
         "emr-primitives-status-cell--all-tones",
@@ -12092,6 +13354,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "same"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Reusable sign / witness / co-sign block: caller-supplied attestation wording, one row per signatory (name, role, status badge, signed-at or Not supplied) and Sign / Amend buttons gated by canSign / canAmend; emits signRequested, amendRequested and signatorySelected intents.",
       "stories": [
         "emr-capture-attestation--unsigned",
@@ -12250,6 +13528,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "sheet"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Input half of the dose schedule: controller-supplied slots as checkboxes with a numeric or free-text amount per ticked slot, optional preset buttons (OD, BD, TDS, QID), emitting an ordered DoseSlot[].",
       "stories": [
         "emr-medications-slot-picker--four-slots-empty",
@@ -12401,6 +13695,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "same"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "numeric",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Validator-agnostic scan-or-type ID field: raw text input, Scan request, normalised-value confirmation, optional type radios; one intent stream including valueChanged.",
       "stories": [
         "emr-identity--entry-plain",
@@ -12555,6 +13865,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "pan"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "pan",
+          "native": "none"
+        }
+      },
       "description": "Horizontal, keyboard-navigable time scale with controller-supplied ticks, a text-marked current tick, earlier/later shifting and an optional step chooser; fixed-width columns (--emr-time-axis-col) so a flowsheet or trend stacked below lines up.",
       "stories": [
         "emr-observations-time-axis--hourly",
@@ -12699,6 +14025,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "cards"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Controlled tabular data grid with active filter chips, saved-filter menu, bulk actions, density switcher, sortable columns, row selection, pagination, readOnly gating, and loading/empty/error states.",
       "stories": [
         "emr-structures-data-table--populated",
@@ -12848,6 +14190,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "same"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Numbered stage navigation (horizontal or vertical) with optional per-stage status badge, aria-current step, roving tabindex and a read-only list mode.",
       "stories": [
         "emr-primitives-stage-stepper--three-stages",
@@ -12986,6 +14344,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "same"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Mechanical KPI/count tile rendering a caller-supplied label, formatted value, optional subtitle and status badge; tappable when interactive, emitting statSelected.",
       "stories": [
         "emr-primitives-stat-tile--four-kpi-row",
@@ -13113,6 +14487,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "proposed",
+      "devices": {
+        "compact": [
+          "stack"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Consent capture: bounded-scroll notice, language, per-category or per-purpose Agree / Do not agree radiogroups, given-by, guardian fields, method (tap, signature, thumbprint, witnessed verbal) and Submit/Cancel; emits one intent stream.",
       "stories": [
         "emr-consent--capture-adult-self-tap",
@@ -13277,6 +14667,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "proposed",
+      "devices": {
+        "compact": [
+          "same"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Consent review by category and purpose with status badges, withdraw/grant actions, contact channels and preferred number, and a controlled withdraw confirmation in a focus-trapped flyout.",
       "stories": [
         "emr-consent--review-default",
@@ -13458,6 +14864,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "proposed",
+      "devices": {
+        "compact": [
+          "same"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Read-only printable consent receipt (h1, dl of identifiers, one table per category); no intent output.",
       "stories": [
         "emr-consent--receipt",
@@ -13590,6 +15012,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "proposed",
+      "devices": {
+        "compact": [
+          "same"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Compact consent state: controller-supplied badge plus detail; optional tappable variant emits consentDetailsRequested.",
       "stories": [
         "emr-consent--status-badges"
@@ -13742,6 +15180,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "proposed",
+      "devices": {
+        "compact": [
+          "cards"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Controlled list of data-sharing grants: filter chips, grant cards with scope chips, validity or No expiry, status badge, Revoke (only when canRevoke) with a confirmation flyout, and loading/empty/error states.",
       "stories": [
         "emr-privacy-centre--grants-active",
@@ -13884,6 +15338,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "proposed",
+      "devices": {
+        "compact": [
+          "cards"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Controlled access-log list: period choices, entries with actor, role, organisation, action, data and purpose, Report a concern, Load more and loading/empty/error states.",
       "stories": [
         "emr-privacy-centre--access-log-default",
@@ -14022,6 +15492,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "proposed",
+      "devices": {
+        "compact": [
+          "cards"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Controlled rights-requests list and new-request form: kind cards, guidance, description, nominee fields, attach, submit only when canSubmit, withdraw with a confirmation flyout.",
       "stories": [
         "emr-privacy-centre--requests-list",
@@ -14204,6 +15690,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "proposed",
+      "devices": {
+        "compact": [
+          "push"
+        ],
+        "medium": [
+          "split"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Patient self-service home: summary tiles, section tabs and a content slot for the active section the app projects.",
       "stories": [
         "emr-privacy-centre--centre-with-projected-section",
@@ -14386,6 +15888,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "proposed",
+      "devices": {
+        "compact": [
+          "same"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Who this is, by identifier: full (primary identifier large, other identifiers with status badges, demographics, alerts, confirm / not this patient / add identifier) or compact (one wrapping line, +N chip, alerts).",
       "stories": [
         "emr-identity--card-full",
@@ -14538,6 +16056,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "proposed",
+      "devices": {
+        "compact": [
+          "same"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Duplicate-check outcome for an identifier: findings with evidence and a compact candidate card, per-finding acknowledgement, confirm / add as additional / replace existing, and merge / re-enter / cancel when blocked.",
       "stories": [
         "emr-identity--check-blocked",
@@ -14697,6 +16231,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "proposed",
+      "devices": {
+        "compact": [
+          "same"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Link several cards to one patient: identity header, scan-or-type entry, per-card state (checking, invalid, on another patient with same / not same person), primary card radio, remove, submit only when allowed.",
       "stories": [
         "emr-identity--link-cards-mixed",
@@ -14856,6 +16406,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "proposed",
+      "devices": {
+        "compact": [
+          "same"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Controlled contact-attempt form: reason heading, number radios with a Call button once selected, channel, reached toggle, outcome radios with the consequence shown as an info alert, next action date with error, note, Save only when canSubmit (else submitError), Cancel.",
       "stories": [
         "emr-workflow--contact-no-selection",
@@ -15033,6 +16599,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "proposed",
+      "devices": {
+        "compact": [
+          "same"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "One-line contact-attempt summary with an optional status badge and a Log attempt button shown only when actionable.",
       "stories": [
         "emr-workflow--contact-summary-with-action",
@@ -15199,6 +16781,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "proposed",
+      "devices": {
+        "compact": [
+          "stack"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Controlled comparison of 2–4 patient records: per-source identity header and Keep-as-surviving-record radio; table of fields with \"≠ Differs\"/\"Same\" text badges and per-source Use radios; stacked cards below 720px container width; Confirm merge only when canConfirm, Reject, Cancel. Never compares values.",
       "stories": [
         "emr-workflow--merge-two-sources",
@@ -15354,6 +16952,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "proposed",
+      "devices": {
+        "compact": [
+          "same"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Controlled list of offline drafts and sent records: title, subtitle, patient, updated time and state badge; Open, Move to another patient and Discard per row (only when allowed), discard confirmation flyout, and loading/empty/error states with Retry.",
       "stories": [
         "emr-workflow--drafts-mixed",
@@ -15495,6 +17109,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "same"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "RPC desk arrival linker: compact identity card, purpose of visit radios, open referrals checkbox list, optional UHID entry and Submit/Cancel.",
       "stories": [
         "emr-desk-and-spectacles--arrival-linker-default"
@@ -15653,6 +17283,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "same"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Spectacle delivery form: compact identity card, booking selection checkboxes, delivery date input and Submit/Cancel.",
       "stories": [
         "emr-desk-and-spectacles--spectacle-delivery-default"
@@ -15808,6 +17454,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "cards"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Booked-not-delivered spectacle work list with centre and date-range filters, row selection, call action, pagination and loading/empty/error states.",
       "stories": [
         "emr-desk-and-spectacles--booked-not-delivered-default"
@@ -15963,6 +17625,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "same"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Read-only cataract episode summary card with stage stepper, follow-ups list and status-driven complete-surgery / add-follow-up / open actions.",
       "stories": [
         "emr-history-patient-history-and-cataract-episode--cataract-episode-operated"
@@ -16098,6 +17776,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "same"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Patient history view composing compact identity, pinned summary blocks (last spectacle Rx, glaucoma/DR screening, open referrals, bookings, cataract episodes) and chronological visit list.",
       "stories": [
         "emr-history-patient-history-and-cataract-episode--patient-history-populated",
@@ -16253,6 +17947,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "stack"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Audit/version diff viewer rendering pre-computed section changes with node-path breadcrumbs, change-kind badges and before/after values.",
       "stories": [
         "emr-analytics-and-records--record-diff-default"
@@ -16382,6 +18092,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "same"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "none",
+          "native": "file"
+        }
+      },
       "description": "Controlled upload queue with file-picker dropzone, queued items with progress bars, retry/remove actions and publish trigger.",
       "stories": [
         "emr-analytics-and-records--upload-queue-default"
@@ -16505,6 +18231,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "pan"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "pan",
+          "native": "none"
+        }
+      },
       "description": "Controlled bar chart with multi-series bars, legend and accessible data-table toggle.",
       "stories": [
         "emr-analytics-and-records--bar-chart-default"
@@ -16638,6 +18380,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "pan"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "pan",
+          "native": "none"
+        }
+      },
       "description": "Controlled stage-conversion funnel chart with proportional bars, conversion labels and accessible data-table toggle.",
       "stories": [
         "emr-analytics-and-records--funnel-chart-default"
@@ -16771,6 +18529,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "same"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "numeric",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Controlled PIN pad with digit dots, error/lockout message, keypad, optional biometric button and forgot-PIN action.",
       "stories": [
         "emr-shell-and-auth--pin-pad-default"
@@ -16936,6 +18710,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "same"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Controlled login form with username input, local-only password field emitted on submit, error message and busy state.",
       "stories": [
         "emr-shell-and-auth--login-form-default"
@@ -17103,6 +18893,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "same"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Mobile bottom tab bar with optional tab badges and raised centre Scan button.",
       "stories": [
         "emr-shell-and-auth--bottom-tab-bar-default"
@@ -17268,6 +19074,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "same"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Compact sync-status pill with tone glyph and label, tappable when interactive.",
       "stories": [
         "emr-shell-and-auth--sync-pill-default"
@@ -17434,6 +19256,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "same"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Controlled toast banner with tone glyph, message, optional action button and dismiss button.",
       "stories": [
         "emr-shell-and-auth--toast-default",
@@ -17596,6 +19434,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "same"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Responsive modal sheet/panel with optional back button, close button, scrollable body and footer slot.",
       "stories": [
         "emr-shell-and-auth--sheet-open"
@@ -17725,6 +19579,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "fullscreen"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "text",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Top-bar global search combobox with grouped results overlay and arrow-key highlight navigation.",
       "stories": [
         "emr-shell-and-auth--top-bar-search-open"
@@ -17870,6 +19740,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "same"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Application top bar composing navigation toggle, title, EmrTopBarSearch and user-menu trigger.",
       "stories": [
         "emr-shell-and-auth--top-bar-default"
@@ -18017,6 +19903,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "cards"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Multi-row clinical prescribing table with per-row move up/down, insert below, remove, inline Morning/Afternoon/Evening/Night dose steppers, duration stepper, and expandable taper schedule.",
       "stories": [
         "emr-medications-prescribing-table--dense-grid",
@@ -18169,6 +20071,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "fullscreen"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "pinch",
+          "native": "none"
+        }
+      },
       "description": "Multi-viewport PACS & DICOMweb diagnostic compare viewer with 1-Up, 2-Up OD vs OS, and 2-Up Active vs Prior baseline modes, slice scrubbing, W/L presets, caliper pins, and impression pull.",
       "stories": [
         "emr-diagnostics-pacs-viewer--two-up-od-os",
@@ -18325,6 +20243,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "pan"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "pan",
+          "native": "none"
+        }
+      },
       "description": "Multi-specialty structured clinical examination & dosing calculator matrix across Ophthalmology (OD/OS slit-lamp & fundus), Pediatrics (mg/kg suspension), Dermatology (BSA% & FTU), and Oncology (BSA mg/m² chemo cycles).",
       "stories": [
         "emr-clinical-assessment-specialty-exam-matrix--ophthalmology",
@@ -18477,6 +20411,23 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "pan",
+          "push"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "pan",
+          "native": "none"
+        }
+      },
       "description": "Inpatient Electronic Medication Administration Record (eMAR) & nursing Kardex grid linked to 7-column prescription orders with BCMA verification and dual-sign high-alert checks.",
       "stories": [
         "emr-inpatient-inpatient-emar--active-shift",
@@ -18629,6 +20580,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "same"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Print-ready (.emr-print) OPD prescription & IPD discharge summary surface compiling demographics, allergies, diagnoses, history, exam, PACS findings, and 7-column Rx schedule.",
       "stories": [
         "emr-encounter-summary-print--opd-prescription",
@@ -18781,6 +20748,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "push"
+        ],
+        "medium": [
+          "split"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Clinical note workspace with authorship, signing and co-sign review, signed addenda, amendment history and section comparison across outpatient, inpatient and operative care.",
       "stories": [
         "emr-notes-clinical-note-workspace--overview"
@@ -18901,6 +20884,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "same"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "text",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Controlled multi-line text area with row sizing, optional character counter, and shared label/hint/error/readOnly chrome.",
       "stories": [
         "foundations-building-blocks--text-and-inputs"
@@ -19026,6 +21025,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "same"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Accessible 44×44px icon button enforcing an ariaLabel with variant, size, pressed, loading, and disabled states.",
       "stories": [
         "foundations-building-blocks--actions-and-navigation"
@@ -19153,6 +21168,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "same"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Segmented radiogroup for compact 2–5 option clinical choices with size/variant/shape/orientation modes, icons, badges, descriptions, tones, clearable/allowDeselect, validation, and roving keyboard navigation.",
       "stories": [
         "foundations-building-blocks--choice-and-selection"
@@ -19280,6 +21311,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "same"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "text",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Standalone filter and search input with clear button, loading busy state, and Enter submission.",
       "stories": [
         "foundations-building-blocks--text-and-inputs"
@@ -19406,6 +21453,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "same"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "text",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Controlled password and passphrase input with accessible show/hide toggle for sign-in and witness re-authentication.",
       "stories": [
         "foundations-building-blocks--text-and-inputs"
@@ -19531,6 +21594,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "same"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "decimal",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Touch-friendly numeric input flanked by 44×44px decrement/increment buttons respecting min, max, step, and unit label.",
       "stories": [
         "foundations-building-blocks--text-and-inputs"
@@ -19656,6 +21735,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "same"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Fieldset-grouped multi-select checkbox list driven by EmrOption items and an immutable string array value.",
       "stories": [
         "foundations-building-blocks--choice-and-selection"
@@ -19783,6 +21878,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "same"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Accessible pagination bar with item range summary, previous/next/page buttons, and optional page-size selector.",
       "stories": [
         "foundations-building-blocks--actions-and-navigation"
@@ -19908,6 +22019,23 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "sheet",
+          "fullscreen"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Controlled modal dialog and alertdialog with focus trapping, Escape/backdrop dismissal, and unclipped print rendering.",
       "stories": [
         "foundations-building-blocks--feedback-and-overlays"
@@ -20016,6 +22144,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "same"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Controlled anchored disclosure popover with Escape dismissal for inline reference ranges and quick details.",
       "stories": [
         "foundations-building-blocks--feedback-and-overlays"
@@ -20124,6 +22268,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "same"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Accessible hover and focus tooltip wrapper linked via aria-describedby for compact labels and icon buttons.",
       "stories": [
         "foundations-building-blocks--feedback-and-overlays"
@@ -20232,6 +22392,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "same"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Determinate and indeterminate progressbar primitive styled by EmrTone with accessible value announcements.",
       "stories": [
         "foundations-building-blocks--status-and-media"
@@ -20353,6 +22529,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "same"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Inline status spinner with accessible label and reduced-motion support.",
       "stories": [
         "foundations-building-blocks--status-and-media"
@@ -20474,6 +22666,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "same"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Token-styled line, rectangle, and circle loading placeholder blocks.",
       "stories": [
         "foundations-building-blocks--status-and-media"
@@ -20595,6 +22803,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "same"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Circular clinician or patient avatar rendering an image with automatic initials and EmrTone fallback.",
       "stories": [
         "foundations-building-blocks--status-and-media"
@@ -20717,6 +22941,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "same"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "none",
+          "native": "file"
+        }
+      },
       "description": "Keyboard-accessible file picker and drag-and-drop trigger emitting serializable EmrFileSelectionItem metadata.",
       "stories": [
         "foundations-building-blocks--status-and-media"
@@ -20843,6 +23083,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "same"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Schema-bound ordinal Likert and continuous VAS clinical rating field with six-state assessment status and validation messages.",
       "stories": [
         "emr-fields-clinical-building-blocks--scales-and-dates"
@@ -21003,6 +23259,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "same"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "numeric",
+          "gesture": "none",
+          "native": "picker"
+        }
+      },
       "description": "Year, year-month, or exact-day clinical date field supporting uncertain historical dates and assessment status.",
       "stories": [
         "emr-fields-clinical-building-blocks--scales-and-dates"
@@ -21163,6 +23435,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "same"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "none",
+          "native": "file"
+        }
+      },
       "description": "Clinical attachment field wrapping EmrFileTrigger, camera/scanner intents, attachment list badges, and assessment status.",
       "stories": [
         "emr-fields-clinical-building-blocks--attachments-and-signatures"
@@ -21322,6 +23610,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "stack"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "decimal",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Field-framed paired clinical measurement input (e.g. systolic/diastolic BP or OD/OS IOP) with unit and assessment status.",
       "stories": [
         "emr-fields-clinical-building-blocks--paired-and-measurements"
@@ -21480,6 +23784,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "same"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "numeric",
+          "gesture": "none",
+          "native": "picker"
+        }
+      },
       "description": "Structured clinical duration field pairing a numeric amount with a UCUM calendar/time unit selector.",
       "stories": [
         "emr-fields-clinical-building-blocks--paired-and-measurements"
@@ -21638,6 +23958,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "stack"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "decimal",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Structured low-to-high range field supporting number, date, time, and datetime bounds with per-side validation, clear action, and assessment status.",
       "stories": [
         "emr-fields-clinical-building-blocks--paired-and-measurements"
@@ -21800,6 +24136,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "fullscreen"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "draw",
+          "native": "none"
+        }
+      },
       "description": "Pointer-captured vector SVG signature pad with signatory metadata and clear intent for consent and witness workflows.",
       "stories": [
         "emr-fields-clinical-building-blocks--attachments-and-signatures"
@@ -21955,6 +24307,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "same"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "numeric",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Structured FHIR ContactPoint phone input with country dial code, national number, extension, and voice/SMS/WhatsApp channels.",
       "stories": [
         "emr-fields-clinical-building-blocks--demographics-and-macros"
@@ -22103,6 +24471,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "stack"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Structured multi-part regional and FHIR Address field with address-use selector and configurable district/state/country options.",
       "stories": [
         "emr-fields-clinical-building-blocks--demographics-and-macros"
@@ -22250,6 +24634,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "same"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "text",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Clinical narrative text field with controlled dot/slash macro expansion suggestions and optional dictation toggle.",
       "stories": [
         "emr-fields-clinical-building-blocks--demographics-and-macros"
@@ -22394,6 +24794,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "same"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Explicit ophthalmic (OD/OS/OU) or anatomic (Right/Left/Bilateral) laterality selector with optional surgical-site confirmation.",
       "stories": [
         "emr-fields-clinical-building-blocks--ophthalmology-fields"
@@ -22543,6 +24959,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "stack"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Structured visual acuity capture supporting Snellen, LogMAR, ETDRS, and low-vision notations with correction and pinhole entry.",
       "stories": [
         "emr-fields-clinical-building-blocks--ophthalmology-fields"
@@ -22694,6 +25126,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "stack"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Coordinated Sphere, Cylinder, Axis, and Near Add refraction row with eye laterality badge, controller-supplied summary, per-part validation, and six-state assessment status.",
       "stories": [
         "emr-fields-clinical-building-blocks--ophthalmology-fields"
@@ -22839,6 +25287,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "same"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Switch-group control supporting tile/inline/card variants, sm/md sizes, vertical/horizontal/grid layouts, tri-state Enable all checkbox, selection limits, exclusive options, and validation.",
       "stories": [
         "foundations-wave2-primitives--choice-and-tree"
@@ -22966,6 +25430,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "same"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Accessible hierarchical tree view with WAI-ARIA roving tabindex traversal, tri-state SVG checkboxes, readOnly node locks, keyword search highlighting, and print expansion.",
       "stories": [
         "foundations-wave2-primitives--choice-and-tree"
@@ -23089,6 +25569,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "sheet"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Dropdown hierarchical tree selector with sibling removable chips, cascade chip removal, outline/filled/subtle variants, search filter, and Escape/outside-click focus restore.",
       "stories": [
         "foundations-wave2-primitives--choice-and-tree"
@@ -23214,6 +25710,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "fullscreen"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "pinch",
+          "native": "none"
+        }
+      },
       "description": "Interactive clinical image inspector with pointer pan, wheel/button zoom, 90° rotation, straighten angle, flip H/V, multi-image strip, and fullscreen modal.",
       "stories": [
         "foundations-wave2-primitives--image-suite"
@@ -23337,6 +25849,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "fullscreen"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "pinch",
+          "native": "none"
+        }
+      },
       "description": "Interactive image cropper with aspect-ratio presets, normalized crop box handles, zoom, pan, 90° rotate, straighten, flip, and canvas dataUrl output.",
       "stories": [
         "foundations-wave2-primitives--image-suite"
@@ -23460,6 +25988,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "same"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "none",
+          "native": "camera"
+        }
+      },
       "description": "Integrated image upload and camera capture control with thumbnail preview grid, fullscreen pan/zoom/rotate viewer, and per-image crop modal.",
       "stories": [
         "foundations-wave2-primitives--image-suite"
@@ -23581,6 +26125,23 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "stack",
+          "sheet"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "numeric",
+          "gesture": "none",
+          "native": "picker"
+        }
+      },
       "description": "Coordinated start–end date or datetime range input with quick presets, weekStartsOn-configurable 2D-keyboard-navigable range calendar, size/variant/warning/per-side validation, and Clear button.",
       "stories": [
         "foundations-wave2-primitives--temporal-and-text"
@@ -23705,6 +26266,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "sheet"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "text",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Free-solo WAI-ARIA combobox pairing ranked/local/remote/none option filtering, match highlighting, Best match cue, rich option metadata, and variants/sizes with custom free-text entry and Clear action.",
       "stories": [
         "foundations-wave2-primitives--temporal-and-text"
@@ -23829,6 +26406,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "sheet"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "text",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Inline multi-chip free-text tokenizer supporting unified value/tags binding, Enter/delimiter/paste CSV commits, lockedTags, maxTags/maxTagLength, variant/size/chipTone, ranked & highlighted ARIA suggestion listbox, 44px hit targets, and Clear all.",
       "stories": [
         "foundations-wave2-primitives--temporal-and-text"
@@ -23953,6 +26546,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "same"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "General-purpose continuous or stepped single-thumb numeric slider with live value readout, unit label, size/tone, optional steppers, proportional clickable marks, committed output, and Clear action.",
       "stories": [
         "foundations-wave2-primitives--formatted-and-sliders"
@@ -24061,6 +26670,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "same"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Unified dual-thumb numeric range slider enforcing non-crossing [low, high] bounds, configurable minimum separation, proportional clickable marks, size/tone, clearable, and committed output.",
       "stories": [
         "foundations-wave2-primitives--formatted-and-sliders"
@@ -24169,6 +26794,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "same"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "text",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Deterministic pattern-masked text input supporting digit (9), alpha (A), alphanumeric (*), escaped literals, custom definitions, caret preservation, inferred inputMode, size/variant, and inline Clear action.",
       "stories": [
         "foundations-wave2-primitives--formatted-and-sliders"
@@ -24279,6 +26920,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "same"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "numeric",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Segmented verification code and PIN input with sparse slot integrity, OS SMS autofill, separatorAfter grouping, size/variant, Backspace/Delete/Home/End navigation, clearable, and secret masking.",
       "stories": [
         "foundations-wave2-primitives--formatted-and-sliders"
@@ -24387,6 +27044,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "sheet"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Accessible action menu button (label, triggerIcon, variant, size, align, defaultOpen, readOnly) opening a floating role=\"menu\" surface with monochrome icons, dividers, shortcuts, danger tone, typeahead, Arrow/Home/End/Escape focus return, and outside dismissal. Structured items add labelled groups, host-owned checkbox and radio rows (checkedChange, menu stays open) and one submenu level (optionally controlled openSubmenuId + openSubmenuIdChange) that flies out beside the panel or drills in at narrow widths and on Expo.",
       "stories": [
         "foundations-wave2-primitives--navigation-and-actions",
@@ -24515,6 +27188,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "sheet"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Primary action button (primary/secondary/outline/danger, sm/md/lg, loading, readOnly) paired with an attached 44px menu toggle opening a keyboard-navigable role=\"menu\" with icons, descriptions, shortcuts, and outside dismissal. Accepts the same structured items as EmrMenu: groups, host-owned checkbox/radio rows (checkedChange) and one submenu level (openSubmenuId + openSubmenuIdChange).",
       "stories": [
         "foundations-wave2-primitives--navigation-and-actions",
@@ -24643,6 +27332,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "same"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Single- or multi-expand disclosure accordion (outlined/flush/card, sm/md, headingLevel, defaultExpandedIds, readOnly) with structured badges, monochrome icons, Arrow/Home/End header nav, and automatic full expansion in print mode.",
       "stories": [
         "foundations-wave2-primitives--navigation-and-actions"
@@ -24770,6 +27475,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "same"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Hierarchical breadcrumb trail with aria-current=\"page\", link href support, chevron SVG separator option, overflowExpanded focus restoration, and collapsible middle overflow.",
       "stories": [
         "foundations-wave2-primitives--navigation-and-actions"
@@ -24897,6 +27618,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "sheet"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Named clinical color swatch radiogroup (44px targets, roving tabIndex, contrast-aware checkmarks, custom hex normalization/rollback, live preview dot, clearable, warning/error validation).",
       "stories": [
         "foundations-wave2-primitives--navigation-and-actions"
@@ -25024,6 +27761,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "same"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "One-click clipboard copy button (outline default, sm/md/lg, iconOnly, accurate copied/copyFailed outcomes from the clipboard provider, failedLabel, stable width, timed feedback reset, value/disabled reset, latest-wins repeats, empty-value guard, polite live-region confirmation).",
       "stories": [
         "foundations-wave2-primitives--navigation-and-actions"
@@ -25155,6 +27908,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "same"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "none",
+          "native": "camera"
+        }
+      },
       "description": "Clinical image capture field wrapping EmrImageUpload inside EmrFieldFrame with fullscreen preview, crop/rotate intents, and six-state assessment status.",
       "stories": [
         "foundations-wave2-primitives--image-suite"
@@ -25313,6 +28082,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "push"
+        ],
+        "medium": [
+          "split"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Multi-pane split clinical workstation container with layout presets (2-pane 50/50, 40/60, 3-pane, focus-primary), minWidthPct-bounded keyboard splitter resizing, pane collapse, @container mobile tabs, and unclipped .emr-print output.",
       "stories": [
         "emr-structures-workstation-containers--split-workspace"
@@ -25441,6 +28226,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "fullscreen"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "text",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Cmd/Ctrl+K clinical command palette and omnibox supporting modal/inline presentation, WAI-ARIA combobox/listbox navigation, category scope tabs (All, Orders, Navigation, SmartPhrases, Calculators, Actions), and Pinned/Recent sections.",
       "stories": [
         "emr-structures-workstation-containers--command-palette"
@@ -25571,6 +28372,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "push"
+        ],
+        "medium": [
+          "split"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Master-detail triage and inbox container with filter chips, search, non-nested multi-select batch toolbar, severity badges, and @container responsive mobileDetailOpen Back-to-list navigation.",
       "stories": [
         "emr-structures-workstation-containers--master-detail-inbox"
@@ -25700,6 +28517,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "pan"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "pan",
+          "native": "none"
+        }
+      },
       "description": "Synchronized multi-track clinical time grid with sticky 124px lead column, 108px scrollable time columns, zoom presets (15m, 1h, 4h, 24h), gated Earlier/Later stepping, sparkline bars, cell notes/badges, and 5 abnormal tones.",
       "stories": [
         "emr-structures-workstation-containers--synchronized-time-grid"
@@ -25826,6 +28659,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "push"
+        ],
+        "medium": [
+          "split"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Visual condition tree builder for authoring VersionedLogicArtifact rules (enableWhen, requiredWhen, alert) with nested ALL/ANY/NOT groups and a three-valued logic test sandbox.",
       "stories": [
         "emr-authoring-visual-builders--logic-rule-builder-true",
@@ -25949,6 +28798,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "push"
+        ],
+        "medium": [
+          "split"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Visual clinical calculator and score builder supporting sum, weighted-sum, and threshold-count modes, missing-item policies, severity interpretation bands, and live test inputs.",
       "stories": [
         "emr-authoring-visual-builders--score-builder-weighted-osdi"
@@ -26071,6 +28936,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "push"
+        ],
+        "medium": [
+          "split"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "FHIR R4/R5 Questionnaire and SDC mapper with side-by-side ClinicalFormSchema linkId tree, item type/terminology bindings, round-trip fidelity diagnostics, and JSON preview.",
       "stories": [
         "emr-authoring-visual-builders--fhir-questionnaire-mapper-r4",
@@ -26195,6 +29076,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "pan"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "pan",
+          "native": "none"
+        }
+      },
       "description": "Bilateral OD/OS 4-quadrant interactive gonioscopy chart supporting Shaffer/Spaeth static and dynamic indentation grading, trabecular pigmentation, iris configuration, and PAS clock-hours.",
       "stories": [
         "emr-ophthalmology-glaucoma-and-motility--gonioscopy-angle-closure-suspect"
@@ -26317,6 +29214,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "pan"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "pan",
+          "native": "none"
+        }
+      },
       "description": "Bilateral automated perimetry (24-2, 30-2, 10-2, Octopus) summary with reliability indices (FL, FP, FN), global indices (VFI, MD, PSD, GHT), and print-safe stippled deviation maps.",
       "stories": [
         "emr-ophthalmology-glaucoma-and-motility--visual-field-arcuate-scotoma"
@@ -26438,6 +29351,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "pan"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "pan",
+          "native": "none"
+        }
+      },
       "description": "Bilateral strabismus Hess/Lees screen tangent coordinate grid (-30° to +30° inner and outer fields) paired with a 9-gaze Prism Bar Cover Test (PBCT) diopter matrix and head-tilt comparison.",
       "stories": [
         "emr-ophthalmology-glaucoma-and-motility--hess-screen-fourth-nerve-palsy"
@@ -26560,6 +29489,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "stack"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Bilateral optical biometry and toric IOL surgical planner showing AL, ACD, LT, WTW, CCT, keratometry, SIA, multi-formula candidate IOL power matrix, and inter-ocular asymmetry warnings.",
       "stories": [
         "emr-ophthalmology-cataract-retina-and-cornea--iol-biometry-toric-plan"
@@ -26684,6 +29629,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "same"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Longitudinal intravitreal anti-VEGF and steroid therapy tracker correlating OCT central subfield thickness (CST), BCVA, fluid compartments (IRF/SRF/PED), and treat-and-extend intervals.",
       "stories": [
         "emr-ophthalmology-cataract-retina-and-cornea--intravitreal-anti-vegf-course"
@@ -26808,6 +29769,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "pan"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "pan",
+          "native": "none"
+        }
+      },
       "description": "Bilateral Scheimpflug and Placido corneal tomography summary displaying K1/K2/Kmax, thinnest pachymetry, Belin-Ambrósio ectasia risk screening, and 4-map refractive views.",
       "stories": [
         "emr-ophthalmology-cataract-retina-and-cornea--corneal-topography-keratoconus"
@@ -26932,6 +29909,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "stack"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Structured ophthalmic microsurgery operative record covering laterality timeout, anesthesia block, incision geometry, phaco metrics (CDE/US/BSS), capsule status, IOL UDI/serial, and prophylaxis.",
       "stories": [
         "emr-ophthalmology-cataract-retina-and-cornea--ophthalmic-operative-phaco-record"
@@ -27055,6 +30048,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "same"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Bilateral contact lens fitting and prescription card supporting soft, toric, multifocal, RGP, and scleral modalities with BC, DIA, sagittal depth, centration/movement fit assessment, and care regimen.",
       "stories": [
         "emr-ophthalmology-cataract-retina-and-cornea--contact-lens-toric-scleral-fit"
@@ -27177,6 +30186,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "agenda"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Multi-resource outpatient clinic and minor OT appointment scheduling calendar with clinician/room columns, time slots, status badges, and overbooking conflict alerts.",
       "stories": [
         "emr-hospital-operations-scheduling-queue-ward-sbar--appointment-calendar-multi-resource"
@@ -27299,6 +30324,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "cards"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Live clinic, diagnostics, and minor OT token queue with priority tiers (STAT/urgent/routine), wait-time SLA breach flags, room assignment, and call-next actions.",
       "stories": [
         "emr-hospital-operations-scheduling-queue-ward-sbar--waitlist-queue-live-token"
@@ -27422,6 +30463,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "pan"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "pan",
+          "native": "none"
+        }
+      },
       "description": "Real-time inpatient ADT ward bed census board displaying bed status (occupied, available, housekeeping-dirty, isolation, reserved), isolation precautions, EWS scores, and transfer actions.",
       "stories": [
         "emr-hospital-operations-scheduling-queue-ward-sbar--ward-bed-board-inpatient-census"
@@ -27545,6 +30602,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "same"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Structured Situation-Background-Assessment-Recommendation (SBAR) clinical shift handover card with illness severity, actionable to-do checklist items, and incoming clinician acknowledgement.",
       "stories": [
         "emr-hospital-operations-scheduling-queue-ward-sbar--sbar-handover-clinical-shift"
@@ -27668,6 +30741,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "pan"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "pan",
+          "native": "none"
+        }
+      },
       "description": "Emergency Department real-time bay census and patient flow board with ESI triage acuity (1–5), length-of-stay 4-hour breach alerts, pending lab/imaging counts, and disposition status.",
       "stories": [
         "emr-l4-acute-care-lab-perioperative--ed-track-board"
@@ -27789,6 +30878,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "stack"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Emergency triage card capturing arrival mode, ESI acuity level (1–5), high-risk clinical red flags, primary survey vitals, pain score (0–10), and isolation screening.",
       "stories": [
         "emr-l4-acute-care-lab-perioperative--triage-assessment-card"
@@ -27910,6 +31015,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "same"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "ACLS Code Blue and trauma resuscitation real-time event recorder tracking elapsed time, rhythm state (VF/pVT, PEA, Asystole, ROSC), CPR cycles, shocks, epinephrine doses, and timestamped interventions.",
       "stories": [
         "emr-l4-acute-care-lab-perioperative--resuscitation-event-log"
@@ -28031,6 +31152,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "same"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Phlebotomy and specimen barcode verification bar displaying order accession, two-identifier patient wristband verification, vacutainer tube types/volumes, and scan/hemolysis rejection status.",
       "stories": [
         "emr-l4-acute-care-lab-perioperative--specimen-collection-bar"
@@ -28152,6 +31289,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "pan"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "pan",
+          "native": "none"
+        }
+      },
       "description": "Longitudinal multi-date clinical laboratory cumulative flowsheet matrix with reference intervals, low/high/critical abnormality flags, abnormal-only filter, and critical value acknowledgement.",
       "stories": [
         "emr-l4-acute-care-lab-perioperative--lab-cumulative-grid"
@@ -28273,6 +31426,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "pan"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "pan",
+          "native": "none"
+        }
+      },
       "description": "Culture and sensitivity (C&S) antibiogram matrix displaying isolated organisms, resistance mechanisms (ESBL/MRSA/CRE), MIC values, S/I/R interpretations, and antimicrobial stewardship recommendations.",
       "stories": [
         "emr-l4-acute-care-lab-perioperative--microbiology-antibiogram"
@@ -28394,6 +31563,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "pan"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "pan",
+          "native": "none"
+        }
+      },
       "description": "Intra-operative anaesthesia record capturing ASA physical status, Mallampati score, airway device, anaesthetic phase (induction to PACU handover), haemodynamic/EtCO2/SpO2 checkpoints, and drug log.",
       "stories": [
         "emr-l4-acute-care-lab-perioperative--anaesthesia-record"
@@ -28515,6 +31700,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "pan"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "pan",
+          "native": "none"
+        }
+      },
       "description": "24-hour intake and output (I/O) fluid balance chart tracking oral/enteral/IV crystalloid/colloid intake streams against urine, drain, and NG output streams with net balance calculation.",
       "stories": [
         "emr-l4-acute-care-lab-perioperative--fluid-balance-chart"
@@ -28636,6 +31837,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "cards"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Perioperative prosthesis and implant UDI/lot/serial/expiry traceability log with sterile package verification, anatomical site recording, and surgical sponge/sharps/instrument count reconciliation.",
       "stories": [
         "emr-l4-acute-care-lab-perioperative--surgical-implant-log"
@@ -28757,6 +31974,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "pan"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "pan",
+          "native": "none"
+        }
+      },
       "description": "WHO Labour Care Guide (LCG) partogram tracking cervical dilatation (0–10 cm), fetal descent station, fetal heart rate, amniotic liquor status, uterine contractions, and alert/action line thresholds.",
       "stories": [
         "emr-maternal-child-specialty-diagnostics-claims-abdm--partogram-active-labour"
@@ -28880,6 +32113,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "pan"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "pan",
+          "native": "none"
+        }
+      },
       "description": "Pediatric WHO and IAP anthropometric centile and Z-score growth chart supporting weight-for-age, height-for-age, head circumference, BMI-for-age, and mid-parental target height.",
       "stories": [
         "emr-maternal-child-specialty-diagnostics-claims-abdm--growth-chart-who-under-five"
@@ -29004,6 +32253,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "cards"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Longitudinal UIP, IAP, and WHO immunization schedule ledger tracking administered, due, overdue, and contraindicated vaccine doses with batch/lot number, route, and AEFI flags.",
       "stories": [
         "emr-maternal-child-specialty-diagnostics-claims-abdm--immunization-ledger-uip"
@@ -29127,6 +32392,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "pan"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "pan",
+          "native": "none"
+        }
+      },
       "description": "12-lead ECG, telemetry, and fetal CTG waveform strip viewer with paper speed (25/50 mm/s), gain (10/20 mm/mV), HR/PR/QRS/QTc intervals, lead selection, and clinician sign-off.",
       "stories": [
         "emr-maternal-child-specialty-diagnostics-claims-abdm--waveform-strip-ecg"
@@ -29250,6 +32531,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "pan"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "pan",
+          "native": "none"
+        }
+      },
       "description": "Permanent and deciduous FDI dental arch odontogram charting tooth status (sound, caries, restored, crown, missing, RCT, implant), periodontal pocket depth, and DMFT index.",
       "stories": [
         "emr-maternal-child-specialty-diagnostics-claims-abdm--odontogram-fdi-chart"
@@ -29373,6 +32670,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "pan"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "pan",
+          "native": "none"
+        }
+      },
       "description": "Bilateral pure-tone audiogram (250–8000 Hz air and bone conduction thresholds in dB HL) displaying pure-tone average (PTA), speech discrimination score (SDS), and Jerger tympanogram type.",
       "stories": [
         "emr-maternal-child-specialty-diagnostics-claims-abdm--audiogram-pure-tone"
@@ -29496,6 +32809,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "pan"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "pan",
+          "native": "none"
+        }
+      },
       "description": "Oncology systemic chemotherapy protocol roadmap displaying BSA, ECOG performance status, pre-chemo ANC/platelet hematologic clearance gate, dose modification percentage, and cycle progression.",
       "stories": [
         "emr-maternal-child-specialty-diagnostics-claims-abdm--chemo-regimen-roadmap"
@@ -29619,6 +32948,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "cards"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Closed-loop specialty consultation and inter-facility referral tracker managing urgency tiers, lifecycle transitions (draft to completed report), clinical questions, and consultant replies.",
       "stories": [
         "emr-maternal-child-specialty-diagnostics-claims-abdm--referral-tracker-closed-loop"
@@ -29742,6 +33087,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "cards"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Encounter coding, tariff, and insurance/PM-JAY pre-authorization charge sheet with ICD-10 diagnosis pointers, itemized service lines, payer coverage toggles, and gross/covered/payable totals.",
       "stories": [
         "emr-maternal-child-specialty-diagnostics-claims-abdm--encounter-charge-sheet-pmjay"
@@ -29866,6 +33227,22 @@ export const EMR_REGISTRY_MANIFEST = {
       ],
       "kind": "component",
       "status": "stable",
+      "devices": {
+        "compact": [
+          "same"
+        ],
+        "medium": [
+          "same"
+        ],
+        "expanded": [
+          "same"
+        ],
+        "input": {
+          "keyboard": "none",
+          "gesture": "none",
+          "native": "none"
+        }
+      },
       "description": "Ayushman Bharat Digital Mission (ABDM) and FHIR Health Information Exchange panel displaying ABHA Number/Address, Scan & Share OPD token, linked care contexts, and DEPA HIU/HIP consent artefacts.",
       "stories": [
         "emr-maternal-child-specialty-diagnostics-claims-abdm--abdm-health-locker"

@@ -130,7 +130,7 @@ function relatedFiles(sourceDir, primaryFiles, react = false, cache = new Map())
 }
 
 export async function generateRegistry({ writeFiles = true, catalog } = {}) {
-  const { EMR_CATALOG, EMR_CATALOG_CATEGORIES, EMR_LAYERS } = await import(join(rootDir, 'packages/emr-ui/catalog.manifest.ts'));
+  const { EMR_CATALOG, EMR_CATALOG_CATEGORIES, EMR_DEVICE_ADAPTATIONS, EMR_LAYERS, emrDeviceSupport } = await import(join(rootDir, 'packages/emr-ui/catalog.manifest.ts'));
   const catalogEntries = catalog ?? EMR_CATALOG;
   const fileCache = new Map();
   const readText = (full) => {
@@ -301,6 +301,8 @@ export async function generateRegistry({ writeFiles = true, catalog } = {}) {
       categories: entry.categories ?? [entry.layer === 6 ? 'authoring' : 'shared'],
       kind: entry.kind,
       status: entry.status,
+      // Phone, tablet, desktop: how the layout adapts (docs/RULES.md §6). Every component supports all three.
+      devices: emrDeviceSupport(entry.selector),
       description: entry.summary,
       stories: entry.stories,
       dependencies: ['@drguptavivek/emr-controller', 'react-native-web'],
@@ -352,6 +354,7 @@ export async function generateRegistry({ writeFiles = true, catalog } = {}) {
     totalItems: items.length,
     layers: EMR_LAYERS,
     categories: EMR_CATALOG_CATEGORIES,
+    deviceAdaptations: EMR_DEVICE_ADAPTATIONS,
     items: items.map(({ files, ...summary }) => ({
       ...summary,
       fileCount: files.length,

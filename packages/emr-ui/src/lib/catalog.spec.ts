@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
-import { EMR_CATALOG, EMR_LAYERS, type EmrCatalogEntry } from '../../catalog.manifest';
+import { EMR_CATALOG, EMR_DEVICE_ADAPTATIONS, EMR_DEVICE_OVERRIDES, EMR_LAYERS, EMR_SHELL_SELECTORS, type EmrCatalogEntry } from '../../catalog.manifest';
 
 const packageRoot = join(process.cwd(), 'packages/emr-ui');
 const libraryRoot = join(packageRoot, 'src/lib');
@@ -170,4 +170,19 @@ describe('EMR UI catalog manifest', () => {
       });
     }
   }
+});
+
+describe('EMR device adaptations', () => {
+  it('names only catalog selectors and known patterns; tabs and drawer only on shell selectors', () => {
+    const selectors = new Set(EMR_CATALOG.map((entry) => entry.selector));
+    for (const [selector, override] of Object.entries(EMR_DEVICE_OVERRIDES)) {
+      expect(selectors.has(selector), `${selector} in EMR_DEVICE_OVERRIDES is not a catalog selector`).toBe(true);
+      for (const adaptation of [...(override.compact ?? []), ...(override.medium ?? [])]) {
+        expect(adaptation in EMR_DEVICE_ADAPTATIONS, `${selector}: unknown adaptation ${adaptation}`).toBe(true);
+        if (adaptation === 'tabs' || adaptation === 'drawer') {
+          expect(EMR_SHELL_SELECTORS.includes(selector), `${selector}: ${adaptation} is a shell-only pattern`).toBe(true);
+        }
+      }
+    }
+  });
 });
