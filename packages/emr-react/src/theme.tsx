@@ -31,6 +31,17 @@ export function useEmrTheme(): EmrTokens {
 }
 
 /** Web uses the exact token weight. Native uses its supported weight increments. */
+/**
+ * True when the theme's background is dark, judged by its luminance rather than one exact hex, so custom dark
+ * palettes (Theme studio, host brands) work. Non-hex backgrounds fall back to comparing against the dark default.
+ */
+export function isDarkTheme(t: EmrTokens): boolean {
+  const hex = /^#([0-9a-f]{6})$/i.exec(t.background.trim())?.[1];
+  if (!hex) return t.background === emrDarkTokens.background;
+  const [r, g, b] = [0, 2, 4].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b < 0.4;
+}
+
 export function fontWeight(weight: number): TextStyle['fontWeight'] {
   const resolved = Platform.OS === 'web' ? weight : Math.round(weight / 100) * 100;
   return String(Math.min(900, Math.max(100, resolved))) as TextStyle['fontWeight'];

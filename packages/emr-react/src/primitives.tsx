@@ -72,7 +72,7 @@ import {
   toggleEmrSelectOption,
 } from './l1-wave2.logic';
 import { useEmrLabels } from './labels';
-import { focusRing, fontFamily, fontWeight, toneColors, useEmrTheme, type EmrTheme } from './theme';
+import { focusRing, fontFamily, fontWeight, isDarkTheme, toneColors, useEmrTheme, type EmrTheme } from './theme';
 
 /** RNW adds `focused` to the Pressable state; RN's types only declare `pressed`. */
 type PressState = PressableStateCallbackType & { focused?: boolean };
@@ -117,7 +117,7 @@ export function EmrBadgeView(p: EmrBadgeProps) {
   const dotOnly = dot && !hasVisibleContent;
 
   const c = toneColors(t, tone);
-  const isDark = t.background === '#020617';
+  const isDark = isDarkTheme(t);
   const solidBg = tone === 'neutral' ? t.text : c.color;
   const solidFg = tone === 'neutral' ? t.surface : isDark ? t.surface : '#ffffff';
   const bg = variant === 'solid' ? solidBg : variant === 'outline' ? 'transparent' : c.backgroundColor;
