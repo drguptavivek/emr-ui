@@ -957,3 +957,68 @@ export function resolveDateInputMaxWidth(precision: EmrDateInputPrecision = 'day
   const base = precision === 'year' ? 140 : precision === 'month' ? 180 : 224;
   return clearable ? base + 36 : base;
 }
+
+// ---- ArrowUp / ArrowDown segment stepping (copy of emr-controller temporal-step.models.ts; parity in emr-date-input.logic.spec.ts) ----
+
+export type EmrUiTemporalStepPattern =
+  | 'dd-mm-yyyy' | 'dd/mm/yyyy' | 'mm-dd-yyyy' | 'mm/dd/yyyy' | 'yyyy-mm-dd' | 'mm-yyyy' | 'yyyy-mm' | 'yyyy'
+  | 'time' | 'time-seconds';
+
+export interface EmrUiTemporalStep {
+  readonly text: string;
+  /** Selection to restore so repeated presses keep stepping the same segment. */
+  readonly start: number;
+  readonly end: number;
+}
+
+type TemporalField = 'd' | 'm' | 'y' | 'h' | 'n' | 's';
+
+export function stepTemporalText(
+  text: string,
+  caret: number,
+  delta: 1 | -1,
+  pattern: EmrUiTemporalStepPattern,
+  hourCycle: '12' | '24' = '24',
+): EmrUiTemporalStep | null {
+  const runs = [...text.matchAll(/\d+/g)].map(m => ({ start: m.index!, end: m.index! + m[0].length, digits: m[0] }));
+  if (!runs.length) return null;
+  const isTime = pattern === 'time' || pattern === 'time-seconds';
+  const fields: TemporalField[] = isTime ? ['h', 'n', 's'] : (pattern.match(/[dmy]/g)!.filter((c, i, a) => a.indexOf(c) === i) as TemporalField[]);
+
+  const meridiem = isTime && hourCycle === '12' ? /\b(AM|PM)\b/i.exec(text) : null;
+  if (meridiem && caret >= meridiem.index) {
+    const next = meridiem[1].toUpperCase() === 'AM' ? 'PM' : 'AM';
+    return { text: text.slice(0, meridiem.index) + next + text.slice(meridiem.index + 2), start: meridiem.index, end: meridiem.index + 2 };
+  }
+
+  // The run holding the caret; a caret on a separator belongs to the run before it.
+  let index = runs.findIndex(run => caret >= run.start && caret <= run.end);
+  if (index < 0) index = Math.max(0, runs.filter(run => run.end <= caret).length - 1);
+  if (index >= fields.length) return null;
+  const run = runs[index]!;
+  const field = fields[index]!;
+  const value = Number(run.digits);
+  const at = (f: TemporalField) => { const i = fields.indexOf(f); return i >= 0 && runs[i] ? Number(runs[i]!.digits) : undefined; };
+
+  let next: number;
+  if (field === 'y') {
+    next = Math.min(9999, Math.max(1, value + delta));
+  } else {
+    const [lo, hi] = field === 'd'
+      ? [1, temporalDaysIn(at('m'), at('y'))]
+      : field === 'm' ? [1, 12]
+      : field === 'h' ? (hourCycle === '12' ? [1, 12] : [0, 23])
+      : [0, 59];
+    // An out-of-range half-typed value (day 45) steps from the nearest edge.
+    const from = Math.min(hi, Math.max(lo, value));
+    next = value < lo || value > hi ? from : from + delta > hi ? lo : from + delta < lo ? hi : from + delta;
+  }
+  const width = field === 'y' ? 4 : 2;
+  const digits = String(next).padStart(width, '0');
+  return { text: text.slice(0, run.start) + digits + text.slice(run.end), start: run.start, end: run.start + digits.length };
+}
+
+function temporalDaysIn(month?: number, year?: number): number {
+  if (!month || month < 1 || month > 12) return 31;
+  return new Date(Date.UTC(year && year > 0 ? year : 2000, month, 0)).getUTCDate();
+}

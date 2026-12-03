@@ -190,6 +190,8 @@ import {
   resolvePairedSideOptions,
   resolveTextInputEdit,
   stepNumberInputValue,
+  stepTemporalText,
+  type EmrTemporalStepPattern,
 } from '@drguptavivek/emr-controller';
 import {
   buildLitCalendarMonthGrid,
@@ -3307,6 +3309,21 @@ function renderSharedLitTimePopover(opts: {
   </div>`;
 }
 
+/**
+ * ArrowUp / ArrowDown step the date or time segment under the caret (see `stepTemporalText`). The stepped text goes
+ * through the input's own `input` handler, so sanitizing, bounds and valueChange stay in one place.
+ */
+function stepTemporalInput(e: KeyboardEvent, pattern: EmrTemporalStepPattern, hourCycle: '12' | '24' = '24'): void {
+  if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
+  const el = e.target as HTMLInputElement;
+  const next = stepTemporalText(el.value, el.selectionStart ?? 0, e.key === 'ArrowUp' ? 1 : -1, pattern, hourCycle);
+  if (!next) return;
+  e.preventDefault();
+  el.value = next.text;
+  el.dispatchEvent(new Event('input', { bubbles: true }));
+  el.setSelectionRange(next.start, next.end);
+}
+
 export class EmrDateInputElement extends EmrLitElement {
   static override styles = [emrShadowStyles, l1Styles];
 
@@ -3548,6 +3565,7 @@ export class EmrDateInputElement extends EmrLitElement {
             if (this.canEdit && e.key === 'Enter') {
               this.dispatchEvent(new CustomEvent('submitted', { bubbles: true, composed: true }));
             }
+            if (this.canEdit) stepTemporalInput(e, format);
           }}
           @blur=${(e: Event) => {
             this.draft = undefined;
@@ -3808,6 +3826,7 @@ export class EmrTimeInputElement extends EmrLitElement {
             if (!this.locked && e.key === 'Enter') {
               this.dispatchEvent(new CustomEvent('submitted', { bubbles: true, composed: true }));
             }
+            if (!this.locked) stepTemporalInput(e, this.precision === 'second' ? 'time-seconds' : 'time', this.hourCycle);
           }}
           @blur=${(e: Event) => {
             const el = e.target as HTMLInputElement;

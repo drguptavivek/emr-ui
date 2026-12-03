@@ -75,6 +75,8 @@ import {
   splitDateTimeParts,
   stepNumberInputValue,
   stepNumberValue,
+  stepTemporalText,
+  type EmrUiTemporalStepPattern,
   canStepNumberInput,
   formatNumberInputText,
   stepUiCalendarMonth,
@@ -98,6 +100,21 @@ import {
 } from './emr-wave2.logic';
 
 let nextFieldBaseId = 0;
+
+function stepTemporalInput(event: KeyboardEvent, pattern: EmrUiTemporalStepPattern, hourCycle: '12' | '24' = '24'): void {
+  if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
+  const el = event.target as HTMLInputElement;
+  const next = stepTemporalText(el.value, el.selectionStart ?? 0, event.key === 'ArrowUp' ? 1 : -1, pattern, hourCycle);
+  if (!next) return;
+  event.preventDefault();
+  el.value = next.text;
+  el.dispatchEvent(new Event('input', { bubbles: true }));
+  el.setSelectionRange(next.start, next.end);
+  // The controlled resync rewrites the text after the host answers, which drops the selection; keep the stepped segment.
+  requestAnimationFrame(() => {
+    if (el.value === next.text) el.setSelectionRange(next.start, next.end);
+  });
+}
 
 interface PendingDomSync {
   readonly element: HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
@@ -540,6 +557,7 @@ export class EmrNumberInputComponent extends EmrSignalFieldBase {
             (input)="onInput($event)"
             (blur)="onBlur($event)"
             (keydown.enter)="onEnter()"
+            (keydown)="onStepKey($event)"
           />
           @if (clearable() && value() && !readOnly() && !disabled()) {
             <button
@@ -850,6 +868,12 @@ export class EmrDateInputComponent extends EmrSignalFieldBase {
     if (this.readOnly() || this.disabled()) return;
     this.submitted.emit();
   }
+
+  /** ArrowUp / ArrowDown step the segment under the caret; the stepped text runs through `onInput`. */
+  protected onStepKey(event: KeyboardEvent): void {
+    if (this.readOnly() || this.disabled()) return;
+    stepTemporalInput(event, this.format());
+  }
 }
 
 /** Controlled time-of-day input. Wire value is always 24-hour `'HH:mm'` (or `'HH:mm:ss'`) or `null`. */
@@ -899,6 +923,7 @@ export class EmrDateInputComponent extends EmrSignalFieldBase {
             (input)="onInput($event)"
             (blur)="onBlur($event)"
             (keydown.enter)="onEnter()"
+            (keydown)="onStepKey($event)"
           />
           @if (showClear()) {
             <button
@@ -1215,6 +1240,12 @@ export class EmrTimeInputComponent extends EmrSignalFieldBase {
   protected onEnter(): void {
     if (this.readOnly() || this.disabled()) return;
     this.submitted.emit();
+  }
+
+  /** ArrowUp / ArrowDown step the segment under the caret; the stepped text runs through `onInput`. */
+  protected onStepKey(event: KeyboardEvent): void {
+    if (this.readOnly() || this.disabled()) return;
+    stepTemporalInput(event, this.precision() === 'second' ? 'time-seconds' : 'time', this.hourCycle());
   }
 
   protected onClear(event: Event): void {

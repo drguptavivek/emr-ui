@@ -44,3 +44,21 @@ describe('emr-inputs.logic date input parity with @drguptavivek/emr-controller',
     }
   });
 });
+
+describe('emr-inputs.logic temporal stepping parity with @drguptavivek/emr-controller', () => {
+  it('steps every pattern, caret and direction identically', () => {
+    const cases = [
+      ['dd-mm-yyyy', '31-12-2026'], ['mm/dd/yyyy', '02/29/2028'], ['yyyy-mm-dd', '2026-02-28'], ['mm-yyyy', '12-2026'],
+      ['yyyy', '2026'], ['time', '23:59'], ['time-seconds', '00:00:59'], ['time', '12:05 PM'], ['dd-mm-yyyy', '45-1'], ['time', ''],
+    ] as const;
+    for (const [pattern, text] of cases) {
+      for (let caret = 0; caret <= text.length; caret++) {
+        for (const delta of [1, -1] as const) {
+          for (const cycle of ['12', '24'] as const) {
+            expect(ui.stepTemporalText(text, caret, delta, pattern, cycle)).toEqual(controller.stepTemporalText(text, caret, delta, pattern, cycle));
+          }
+        }
+      }
+    }
+  });
+});

@@ -59,6 +59,7 @@ import {
   splitDateTimeParts,
   stepCalendarMonth,
   stepNumberInputValue,
+  stepTemporalText,
   todayCalendarParts,
   type DateDisplayFormat,
   type DatePrecision,
@@ -1237,6 +1238,26 @@ export function EmrTypedText({
   const targetSize = size === 'lg' ? 48 : Math.max(44, t.controlHeight);
   const pickerOpen = calOpen || timeOpen;
 
+  const applyText = (text: string) => {
+    if (!canEdit) return;
+    const clean = isTime ? sanitizeControllerTimeText(text, { hourCycle }) : sanitizeDateText(text, mode as DateDisplayFormat);
+    setDraft(clean);
+    setLeft(false);
+    const parsed = parseForMode(clean);
+    if (parsed.status === 'empty') {
+      onValueChange(null);
+    } else if (parsed.status === 'valid') {
+      const oob = isTime
+        ? isTimeOutOfBounds(parsed.value, min, max)
+        : isIsoDateOutOfBounds(parsed.value, min, max, datePrecision);
+      if (oob) {
+        setLeft(true);
+        return;
+      }
+      onValueChange(parsed.value);
+    }
+  };
+
   const openPicker = () => {
     if (!canEdit) return;
     if (groupWrapRef.current && typeof groupWrapRef.current.measureInWindow === 'function') {
@@ -1296,25 +1317,19 @@ export function EmrTypedText({
           setDraft(d => (keepDraftOnBlur && parseForMode(d).status === 'draft' ? d : formatForMode(value)));
           props.onBlur?.(e);
         }}
-        onChangeText={text => {
-          if (!canEdit) return;
-          const clean = isTime ? sanitizeControllerTimeText(text, { hourCycle }) : sanitizeDateText(text, mode as DateDisplayFormat);
-          setDraft(clean);
-          setLeft(false);
-          const parsed = parseForMode(clean);
-          if (parsed.status === 'empty') {
-            onValueChange(null);
-          } else if (parsed.status === 'valid') {
-            const oob = isTime
-              ? isTimeOutOfBounds(parsed.value, min, max)
-              : isIsoDateOutOfBounds(parsed.value, min, max, datePrecision);
-            if (oob) {
-              setLeft(true);
-              return;
-            }
-            onValueChange(parsed.value);
-          }
+        onKeyPress={e => {
+          props.onKeyPress?.(e);
+          // Web: ArrowUp / ArrowDown step the segment under the caret, like native date/time inputs. Native keyboards have no arrows.
+          const key = e.nativeEvent?.key;
+          const el = (e as unknown as { target?: HTMLInputElement }).target;
+          if (!canEdit || (key !== 'ArrowUp' && key !== 'ArrowDown') || !el || typeof el.selectionStart !== 'number') return;
+          const next = stepTemporalText(displayed, el.selectionStart, key === 'ArrowUp' ? 1 : -1, mode, hourCycle);
+          if (!next) return;
+          (e as { preventDefault?: () => void }).preventDefault?.();
+          applyText(next.text);
+          requestAnimationFrame(() => el.setSelectionRange(next.start, next.end));
         }}
+        onChangeText={text => applyText(text)}
       />
       {clearable && value && canEdit ? (
         <Pressable
