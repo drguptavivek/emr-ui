@@ -1,6 +1,6 @@
 # Plan: one renderer (React Native + React web), lighter and faster
 
-> **Superseded on 3 Dec 2026** by [care-contribution-plan.md](./care-contribution-plan.md). The owner chose to build
+> **Superseded on 3 Dec 2026** by the CARE plan, now at `~/workspace/ohc/plans/care-contribution-plan.md`. The owner chose to build
 > the EMR by extending CARE. This file is kept for the record, along with the reviews of it (Fable, Codex, Neon).
 
 **Status:** draft v2 for review. None of this has been done yet.
