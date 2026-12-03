@@ -3156,7 +3156,7 @@ export interface EmrDeviceInput {
   /** Soft keyboard to request (`inputMode`) and to test keyboard avoidance with. */
   readonly keyboard: 'none' | 'text' | 'numeric' | 'decimal';
   /** Touch gestures that compete with page scroll. */
-  readonly gesture: 'none' | 'pan' | 'pinch' | 'draw';
+  readonly gesture: 'none' | 'pan' | 'pinch' | 'draw' | 'drag';
   /** Native capability on Expo, injected by the host or a peer dependency. */
   readonly native: 'none' | 'picker' | 'camera' | 'file';
 }
@@ -3190,11 +3190,19 @@ export const EMR_DEVICE_OVERRIDES: Readonly<Record<string, DeviceOverride>> = me
   // Dialog: short choices as a sheet; forms go full screen; destructive confirmations stay a centred alert (decided per use).
   group('dialog', compact('sheet', 'fullscreen')),
   group('paired-input quantity-input columns paired-field range-field refraction-field visual-acuity-field address-field', compact('stack')),
-  group('clinical-form section-card repeatable-group merge-compare record-diff iol-biometry-planner ophthalmic-operative-record consent-capture order-details triage-assessment-card', compact('stack')),
-  group('data-table clinical-list patient-list work-queue prescribing-table', compact('cards')),
+  group('clinical-form section-card repeatable-group record-diff ophthalmic-operative-record consent-capture order-details triage-assessment-card', compact('stack')),
+  group('data-table clinical-list patient-list work-queue medication-list allergy-list chronic-disease-list personal-history-list', compact('cards')),
+  // Prescribing keeps drug, strength, dose/unit, route and warnings visible together: pan the table, push the row editor.
+  group('prescribing-table', compact('pan', 'push')),
+  // IOL planner: inputs stack, the OD/OS power tables pan.
+  group('iol-biometry-planner', compact('stack', 'pan')),
+  group('coded-input', compact('sheet')),
+  group('abdm-health-locker-panel', compact('cards')),
+  // Merge: identity cards stack, the field-by-field comparison pans.
+  group('merge-compare', compact('stack', 'pan')),
   group('waitlist-queue referral-tracker booked-not-delivered-list access-log sharing-grants rights-requests encounter-charge-sheet surgical-implant-log immunization-ledger', compact('cards')),
   // Comparison grids keep rows against columns (OD/OS, home vs inpatient medicines): pan, never cards.
-  group('clinical-matrix specialty-exam-matrix medication-reconciliation', compact('pan')),
+  group('clinical-matrix specialty-exam-matrix medication-reconciliation spectacle-prescription contact-lens-prescription intravitreal-course-tracker', compact('pan')),
   group('appointment-calendar dose-schedule', compact('agenda')),
   // The MAR's time-across-drugs view is the safety view: pan, with dose administration pushed per drug.
   group('inpatient-mar', compact('pan', 'push')),
@@ -3207,9 +3215,14 @@ export const EMR_DEVICE_OVERRIDES: Readonly<Record<string, DeviceOverride>> = me
   group('top-bar-search command-palette image-viewer image-cropper pacs-viewer document-viewer clinical-annotation-canvas signature-capture-field', compact('fullscreen')),
   // Input
   group('text-input textarea password-input search-input masked-input combobox tag-input search-select top-bar-search command-palette macro-text-field terminology-search coded-input', { input: { keyboard: 'text' } }),
-  group('number-input numeric-stepper quantity-input paired-input paired-field range-field', { input: { keyboard: 'decimal' } }),
+  group('number-input numeric-stepper quantity-input paired-input paired-field range-field duration-input refraction-field spectacle-prescription contact-lens-prescription iol-biometry-planner', { input: { keyboard: 'decimal' } }),
+  group('login-form address-field visual-acuity-field', { input: { keyboard: 'text' } }),
+  group('slider range-slider vas', { input: { gesture: 'drag' } }),
+  group('specimen-collection-bar abdm-health-locker-panel', { input: { native: 'camera' } }),
   group('otp-input phone-input pin-pad identifier-entry', { input: { keyboard: 'numeric' } }),
-  group('date-input time-input datetime-input date-range-input partial-date-field duration-input', { input: { keyboard: 'numeric', native: 'picker' } }),
+  group('prescribing-table', { input: { keyboard: 'text' } }),
+  group('date-input time-input datetime-input date-range-input partial-date-field', { input: { keyboard: 'numeric', native: 'picker' } }),
+  group('duration-input', compact('stack')),
   group('signature-capture-field clinical-annotation-canvas', { input: { gesture: 'draw' } }),
   group('image-viewer pacs-viewer document-viewer image-cropper', { input: { gesture: 'pinch' } }),
   group('image-upload image-field', { input: { native: 'camera' } }),

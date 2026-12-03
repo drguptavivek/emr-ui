@@ -2850,7 +2850,7 @@ export const EMR_REGISTRY_MANIFEST = {
         ],
         "input": {
           "keyboard": "none",
-          "gesture": "none",
+          "gesture": "drag",
           "native": "none"
         }
       },
@@ -5013,7 +5013,7 @@ export const EMR_REGISTRY_MANIFEST = {
       "status": "stable",
       "devices": {
         "compact": [
-          "same"
+          "cards"
         ],
         "medium": [
           "same"
@@ -5187,7 +5187,7 @@ export const EMR_REGISTRY_MANIFEST = {
       "status": "stable",
       "devices": {
         "compact": [
-          "same"
+          "cards"
         ],
         "medium": [
           "same"
@@ -5360,7 +5360,7 @@ export const EMR_REGISTRY_MANIFEST = {
       "status": "stable",
       "devices": {
         "compact": [
-          "same"
+          "cards"
         ],
         "medium": [
           "same"
@@ -5533,7 +5533,7 @@ export const EMR_REGISTRY_MANIFEST = {
       "status": "stable",
       "devices": {
         "compact": [
-          "same"
+          "cards"
         ],
         "medium": [
           "same"
@@ -8718,7 +8718,7 @@ export const EMR_REGISTRY_MANIFEST = {
       "status": "stable",
       "devices": {
         "compact": [
-          "same"
+          "pan"
         ],
         "medium": [
           "same"
@@ -8727,8 +8727,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "same"
         ],
         "input": {
-          "keyboard": "none",
-          "gesture": "none",
+          "keyboard": "decimal",
+          "gesture": "pan",
           "native": "none"
         }
       },
@@ -11865,7 +11865,7 @@ export const EMR_REGISTRY_MANIFEST = {
       "status": "stable",
       "devices": {
         "compact": [
-          "same"
+          "sheet"
         ],
         "medium": [
           "same"
@@ -16783,7 +16783,8 @@ export const EMR_REGISTRY_MANIFEST = {
       "status": "proposed",
       "devices": {
         "compact": [
-          "stack"
+          "stack",
+          "pan"
         ],
         "medium": [
           "same"
@@ -16793,7 +16794,7 @@ export const EMR_REGISTRY_MANIFEST = {
         ],
         "input": {
           "keyboard": "none",
-          "gesture": "none",
+          "gesture": "pan",
           "native": "none"
         }
       },
@@ -18721,7 +18722,7 @@ export const EMR_REGISTRY_MANIFEST = {
           "same"
         ],
         "input": {
-          "keyboard": "none",
+          "keyboard": "text",
           "gesture": "none",
           "native": "none"
         }
@@ -19905,7 +19906,8 @@ export const EMR_REGISTRY_MANIFEST = {
       "status": "stable",
       "devices": {
         "compact": [
-          "cards"
+          "pan",
+          "push"
         ],
         "medium": [
           "same"
@@ -19914,8 +19916,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "same"
         ],
         "input": {
-          "keyboard": "none",
-          "gesture": "none",
+          "keyboard": "text",
+          "gesture": "pan",
           "native": "none"
         }
       },
@@ -19976,6 +19978,7 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-tooltip-context.ts",
           "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
+          "l4-prescribing-table.logic.ts",
           "l4-prescribing-table.tsx",
           "labels.tsx",
           "primitives.tsx",
@@ -20003,6 +20006,7 @@ export const EMR_REGISTRY_MANIFEST = {
           "l1-tooltip-context.ts",
           "l1-tooltip.logic.ts",
           "l1-wave2.logic.ts",
+          "l4-prescribing-table.logic.ts",
           "l4-prescribing-table.tsx",
           "labels.tsx",
           "primitives.tsx",
@@ -20054,7 +20058,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL4Elements } from './components/emr/l4-domain.js';\nregisterL4Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 48
+      "fileCount": 49
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -23786,7 +23790,7 @@ export const EMR_REGISTRY_MANIFEST = {
       "status": "stable",
       "devices": {
         "compact": [
-          "same"
+          "stack"
         ],
         "medium": [
           "same"
@@ -23795,9 +23799,9 @@ export const EMR_REGISTRY_MANIFEST = {
           "same"
         ],
         "input": {
-          "keyboard": "numeric",
+          "keyboard": "decimal",
           "gesture": "none",
-          "native": "picker"
+          "native": "none"
         }
       },
       "description": "Structured clinical duration field pairing a numeric amount with a UCUM calendar/time unit selector.",
@@ -24482,7 +24486,7 @@ export const EMR_REGISTRY_MANIFEST = {
           "same"
         ],
         "input": {
-          "keyboard": "none",
+          "keyboard": "text",
           "gesture": "none",
           "native": "none"
         }
@@ -24970,7 +24974,7 @@ export const EMR_REGISTRY_MANIFEST = {
           "same"
         ],
         "input": {
-          "keyboard": "none",
+          "keyboard": "text",
           "gesture": "none",
           "native": "none"
         }
@@ -25137,7 +25141,7 @@ export const EMR_REGISTRY_MANIFEST = {
           "same"
         ],
         "input": {
-          "keyboard": "none",
+          "keyboard": "decimal",
           "gesture": "none",
           "native": "none"
         }
@@ -26558,7 +26562,7 @@ export const EMR_REGISTRY_MANIFEST = {
         ],
         "input": {
           "keyboard": "none",
-          "gesture": "none",
+          "gesture": "drag",
           "native": "none"
         }
       },
@@ -26682,7 +26686,7 @@ export const EMR_REGISTRY_MANIFEST = {
         ],
         "input": {
           "keyboard": "none",
-          "gesture": "none",
+          "gesture": "drag",
           "native": "none"
         }
       },
@@ -29491,7 +29495,8 @@ export const EMR_REGISTRY_MANIFEST = {
       "status": "stable",
       "devices": {
         "compact": [
-          "stack"
+          "stack",
+          "pan"
         ],
         "medium": [
           "same"
@@ -29500,8 +29505,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "same"
         ],
         "input": {
-          "keyboard": "none",
-          "gesture": "none",
+          "keyboard": "decimal",
+          "gesture": "pan",
           "native": "none"
         }
       },
@@ -29631,7 +29636,7 @@ export const EMR_REGISTRY_MANIFEST = {
       "status": "stable",
       "devices": {
         "compact": [
-          "same"
+          "pan"
         ],
         "medium": [
           "same"
@@ -29641,7 +29646,7 @@ export const EMR_REGISTRY_MANIFEST = {
         ],
         "input": {
           "keyboard": "none",
-          "gesture": "none",
+          "gesture": "pan",
           "native": "none"
         }
       },
@@ -30050,7 +30055,7 @@ export const EMR_REGISTRY_MANIFEST = {
       "status": "stable",
       "devices": {
         "compact": [
-          "same"
+          "pan"
         ],
         "medium": [
           "same"
@@ -30059,8 +30064,8 @@ export const EMR_REGISTRY_MANIFEST = {
           "same"
         ],
         "input": {
-          "keyboard": "none",
-          "gesture": "none",
+          "keyboard": "decimal",
+          "gesture": "pan",
           "native": "none"
         }
       },
@@ -31165,7 +31170,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "input": {
           "keyboard": "none",
           "gesture": "none",
-          "native": "none"
+          "native": "camera"
         }
       },
       "description": "Phlebotomy and specimen barcode verification bar displaying order accession, two-identifier patient wristband verification, vacutainer tube types/volumes, and scan/hemolysis rejection status.",
@@ -33229,7 +33234,7 @@ export const EMR_REGISTRY_MANIFEST = {
       "status": "stable",
       "devices": {
         "compact": [
-          "same"
+          "cards"
         ],
         "medium": [
           "same"
@@ -33240,7 +33245,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "input": {
           "keyboard": "none",
           "gesture": "none",
-          "native": "none"
+          "native": "camera"
         }
       },
       "description": "Ayushman Bharat Digital Mission (ABDM) and FHIR Health Information Exchange panel displaying ABHA Number/Address, Scan & Share OPD token, linked care contexts, and DEPA HIU/HIP consent artefacts.",
