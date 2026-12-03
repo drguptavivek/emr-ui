@@ -1503,7 +1503,8 @@ emr-clinical-matrix { display: block; container-type: inline-size; min-width: 0;
 .emr-card__title { font-size: var(--emr-text-md); font-weight: 700; line-height: 1.35; color: var(--emr-text); }
 .emr-card__subtitle { font-size: var(--emr-text-xs); color: var(--emr-text-muted); line-height: 1.35; }
 .emr-card__header-extra:empty,
-.emr-card__footer:empty { display: none; }
+.emr-card__footer:empty,
+.emr-card__header:not(:has(> :not(:empty))) { display: none; }
 .emr-card__body { padding: 16px; }
 .emr-card--pad-sm .emr-card__body { padding: 10px; }
 .emr-card--pad-lg .emr-card__body { padding: 24px; }

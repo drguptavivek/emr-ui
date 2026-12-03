@@ -62,7 +62,7 @@ import {
   moveColorSwatchFocusIndex,
   moveEmrMenuFocusId,
   normalizeHexColor,
-  resolveAccordionExpandedIds,
+  resolveAccordionActiveIds,
   resolveColorSwatchTabStopIndex,
   resolveCopyFeedbackDurationMs,
   runEmrClipboardCopy,
@@ -1596,11 +1596,7 @@ export function EmrAccordion({
 
   const [uncontrolledIds, setUncontrolledIds] =
     useState<readonly string[]>(defaultExpandedIds);
-  const activeIds = resolveAccordionExpandedIds(
-    items,
-    expandedIds ?? uncontrolledIds,
-    multiple,
-  );
+  const activeIds = resolveAccordionActiveIds(items, expandedIds, uncontrolledIds, multiple);
 
   const containerRef = useRef<ComponentRef<typeof View> | null>(null);
   const headerRefs = useRef<Array<unknown>>([]);
@@ -1712,6 +1708,7 @@ export function EmrAccordion({
                 onPress={() => handleToggle(item)}
                 {...webProps({
                   id: headerId,
+                  'aria-expanded': isExpanded,
                   'aria-controls': panelId,
                   'aria-readonly': readOnly || undefined,
                   onKeyDown: (e: WebKeyEvent) => {
@@ -1806,9 +1803,7 @@ export function EmrAccordion({
                   className: 'emr-accordion__panel',
                 })}
               >
-                {renderContent ? (
-                  renderContent(item)
-                ) : item.content ? (
+                {renderContent?.(item) ?? (item.content ? (
                   <Text
                     style={{
                       fontSize: size === 'sm' ? t.textXs : t.textSm,
@@ -1818,7 +1813,7 @@ export function EmrAccordion({
                   >
                     {item.content}
                   </Text>
-                ) : null}
+                ) : null)}
               </View>
             ) : null}
           </View>

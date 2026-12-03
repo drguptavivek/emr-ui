@@ -1,6 +1,6 @@
 # Component Audit Report: `emr-card`
 
-- **Verdict**: `PASS`
+- **Verdict**: `PASS` (re-audited 2026-12-03, bead emr-3f0.6.1)
 - **Date**: 2026-11-18
 - **Layer**: L1 (`primitives/`)
 - **Audited Targets**:
@@ -23,3 +23,10 @@
 - **Initial Render & 1:1 Parity**: PASS — Header bar (`Baseline refraction summary` + `Recorded at 09:30 IST`) and body lines rendered identically across React, Lit, and Angular. Zero console/page errors.
 - **Interactive Selection & Active Props (`variant`, `padding`, `tone`, `disabled`)**: PASS — Clicking card toggled `selected=true` (`aria-pressed="true"`, primary border & header tint) across all 3 frameworks; cycling `variant` (`outlined`/`elevated`/`filled`/`subtle`), `padding` (`md`/`lg`/`sm`/`none`), `tone`, and `disabled` synced 1:1 across React, Lit, and Angular.
 - **Dark Theme & `390px` Width**: PASS — Strong contrast in Dark theme and clean `390px` stacking with zero horizontal overflow.
+
+## Re-audit emr-3f0.6.1 (benchmark: Ant Design Card)
+Findings fixed:
+- **Header-only projection swallowed** (Angular, Lit): the header bar and its `header` slot rendered only with a title or subtitle. The header now renders for projected header content alone (Angular: always rendered, hidden by CSS `:has` when empty; Lit: `slotchange`). Lit also shows the footer whenever the `footer` slot has content; `hasFooterSlot` stays for compatibility.
+- **Nested controls activated the card** (all renderers): a click, Enter or Space from a nested button, link, field or ARIA widget bubbled to the card. Shared policy `isEmrCardNestedControlEvent` (emr-controller; mirrored in emr-ui `emr-card.logic.ts`; React via `l1-controller.logic`) now ignores them; plain content and the card itself still activate. React Web uses the Pressable ref as the boundary.
+- Evidence: `tests/gallery-accordion-card-audit.mjs` shows identical results in React, Lit and Angular (nested button and link by click, Enter, Space: 0 activations; plain content, Enter, Space on the card: activated; header-only and footer projection render). Specs: `l1-accordion-card.models.spec.ts`, `l1-accordion-card.spec.ts`.
+- Verdict stays `PASS`; no remaining findings.

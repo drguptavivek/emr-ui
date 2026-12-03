@@ -196,6 +196,8 @@ const POSTOP_ACCORDION_ITEMS: readonly EmrAccordionItem[] = [
     subtitle: 'Redness, Sensitivity, Vision drop, Pain',
     content: 'Return immediately to 24h eye casualty if pain worsens or vision drops.',
   },
+  // No `content`: its panel body is rich (a real button) supplied per renderer, to prove slotted/projected panels work.
+  { id: 'plan', title: 'Follow-up plan', subtitle: 'Rich panel body' },
 ];
 
 const CLINIC_BREADCRUMBS: readonly EmrBreadcrumbItem[] = [
@@ -1713,6 +1715,10 @@ export const PARITY_ENTRIES_L1_L2_WAVE2: readonly ParityEntry[] = [
     size: 'md' | 'sm';
     readOnly: boolean;
     disabled: boolean;
+    rejectChanges: boolean;
+    withDefaults: boolean;
+    open: string;
+    emitted: string;
   }>({
     selector: 'emr-accordion',
     createInitialState: () => ({
@@ -1722,11 +1728,19 @@ export const PARITY_ENTRIES_L1_L2_WAVE2: readonly ParityEntry[] = [
       size: 'md',
       readOnly: false,
       disabled: false,
+      rejectChanges: false,
+      withDefaults: false,
+      open: 'drops',
+      emitted: '',
     }),
     renderReact: ({ state, readOnly, update }) => (
       <EmrAccordion
         controlId="parity-accordion-react"
         items={POSTOP_ACCORDION_ITEMS}
+        defaultExpandedIds={state.withDefaults ? ['drops'] : undefined}
+        renderContent={(item) =>
+          item.id === 'plan' ? <button type="button" data-testid="rich-plan-action">Print taper chart</button> : undefined
+        }
         expandedIds={state.expandedIds}
         multiple={state.multiple}
         variant={state.variant}
@@ -1734,7 +1748,11 @@ export const PARITY_ENTRIES_L1_L2_WAVE2: readonly ParityEntry[] = [
         readOnly={readOnly || state.readOnly}
         disabled={state.disabled}
         onExpandedIdsChange={(ids) =>
-          update('react', 'onExpandedIdsChange', ids, (prev) => ({ ...prev, expandedIds: ids }))
+          update('react', 'onExpandedIdsChange', ids, (prev) => ({
+            ...prev,
+            emitted: ids.join(','),
+            ...(prev.rejectChanges ? {} : { expandedIds: ids, open: ids.join(',') }),
+          }))
         }
         onItemToggled={(ev) => update('react', 'onItemToggled', ev, (prev) => prev)}
       />
@@ -1745,6 +1763,7 @@ export const PARITY_ENTRIES_L1_L2_WAVE2: readonly ParityEntry[] = [
         props={{
           controlId: 'parity-accordion-lit',
           items: POSTOP_ACCORDION_ITEMS,
+          defaultExpandedIds: state.withDefaults ? ['drops'] : [],
           expandedIds: state.expandedIds,
           multiple: state.multiple,
           variant: state.variant,
@@ -1754,12 +1773,17 @@ export const PARITY_ENTRIES_L1_L2_WAVE2: readonly ParityEntry[] = [
         }}
         events={{
           expandedIdsChange: (ids) =>
-            update('lit', 'expandedIdsChange', ids, (prev) => ({
-              ...prev,
-              expandedIds: Array.isArray(ids) ? (ids as readonly string[]) : prev.expandedIds,
-            })),
+            update('lit', 'expandedIdsChange', ids, (prev) => {
+              const next = Array.isArray(ids) ? (ids as readonly string[]) : prev.expandedIds;
+              return {
+                ...prev,
+                emitted: next.join(','),
+                ...(prev.rejectChanges ? {} : { expandedIds: next, open: next.join(',') }),
+              };
+            }),
           itemToggled: (ev) => update('lit', 'itemToggled', ev, (prev) => prev),
         }}
+        slotHtml="<button slot='plan' type='button' data-testid='rich-plan-action'>Print taper chart</button>"
       />
     ),
   }),

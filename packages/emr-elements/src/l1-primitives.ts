@@ -7,6 +7,7 @@ import {
   buildEmrSelectTriggerSummary,
   buildLikertPoints,
   canActivateEmrCard,
+  isEmrCardNestedControlEvent,
   canActivateEmrStatTile,
   canActivateTab,
   canClearRadioGroupValue,
@@ -1718,6 +1719,7 @@ const l1Styles = css`
   .emr-card--pad-sm .emr-card__body { padding: 10px; }
   .emr-card--pad-lg .emr-card__body { padding: 24px; }
   .emr-card--flush .emr-card__body { padding: 0; }
+  .emr-card__header[hidden], .emr-card__footer[hidden] { display: none; }
   .emr-card__footer { padding: 10px 16px; border-top: 1px solid var(--emr-border); background: var(--emr-surface-soft); }
   .separator-plain {
     width: 100%;
@@ -7517,10 +7519,21 @@ export class EmrCardElement extends EmrLitElement {
   @property({ type: Boolean }) selected = false;
   @property({ type: Boolean }) disabled = false;
   @property({ type: Boolean }) readOnly = false;
+  /** Kept for hosts that set it; the footer now also shows whenever the `footer` slot has content. */
   @property({ type: Boolean }) hasFooterSlot = false;
+  @state() private headerSlotted = false;
+  @state() private footerSlotted = false;
 
-  private activateCard(): void {
+  private static slotHasContent(event: Event): boolean {
+    return (event.target as HTMLSlotElement)
+      .assignedNodes({ flatten: true })
+      .some(node => node.nodeType === Node.ELEMENT_NODE || Boolean(node.textContent?.trim()));
+  }
+
+  private activateCard(event: Event): void {
     if (!canActivateEmrCard(this.interactive, this.disabled, this.readOnly)) return;
+    // A press that began in a nested button, link or field belongs to that control, not to the card.
+    if (isEmrCardNestedControlEvent(event.composedPath(), event.currentTarget)) return;
     this.dispatchEvent(new CustomEvent('activated', { bubbles: true, composed: true }));
     this.emitIntent({ type: 'cardActivated', id: this.controlId || this.fallbackHeadingId });
   }
@@ -7554,26 +7567,29 @@ export class EmrCardElement extends EmrLitElement {
       aria-pressed=${this.interactive ? String(this.selected) : nothing}
       aria-disabled=${this.disabled ? 'true' : nothing}
       aria-readonly=${this.interactive && this.readOnly ? 'true' : nothing}
-      @click=${() => this.activateCard()}
+      @click=${(e: Event) => this.activateCard(e)}
       @keydown=${(e: KeyboardEvent) => {
         if (e.key === 'Enter' || e.key === ' ') {
           if (!canActivateEmrCard(this.interactive, this.disabled, this.readOnly)) return;
+          if (isEmrCardNestedControlEvent(e.composedPath(), e.currentTarget)) return;
           e.preventDefault();
-          this.activateCard();
+          this.activateCard(e);
         }
       }}
     >
-      ${heading || this.subtitle
-        ? html`<div class="emr-card__header">
-            <div class="emr-card__header-main">
+      <div class="emr-card__header" ?hidden=${!(heading || this.subtitle || this.headerSlotted)}>
+        ${heading || this.subtitle
+          ? html`<div class="emr-card__header-main">
               ${heading ? html`<h3 id=${hId} class="emr-card__title">${heading}</h3>` : nothing}
               ${this.subtitle ? html`<div class="emr-card__subtitle">${this.subtitle}</div>` : nothing}
-            </div>
-            <slot name="header"></slot>
-          </div>`
-        : nothing}
+            </div>`
+          : nothing}
+        <slot name="header" @slotchange=${(e: Event) => { this.headerSlotted = EmrCardElement.slotHasContent(e); }}></slot>
+      </div>
       <div class="emr-card__body"><slot></slot></div>
-      ${this.hasFooterSlot ? html`<div class="emr-card__footer"><slot name="footer"></slot></div>` : nothing}
+      <div class="emr-card__footer" ?hidden=${!(this.hasFooterSlot || this.footerSlotted)}>
+        <slot name="footer" @slotchange=${(e: Event) => { this.footerSlotted = EmrCardElement.slotHasContent(e); }}></slot>
+      </div>
     </section>`;
   }
 }

@@ -3,6 +3,7 @@ export {
   EMR_VAS_TRACK_INSET_PX,
   buildLikertPoints,
   canActivateEmrCard,
+  isEmrCardNestedControlEvent,
   canActivateEmrFieldValueRow,
   canActivateEmrStatTile,
   canActivateTab,

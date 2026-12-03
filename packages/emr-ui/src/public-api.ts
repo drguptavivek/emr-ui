@@ -27,6 +27,7 @@ export * from './lib/primitives/emr-tree.component';
 export * from './lib/primitives/emr-image.component';
 export * from './lib/primitives/emr-wave2-inputs.component';
 export * from './lib/primitives/emr-wave2-formatted.component';
+export * from './lib/primitives/emr-accordion-panel.directive';
 export * from './lib/primitives/emr-wave2-navigation.component';
 
 // ---------------------------------------------------------------------

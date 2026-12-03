@@ -967,6 +967,7 @@ function ComponentsDocsInner({ theme }: { readonly theme: ReturnType<typeof useG
                         activeItem?.selector === 'emr-color-picker'
                           ? ['md', 'sm']
                           : ['sm', 'md', 'lg'],
+                      slots: ['titled', 'header-only', 'footer'],
                       checkStrategy: ['cascade', 'all', 'leaf'],
                       displayMode: ['path', 'leaf'],
                       shape: activeItem?.selector === 'emr-button' || activeItem?.selector === 'emr-segmented-control' ? ['default', 'pill'] : ['pill', 'rounded'],

@@ -1,6 +1,6 @@
 'use client';
 
-import { Children, createElement, useState, type ReactNode } from 'react';
+import { Children, createElement, useRef, useState, type ReactNode } from 'react';
 import { ActivityIndicator, Platform, Pressable, StyleSheet, Text, View, type PressableStateCallbackType } from 'react-native';
 import type {
   EmrBadge,
@@ -25,6 +25,7 @@ import type {
 } from '@drguptavivek/emr-controller';
 import {
   canActivateEmrCard,
+  isEmrCardNestedControlEvent,
   canActivateEmrFieldValueRow,
   canMutateEmrChip,
   canSelectEmrStatusCell,
@@ -446,6 +447,18 @@ export function EmrSeparator({
   );
 }
 
+/** Web only: true when the press event started inside a nested control of the card (native events carry no DOM path). */
+function isNestedCardPress(event: unknown, card: unknown): boolean {
+  const e = event as { nativeEvent?: unknown } | null;
+  const native = (e?.nativeEvent ?? e) as { composedPath?: () => unknown[]; target?: unknown } | null;
+  if (!native || !card) return false;
+  const path = native.composedPath?.() ?? [];
+  if (path.length === 0) {
+    for (let node = native.target as { parentNode?: unknown } | null; node; node = (node.parentNode as typeof node) ?? null) path.push(node);
+  }
+  return isEmrCardNestedControlEvent(path, card);
+}
+
 /** L1. Card surface with optional heading, subtitle, variants, tone, header/footer slots, and interactive mode. */
 export function EmrCard({
   controlId,
@@ -491,6 +504,7 @@ export function EmrCard({
   children?: ReactNode;
 }) {
   const t = useEmrTheme();
+  const cardRef = useRef<unknown>(null);
   const resolvedLabel = resolveEmrCardLabel(label, title, cardTitle);
   const variant = normalizeEmrCardVariant(variantProp);
   const padding = normalizeEmrCardPadding(paddingProp, padded);
@@ -559,6 +573,7 @@ export function EmrCard({
   if (interactive) {
     return (
       <Pressable
+        ref={cardRef as never}
         nativeID={controlId}
         role="button"
         aria-label={ariaLabel ?? resolvedLabel}
@@ -566,7 +581,11 @@ export function EmrCard({
         aria-disabled={disabled}
         aria-readonly={readOnly}
         disabled={disabled}
-        onPress={canActivate ? () => { onPress?.(); onActivated?.(); } : undefined}
+        onPress={canActivate ? (event: unknown) => {
+          if (isNestedCardPress(event, cardRef.current)) return; // a press that began in a nested button, link or field is that control's
+          onPress?.();
+          onActivated?.();
+        } : undefined}
         style={({ pressed, focused }: PressState) => [
           styles.card,
           shadowStyle,

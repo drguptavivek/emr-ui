@@ -165,6 +165,7 @@ import {
 } from '@drguptavivek/emr-controller';
 import {
   EmrAccordionComponent,
+  EmrAccordionPanelDirective,
   EmrAddressFieldComponent,
   EmrAlertComponent,
   EmrAllergyListComponent,
@@ -329,6 +330,7 @@ const PREVIEW_THEME_VARIABLES = [
     EmrMenu,
     EmrSplitButton,
     EmrAccordionComponent,
+    EmrAccordionPanelDirective,
     EmrBreadcrumbsComponent,
     EmrColorPickerComponent,
     EmrCopyButtonComponent,
@@ -873,19 +875,28 @@ const PREVIEW_THEME_VARIABLES = [
       }
       @case ('emr-card') {
         <emr-card
-          [label]="cardTitle()"
-          [subtitle]="cardSubtitle()"
+          [label]="cardSlots() === 'header-only' ? undefined : cardTitle()"
+          [subtitle]="cardSlots() === 'header-only' ? undefined : cardSubtitle()"
           [variant]="cardVariant()"
           [padding]="cardPadding()"
           [tone]="cardTone()"
           [interactive]="cardInteractive()"
           [selected]="cardSelected()"
           [disabled]="cardDisabled()"
-          (activated)="cardSelected.set(!cardSelected()); emitState({ selected: cardSelected() })"
+          (activated)="cardSelected.set(!cardSelected()); cardActivations.set(cardActivations() + 1); emitState({ selected: cardSelected(), activations: cardActivations() })"
         >
+          @if (cardSlots() === 'header-only') {
+            <button emrCardHeader type="button">Header action</button>
+          }
+          @if (cardSlots() === 'footer') {
+            <span emrCardFooter>Footer note</span>
+          }
           <div style="display:grid;gap:4px;font-size:var(--emr-text-md);color:var(--emr-text);">
             <div>OD: -1.50 DS / -0.50 DC × 90° (BCVA 6/6)</div>
             <div>OS: -1.25 DS / -0.75 DC × 85° (BCVA 6/6)</div>
+            <button type="button" data-testid="card-nested-button">Nested action</button>
+            <a href="#nested" data-testid="card-nested-link">Nested link</a>
+            <p data-testid="card-plain">Plain text</p>
           </div>
         </emr-card>
       }
@@ -1347,14 +1358,19 @@ const PREVIEW_THEME_VARIABLES = [
         <emr-accordion
           controlId="parity-accordion-angular"
           [items]="postopAccordionItems"
+          [defaultExpandedIds]="accordionWithDefaults() ? ['drops'] : []"
           [expandedIds]="accordionExpandedIds()"
           [multiple]="accordionMultiple()"
           [variant]="accordionVariant()"
           [size]="accordionSize()"
           [readOnly]="accordionReadOnly() || readOnly()"
           [disabled]="accordionDisabled()"
-          (expandedIdsChange)="accordionExpandedIds.set($event); emitState({ expandedIds: $event })"
-        />
+          (expandedIdsChange)="onAccordionChange($event)"
+        >
+          <ng-template emrAccordionPanel="plan">
+            <button type="button" data-testid="rich-plan-action">Print taper chart</button>
+          </ng-template>
+        </emr-accordion>
       }
       @case ('emr-breadcrumbs') {
         <emr-breadcrumbs
@@ -2435,6 +2451,8 @@ export class PreviewAppComponent implements OnInit, OnDestroy {
   readonly cardInteractive = signal(true);
   readonly cardSelected = signal(false);
   readonly cardDisabled = signal(false);
+  readonly cardSlots = signal<'titled' | 'header-only' | 'footer'>('titled');
+  readonly cardActivations = signal(0);
   readonly sspSlots: readonly ScheduleSlotDefinition[] = [
     { id: 'm', label: 'Morning', timeHint: '08:00' },
     { id: 'a', label: 'Afternoon', timeHint: '14:00' },
@@ -3264,6 +3282,7 @@ export class PreviewAppComponent implements OnInit, OnDestroy {
       subtitle: 'Redness, Sensitivity, Vision drop, Pain',
       content: 'Return immediately to 24h eye casualty if pain worsens or vision drops.',
     },
+    { id: 'plan', title: 'Follow-up plan', subtitle: 'Rich panel body' },
   ];
   readonly accordionExpandedIds = signal<readonly string[]>(['drops']);
   readonly accordionMultiple = signal(true);
@@ -3271,6 +3290,18 @@ export class PreviewAppComponent implements OnInit, OnDestroy {
   readonly accordionSize = signal<'sm' | 'md'>('md');
   readonly accordionReadOnly = signal(false);
   readonly accordionDisabled = signal(false);
+  readonly accordionRejectChanges = signal(false);
+
+  /** Controlled accordion: the host applies the change, or ignores it when `rejectChanges` is on. */
+  protected onAccordionChange(ids: readonly string[]): void {
+    if (this.accordionRejectChanges()) {
+      this.emitState({ emitted: ids.join(',') });
+      return;
+    }
+    this.accordionExpandedIds.set(ids);
+    this.emitState({ expandedIds: ids, open: ids.join(','), emitted: ids.join(',') });
+  }
+  readonly accordionWithDefaults = signal(false);
   readonly sectionCardCollapsed = signal(false);
   readonly sectionCardCollapsible = signal(true);
   readonly sectionCardVariant = signal<EmrSectionCardVariant>('outlined');
@@ -7412,6 +7443,8 @@ export class PreviewAppComponent implements OnInit, OnDestroy {
       if (typeof s['showMetadata'] === 'boolean') this.ifShowMetadata.set(s['showMetadata']);
       if (typeof s['readOnly'] === 'boolean') this.ifReadOnly.set(s['readOnly']);
     } else if (sel === 'emr-card') {
+      if (s['slots'] === 'titled' || s['slots'] === 'header-only' || s['slots'] === 'footer') this.cardSlots.set(s['slots']);
+      if (typeof s['activations'] === 'number') this.cardActivations.set(s['activations']);
       if (typeof s['title'] === 'string') this.cardTitle.set(s['title']);
       if (typeof s['subtitle'] === 'string') this.cardSubtitle.set(s['subtitle']);
       if (s['variant'] === 'outlined' || s['variant'] === 'elevated' || s['variant'] === 'filled' || s['variant'] === 'subtle') {
@@ -8004,6 +8037,8 @@ export class PreviewAppComponent implements OnInit, OnDestroy {
       if (s['size'] === 'sm' || s['size'] === 'md') this.accordionSize.set(s['size']);
       if (typeof s['readOnly'] === 'boolean') this.accordionReadOnly.set(s['readOnly']);
       if (typeof s['disabled'] === 'boolean') this.accordionDisabled.set(s['disabled']);
+      if (typeof s['rejectChanges'] === 'boolean') this.accordionRejectChanges.set(s['rejectChanges']);
+      if (typeof s['withDefaults'] === 'boolean') this.accordionWithDefaults.set(s['withDefaults']);
     } else if (sel === 'emr-breadcrumbs') {
       if (typeof s['maxItems'] === 'number') this.breadcrumbsMaxItems.set(s['maxItems']);
       if (typeof s['separator'] === 'string') this.breadcrumbsSeparator.set(s['separator']);

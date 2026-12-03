@@ -14,6 +14,8 @@ import {
 } from '@angular/core';
 import type { EmrCardPadding, EmrCardVariant, EmrColumnsAlign, EmrColumnsTrackWidth, EmrTone } from '@drguptavivek/emr-controller';
 
+import { isCardNestedControlEvent } from './emr-card.logic';
+
 let nextCardHeadingId = 0;
 
 /** Presentation surface container with optional header, subtitle, footer, variants, tone, and interactive mode. */
@@ -43,13 +45,13 @@ let nextCardHeadingId = 0;
     '[attr.aria-pressed]': 'interactive() ? selected() : null',
     '[attr.aria-disabled]': 'disabled() ? "true" : null',
     '[attr.aria-readonly]': 'interactive() && readOnly() ? "true" : null',
-    '(click)': 'onActivate()',
+    '(click)': 'onActivate($event)',
     '(keydown.enter)': 'onKeyActivate($event)',
     '(keydown.space)': 'onKeyActivate($event)',
   },
   template: `
-    @if (resolvedLabel() || subtitle()) {
-      <div class="emr-card__header">
+    <div class="emr-card__header">
+      @if (resolvedLabel() || subtitle()) {
         <div class="emr-card__header-main">
           @if (resolvedLabel(); as text) {
             <div class="emr-card__title" [id]="resolvedHeadingId()">{{ text }}</div>
@@ -58,9 +60,9 @@ let nextCardHeadingId = 0;
             <div class="emr-card__subtitle">{{ sub }}</div>
           }
         </div>
-        <div class="emr-card__header-extra"><ng-content select="[emrCardHeader]" /></div>
-      </div>
-    }
+      }
+      <div class="emr-card__header-extra"><ng-content select="[emrCardHeader]" /></div>
+    </div>
     <div class="emr-card__body"><ng-content /></div>
     <div class="emr-card__footer"><ng-content select="[emrCardFooter]" /></div>
   `,
@@ -91,13 +93,15 @@ export class EmrCardComponent {
   );
   protected readonly resolvedPadding = computed<EmrCardPadding>(() => (!this.padded() ? 'none' : this.padding()));
 
-  protected onActivate(): void {
+  protected onActivate(event: Event): void {
     if (!this.interactive() || this.disabled() || this.readOnly()) return;
+    if (isCardNestedControlEvent(event.composedPath(), event.currentTarget)) return;
     this.activated.emit();
   }
 
   protected onKeyActivate(event: Event): void {
     if (!this.interactive() || this.disabled() || this.readOnly()) return;
+    if (isCardNestedControlEvent(event.composedPath(), event.currentTarget)) return;
     event.preventDefault();
     this.activated.emit();
   }

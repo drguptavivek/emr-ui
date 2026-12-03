@@ -1766,6 +1766,8 @@ export const PARITY_ENTRIES_L1_L2: readonly ParityEntry[] = [
     interactive: boolean;
     selected: boolean;
     disabled: boolean;
+    slots: 'titled' | 'header-only' | 'footer';
+    activations: number;
   }>({
     selector: 'emr-card',
     createInitialState: () => ({
@@ -1777,11 +1779,15 @@ export const PARITY_ENTRIES_L1_L2: readonly ParityEntry[] = [
       interactive: true,
       selected: false,
       disabled: false,
+      slots: 'titled',
+      activations: 0,
     }),
     renderReact: ({ state, readOnly, update }) => (
       <EmrCard
-        label={state.title}
-        subtitle={state.subtitle}
+        label={state.slots === 'header-only' ? undefined : state.title}
+        subtitle={state.slots === 'header-only' ? undefined : state.subtitle}
+        header={state.slots === 'header-only' ? <button type="button">Header action</button> : undefined}
+        footer={state.slots === 'footer' ? <ThemedText>Footer note</ThemedText> : undefined}
         variant={state.variant}
         padding={state.padding}
         tone={state.tone}
@@ -1789,11 +1795,14 @@ export const PARITY_ENTRIES_L1_L2: readonly ParityEntry[] = [
         selected={state.selected}
         disabled={state.disabled}
         readOnly={readOnly}
-        onPress={() => update('react', 'onPress', !state.selected, (s) => ({ ...s, selected: !s.selected }))}
+        onPress={() => update('react', 'onPress', !state.selected, (s) => ({ ...s, selected: !s.selected, activations: s.activations + 1 }))}
       >
         <View style={{ gap: 4 }}>
           <ThemedText>OD: -1.50 DS / -0.50 DC × 90° (BCVA 6/6)</ThemedText>
           <ThemedText>OS: -1.25 DS / -0.75 DC × 85° (BCVA 6/6)</ThemedText>
+          <button type="button" data-testid="card-nested-button">Nested action</button>
+          <a href="#nested" data-testid="card-nested-link">Nested link</a>
+          <p data-testid="card-plain">Plain text</p>
         </View>
       </EmrCard>
     ),
@@ -1801,8 +1810,8 @@ export const PARITY_ENTRIES_L1_L2: readonly ParityEntry[] = [
       <LitElementHost
         tag="emr-card"
         props={{
-          label: state.title,
-          subtitle: state.subtitle,
+          label: state.slots === 'header-only' ? '' : state.title,
+          subtitle: state.slots === 'header-only' ? '' : state.subtitle,
           variant: state.variant,
           padding: state.padding,
           tone: state.tone,
@@ -1812,9 +1821,13 @@ export const PARITY_ENTRIES_L1_L2: readonly ParityEntry[] = [
           readOnly,
         }}
         events={{
-          activated: () => update('lit', 'activated', !state.selected, (s) => ({ ...s, selected: !s.selected })),
+          activated: () => update('lit', 'activated', !state.selected, (s) => ({ ...s, selected: !s.selected, activations: s.activations + 1 })),
         }}
-        slotHtml="<div style='display:grid;gap:4px;font-size:var(--emr-text-md);color:var(--emr-text);'><div>OD: -1.50 DS / -0.50 DC × 90° (BCVA 6/6)</div><div>OS: -1.25 DS / -0.75 DC × 85° (BCVA 6/6)</div></div>"
+        slotHtml={
+          (state.slots === 'header-only' ? "<button slot='header' type='button'>Header action</button>" : '') +
+          (state.slots === 'footer' ? "<span slot='footer'>Footer note</span>" : '') +
+          "<div style='display:grid;gap:4px;font-size:var(--emr-text-md);color:var(--emr-text);'><div>OD: -1.50 DS / -0.50 DC × 90° (BCVA 6/6)</div><div>OS: -1.25 DS / -0.75 DC × 85° (BCVA 6/6)</div><button type='button' data-testid='card-nested-button'>Nested action</button><a href='#nested' data-testid='card-nested-link'>Nested link</a><p data-testid='card-plain'>Plain text</p></div>"
+        }
       />
     ),
   }),

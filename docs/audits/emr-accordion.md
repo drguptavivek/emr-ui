@@ -2,7 +2,7 @@
 
 - **Date:** 2026-11-19
 - **Layer:** L1 (`primitives`)
-- **Verdict:** PASS
+- **Verdict:** PASS (re-audited 2026-12-03, bead emr-3f0.6.1)
 - **Verified Renderers:** Angular · React Web · Lit Web Component · (Expo typecheck via `emr-react` `check:react`)
 
 ## 1. Props, Events & Validation Parity
@@ -17,4 +17,10 @@
 - [x] `http://localhost:3300/#emr-accordion` preview cards, Active Props & `components-docs.tsx` cycles, `examples/angular-preview/preview-app.component.ts` wiring, `entries-l1-l2-wave2.tsx`, `docs/catalog/L1-primitives.md`, `catalog.manifest.ts`, `component-api-manifest.ts` (`208`), and `registry` (`210`) updated and verified.
 
 ## 4. Findings / Follow-ups
-- None (`emr-accordion` is `PASS`).
+Re-audit, bead emr-3f0.6.1 (benchmark: shadcn Accordion). The earlier "None" missed controlled-state defects:
+- **Fixed (Lit):** `defaultExpandedIds` overwrote an explicitly empty host `expandedIds`, and a toggle then wrote the controlled `expandedIds` itself. Lit now keeps a private local selection used only while `expandedIds` is `undefined`; a host array is never mutated, so a rejected change leaves the UI unchanged.
+- **Fixed (shared policy):** `resolveAccordionActiveIds` in `emr-controller` (controlled array, even `[]`, wins over local state and defaults); used by React and Lit, Angular already followed the rule. New export, nothing removed or renamed. Lit `expandedIds` is now typed `readonly string[] | undefined` and defaults to `undefined` (was `[]`).
+- **Fixed (React Web):** header buttons exposed no `aria-expanded` in the DOM; now set via web props.
+- **Fixed (rich content):** Angular had no way to project rich panel bodies; added `EmrAccordionPanelDirective` (`<ng-template emrAccordionPanel="id">`). React `renderContent` returning `null`/`undefined` now falls back to `item.content`.
+- **Evidence:** `tests/gallery-accordion-card-audit.mjs` (React, Lit, Angular identical): explicit empty beats defaults, including after remount; rejected change by pointer, Enter and Space emits the intent and leaves the UI alone; multiple and single mode; Enter, Space, ArrowDown, Home; rich panel content visible only while open. Specs: `l1-accordion-card.models.spec.ts`, `l1-accordion-card.spec.ts`.
+- Verdict stays `PASS`; no remaining findings.

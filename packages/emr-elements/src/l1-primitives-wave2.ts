@@ -88,7 +88,7 @@ import {
   rankTagSuggestions,
   removeTagInputAtIndex,
   removeTreeSelectionChip,
-  resolveAccordionExpandedIds,
+  resolveAccordionActiveIds,
   resolveClosestRangeThumb,
   resolveColorSwatchTabStopIndex,
   resolveComboboxDisplayValue,
@@ -7312,10 +7312,12 @@ export class EmrAccordionElement extends EmrLitElement {
   private readonly fallbackId = nextL1Wave2Id('emr-accordion');
   private defaultApplied = false;
   private isFocusedWithin = false;
+  /** Selection kept only while the host leaves `expandedIds` undefined; a host-supplied array is never written. */
+  @state() private localExpandedIds: readonly string[] = [];
 
   @property({ type: String }) controlId = '';
   @property({ attribute: false }) items: readonly EmrAccordionItem[] = [];
-  @property({ attribute: false }) expandedIds: readonly string[] = [];
+  @property({ attribute: false }) expandedIds?: readonly string[];
   @property({ attribute: false }) defaultExpandedIds: readonly string[] = [];
   @property({ type: Boolean }) multiple = false;
   @property({ type: String }) variant: 'outlined' | 'flush' | 'card' = 'outlined';
@@ -7327,9 +7329,7 @@ export class EmrAccordionElement extends EmrLitElement {
   protected override willUpdate(): void {
     if (!this.defaultApplied) {
       this.defaultApplied = true;
-      if (this.defaultExpandedIds.length > 0 && this.expandedIds.length === 0) {
-        this.expandedIds = [...this.defaultExpandedIds];
-      }
+      if (this.expandedIds === undefined) this.localExpandedIds = [...this.defaultExpandedIds];
     }
   }
 
@@ -7364,10 +7364,10 @@ export class EmrAccordionElement extends EmrLitElement {
 
   private toggleItem(item: EmrAccordionItem): void {
     if (!canToggleAccordionItem(item, this.disabled, this.readOnly)) return;
-    const resolved = resolveAccordionExpandedIds(this.items, this.expandedIds, this.multiple);
+    const resolved = resolveAccordionActiveIds(this.items, this.expandedIds, this.localExpandedIds, this.multiple);
     const next = toggleAccordionId(resolved, item.id, this.multiple);
     const expanded = next.includes(item.id);
-    this.expandedIds = next;
+    if (this.expandedIds === undefined) this.localExpandedIds = next;
     this.dispatchEvent(new CustomEvent<{ readonly id: string; readonly expanded: boolean }>('itemToggled', {
       detail: { id: item.id, expanded },
       bubbles: true,
@@ -7379,7 +7379,7 @@ export class EmrAccordionElement extends EmrLitElement {
 
   override render() {
     const id = this.controlId || this.fallbackId;
-    const activeIds = resolveAccordionExpandedIds(this.items, this.expandedIds, this.multiple);
+    const activeIds = resolveAccordionActiveIds(this.items, this.expandedIds, this.localExpandedIds, this.multiple);
     const listClass = `accordion-list accordion-list--${this.variant}${this.size === 'sm' ? ' accordion-list--sm' : ''}`;
 
     return html`<div

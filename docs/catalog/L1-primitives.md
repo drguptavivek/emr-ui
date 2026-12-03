@@ -1195,6 +1195,8 @@ interface EmrVasProps {
 
 **Purpose** — A single-surface wrapper (optional title bar + padded body) around projected content. It owns no data and no collapse/expand state — purely a layout shell.
 
+**Slots and nested controls** — The header bar renders for a title, a subtitle, or projected header content alone (`[emrCardHeader]` / `slot="header"` / React `header`); the footer renders whenever footer content is projected. A press that starts in a nested button, link, form field or ARIA widget inside an `interactive` card belongs to that control and never emits `activated`; plain content and the card itself (pointer, Enter, Space) still activate it (`isEmrCardNestedControlEvent`).
+
 **API**
 ```ts
 interface EmrCardProps {
@@ -1779,6 +1781,8 @@ export class EmrStatTileComponent {
 **Need** — Long clinical instructions, prior history summaries, and device settings need single- or multi-expand disclosure panels that automatically expand all content when printed.
 
 **Purpose** — Renders heading-wrapped disclosure headers (`role="heading"`, `aria-level`, `variant` `outlined`/`flush`/`card`, `size`, `defaultExpandedIds`, `readOnly`, structured badges, monochrome icons, ArrowUp/Down/Home/End navigation) and `[hidden]` region panels that `.emr-print` automatically reveals on paper.
+
+**Controlled state** — `expandedIds` is controlled whenever the host passes an array, including an explicitly empty one: it beats `defaultExpandedIds` and local state, and no renderer ever writes to it. A toggle only emits `expandedIdsChange` / `itemToggled`; if the host rejects it (keeps the old `expandedIds`) the UI does not change. Only `undefined` means uncontrolled, where `defaultExpandedIds` seeds local state (`resolveAccordionActiveIds`). Rich panel bodies: React `renderContent(item)`, Lit `<el slot="itemId">`, Angular `<ng-template emrAccordionPanel="itemId">`.
 
 **Depends on** — L0 tokens and `@drguptavivek/emr-controller` accordion helpers
 

@@ -5,7 +5,9 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
+  contentChildren,
   ElementRef,
+  TemplateRef,
   ViewEncapsulation,
   booleanAttribute,
   computed,
@@ -19,6 +21,7 @@ import {
   viewChildren,
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
+import { EmrAccordionPanelDirective } from './emr-accordion-panel.directive';
 import { Clipboard } from '@angular/cdk/clipboard';
 import type {
   EmrAccordionItem,
@@ -1381,6 +1384,7 @@ export class EmrSplitButton {
 @Component({
   selector: 'emr-accordion',
   standalone: true,
+  imports: [NgTemplateOutlet],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   template: `
@@ -1486,6 +1490,9 @@ export class EmrSplitButton {
             @if (item.content) {
               <div>{{ item.content }}</div>
             }
+            @if (panelFor(item.id); as panelTpl) {
+              <ng-container [ngTemplateOutlet]="panelTpl" />
+            }
           </div>
         </div>
       }
@@ -1493,6 +1500,11 @@ export class EmrSplitButton {
   `,
 })
 export class EmrAccordionComponent {
+  private readonly panels = contentChildren(EmrAccordionPanelDirective);
+  protected panelFor(id: string): TemplateRef<unknown> | null {
+    return this.panels().find((panel) => panel.itemId() === id)?.template ?? null;
+  }
+
   readonly controlId = input<string>();
   readonly items = input<readonly EmrAccordionItem[]>([]);
   readonly expandedIds = input<readonly string[] | undefined>(undefined);

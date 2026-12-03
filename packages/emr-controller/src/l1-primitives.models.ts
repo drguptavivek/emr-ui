@@ -2770,6 +2770,19 @@ export function resolveAccordionExpandedIds(
   return multiple ? unique : unique.slice(0, 1);
 }
 
+/**
+ * Expanded ids a renderer must show. A host-supplied array, including an explicitly empty one, is controlled and wins over
+ * local state and `defaultExpandedIds`; only `undefined` means uncontrolled. The result is resolved against `items`.
+ */
+export function resolveAccordionActiveIds(
+  items: readonly EmrAccordionItem[],
+  controlledIds: readonly string[] | undefined,
+  localIds: readonly string[],
+  multiple = false
+): readonly string[] {
+  return resolveAccordionExpandedIds(items, controlledIds ?? localIds, multiple);
+}
+
 export function canToggleAccordionItem(
   item: Pick<EmrAccordionItem, 'disabled'>,
   disabled = false,
@@ -4643,6 +4656,31 @@ export function normalizeEmrCardTone(tone?: string | null): EmrTone {
 
 export function canActivateEmrCard(interactive: boolean, disabled: boolean, readOnly: boolean): boolean {
   return interactive && !disabled && !readOnly;
+}
+
+const EMR_CARD_NESTED_TAGS = new Set(['BUTTON', 'INPUT', 'SELECT', 'TEXTAREA', 'SUMMARY']);
+const EMR_CARD_NESTED_ROLES = new Set([
+  'button', 'link', 'checkbox', 'radio', 'switch', 'tab', 'menuitem', 'option', 'textbox', 'combobox', 'slider', 'spinbutton',
+]);
+
+/**
+ * True when a click or key event started inside a nested control (button, link, field, ARIA widget) of the card, so the
+ * card itself must not treat it as its own activation. `path` is `event.composedPath()` (target first); the walk stops at `card`.
+ */
+export function isEmrCardNestedControlEvent(path: readonly unknown[], card: unknown): boolean {
+  for (const node of path) {
+    if (node === card) return false;
+    const el = node as { tagName?: string; getAttribute?: (name: string) => string | null } | null;
+    if (!el || typeof el.getAttribute !== 'function') continue;
+    const tag = (el.tagName ?? '').toUpperCase();
+    if (EMR_CARD_NESTED_TAGS.has(tag)) return true;
+    if (tag === 'A' && el.getAttribute('href') !== null) return true;
+    const role = el.getAttribute('role');
+    if (role && EMR_CARD_NESTED_ROLES.has(role)) return true;
+    const editable = el.getAttribute('contenteditable');
+    if (editable !== null && editable !== 'false') return true;
+  }
+  return false;
 }
 
 export function resolveEmrCardLabel(label?: string | null, title?: string | null, cardTitle?: string | null): string | undefined {

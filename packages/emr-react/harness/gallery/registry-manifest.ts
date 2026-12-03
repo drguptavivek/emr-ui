@@ -2687,7 +2687,8 @@ export const EMR_REGISTRY_MANIFEST = {
         "component": "EmrCardComponent",
         "selector": "emr-card",
         "files": [
-          "primitives/emr-card-layout.component.ts"
+          "primitives/emr-card-layout.component.ts",
+          "primitives/emr-card.logic.ts"
         ],
         "dependencies": [
           "@drguptavivek/emr-controller"
@@ -2769,7 +2770,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL1Elements } from './components/emr/l1-primitives.js';\nregisterL1Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 27
+      "fileCount": 28
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -2812,7 +2813,8 @@ export const EMR_REGISTRY_MANIFEST = {
         "component": "EmrColumnsComponent",
         "selector": "emr-columns",
         "files": [
-          "primitives/emr-card-layout.component.ts"
+          "primitives/emr-card-layout.component.ts",
+          "primitives/emr-card.logic.ts"
         ],
         "dependencies": [
           "@drguptavivek/emr-controller"
@@ -2894,7 +2896,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL1Elements } from './components/emr/l1-primitives.js';\nregisterL1Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 27
+      "fileCount": 28
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -2936,7 +2938,8 @@ export const EMR_REGISTRY_MANIFEST = {
         "component": "EmrFieldValueRowComponent",
         "selector": "emr-field-value-row",
         "files": [
-          "primitives/emr-card-layout.component.ts"
+          "primitives/emr-card-layout.component.ts",
+          "primitives/emr-card.logic.ts"
         ],
         "dependencies": [
           "@drguptavivek/emr-controller"
@@ -3018,7 +3021,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL1Elements } from './components/emr/l1-primitives.js';\nregisterL1Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 27
+      "fileCount": 28
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -24410,6 +24413,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "component": "EmrMenu",
         "selector": "emr-menu",
         "files": [
+          "primitives/emr-accordion-panel.directive.ts",
           "primitives/emr-feedback.logic.ts",
           "primitives/emr-wave2-navigation.component.ts",
           "primitives/emr-wave2.logic.ts"
@@ -24494,7 +24498,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL1Wave2Elements } from './components/emr/l1-primitives-wave2.js';\nregisterL1Wave2Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 27
+      "fileCount": 28
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -24537,6 +24541,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "component": "EmrSplitButton",
         "selector": "emr-split-button",
         "files": [
+          "primitives/emr-accordion-panel.directive.ts",
           "primitives/emr-feedback.logic.ts",
           "primitives/emr-wave2-navigation.component.ts",
           "primitives/emr-wave2.logic.ts"
@@ -24621,7 +24626,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL1Wave2Elements } from './components/emr/l1-primitives-wave2.js';\nregisterL1Wave2Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 27
+      "fileCount": 28
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -24663,6 +24668,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "component": "EmrAccordionComponent",
         "selector": "emr-accordion",
         "files": [
+          "primitives/emr-accordion-panel.directive.ts",
           "primitives/emr-feedback.logic.ts",
           "primitives/emr-wave2-navigation.component.ts",
           "primitives/emr-wave2.logic.ts"
@@ -24747,7 +24753,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL1Wave2Elements } from './components/emr/l1-primitives-wave2.js';\nregisterL1Wave2Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 27
+      "fileCount": 28
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -24789,6 +24795,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "component": "EmrBreadcrumbsComponent",
         "selector": "emr-breadcrumbs",
         "files": [
+          "primitives/emr-accordion-panel.directive.ts",
           "primitives/emr-feedback.logic.ts",
           "primitives/emr-wave2-navigation.component.ts",
           "primitives/emr-wave2.logic.ts"
@@ -24873,7 +24880,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL1Wave2Elements } from './components/emr/l1-primitives-wave2.js';\nregisterL1Wave2Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 27
+      "fileCount": 28
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -24915,6 +24922,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "component": "EmrColorPickerComponent",
         "selector": "emr-color-picker",
         "files": [
+          "primitives/emr-accordion-panel.directive.ts",
           "primitives/emr-feedback.logic.ts",
           "primitives/emr-wave2-navigation.component.ts",
           "primitives/emr-wave2.logic.ts"
@@ -24999,7 +25007,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL1Wave2Elements } from './components/emr/l1-primitives-wave2.js';\nregisterL1Wave2Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 27
+      "fileCount": 28
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -25041,6 +25049,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "component": "EmrCopyButtonComponent",
         "selector": "emr-copy-button",
         "files": [
+          "primitives/emr-accordion-panel.directive.ts",
           "primitives/emr-feedback.logic.ts",
           "primitives/emr-wave2-navigation.component.ts",
           "primitives/emr-wave2.logic.ts"
@@ -25125,7 +25134,7 @@ export const EMR_REGISTRY_MANIFEST = {
         "vendorInit": "import { registerL1Wave2Elements } from './components/emr/l1-primitives-wave2.js';\nregisterL1Wave2Elements();",
         "rendererStatus": "renderer"
       },
-      "fileCount": 27
+      "fileCount": 28
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",

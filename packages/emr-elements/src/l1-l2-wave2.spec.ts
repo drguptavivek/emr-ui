@@ -647,7 +647,8 @@ describe('Wave 2 Part 2 — 20 New Lit Custom Elements (19 L1 + 1 L2) & TypedFie
     await acc.updateComplete;
     acc.shadowRoot?.querySelector<HTMLButtonElement>('button.accordion-header-btn')?.click();
     await acc.updateComplete;
-    expect(acc.expandedIds).toEqual(['hx']);
+    expect(acc.expandedIds).toBeUndefined(); // uncontrolled: the element never writes the host-owned prop
+    expect(acc.shadowRoot?.querySelector('button.accordion-header-btn')?.getAttribute('aria-expanded')).toBe('true');
     expect(acc.shadowRoot?.querySelector('[role="region"]')?.textContent).toContain('Pseudophakia OU');
 
     const crumbs = document.createElement('emr-breadcrumbs') as EmrBreadcrumbsElement;
