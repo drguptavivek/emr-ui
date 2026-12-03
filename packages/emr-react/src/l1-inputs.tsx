@@ -86,7 +86,8 @@ function useControl(p: EmrFieldProps) {
     'aria-describedby': hasMessage ? `${id}-message` : undefined,
     'aria-label': p.required ? `${p.label}, ${labels.required}` : p.label,
     invalid: !!p.error,
-    readOnly: !!p.readOnly,
+    // RN gives an explicit `readOnly={false}` precedence over `editable={false}` (Android: a disabled field stayed focusable), so emit it only when true.
+    readOnly: p.readOnly ? true : undefined,
     editable: !p.disabled && !p.readOnly,
     placeholder: p.placeholder,
     onFocus: p.onFocus,
@@ -144,8 +145,6 @@ export function EmrTextInput(
   const inputEl = (
     <ThemedInput
       {...input}
-      // RN gives an explicit `readOnly={false}` precedence over `editable={false}`, so on Android a disabled field stayed focusable with the keyboard up. Leave it unset unless read-only.
-      readOnly={p.readOnly ? true : undefined}
       ref={inputRef}
       // react-native-web renders `editable={false}` as readonly; disabled must be a real disabled control (not focusable, not submitted).
       {...(Platform.OS === 'web' && p.disabled ? ({ disabled: true } as object) : null)}
@@ -411,7 +410,7 @@ export function EmrDateTimeInput(
         dateLabel={p.dateLabel ?? labels.dateLabel}
         timeLabel={p.timeLabel ?? labels.timeLabel}
         invalid={Boolean(p.invalid || p.error || input.invalid)}
-        readOnly={p.readOnly}
+        readOnly={p.readOnly ? true : undefined}
         editable={!p.disabled}
         onFocus={p.onFocus}
         onBlur={p.onBlurred}
@@ -576,7 +575,7 @@ function PairedTextSide(p: {
       aria-describedby={p.describedBy}
       inputMode={p.type === 'integer' ? 'numeric' : p.type === 'decimal' ? 'decimal' : undefined}
       aria-label={p.label}
-      readOnly={p.readOnly}
+      readOnly={p.readOnly ? true : undefined}
       editable={!p.disabled && !p.readOnly}
       value={live ? live.text : (p.value ?? '')}
       onChangeText={text => {
