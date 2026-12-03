@@ -171,37 +171,48 @@ interface EmrNumberInputProps extends EmrFieldProps {
 ### EmrDateInput
 **Layer** L1 · **Selector** `emr-date-input` · **Status** stable · **Story** `foundations-primitives--controls`
 
-**Need** — Encounter, order, and history dates need a native date picker consistent with the rest of the form chrome.
+**Need** — Encounter, order, and history dates need a typed-or-picked date consistent with the rest of the form chrome.
 
-**Purpose** — Renders a `type="date"` control bound to an ISO date string. It performs no calendar validation, no timezone handling, and no formatting beyond what the browser's native date input provides.
+**Purpose** — A text field in the display order (default `dd-mm-yyyy`) plus an EMR calendar popover, bound to an ISO date string (`YYYY-MM-DD`, `YYYY-MM` or `YYYY` by `precision`). It performs no clinical validation, no timezone handling, and keeps no draft: an incomplete or impossible date (`31-02-2026`) is never emitted and the text snaps back to the accepted value on blur.
 
 **API**
 ```ts
 interface EmrDateInputProps extends EmrFieldProps {
-  value: string; // default ''
-  min: string;   // default ''
-  max: string;   // default ''
+  value: string | null;                     // ISO; null = empty
+  min?: string;                             // ISO bound, compared at the value's precision
+  max?: string;
+  precision: 'day' | 'month' | 'year';      // default 'day'
+  displayFormat?: EmrDateInputFormat;       // unset = 'dd-mm-yyyy' (React: the locale labels' dateFormat)
+  size: 'sm' | 'md' | 'lg';                 // default 'md'
+  fullWidth: boolean;                       // default true; false caps the control at 224 / 180 / 140 px by precision (+36 with clearable)
+  clearable: boolean;                       // default false; Clear button while a value is held and the control is editable
 }
-// @Output() valueChange: EventEmitter<string>
+// valueChange(string | null) · cleared · focused · blurred · submitted   (React: onValueChange, onCleared, onFocus, onBlur, onSubmit)
 ```
 
 **Attributes**
 
 | name | type | default | notes |
 |---|---|---|---|
-| value | `string` | `''` | ISO `yyyy-mm-dd` expected by native input |
-| min / max | `string` | `''` | forwarded as HTML `min`/`max` attributes |
-| valueChange (output) | `EventEmitter<string>` | — | |
+| value | `string \| null` | `null` | ISO date, month or year |
+| min / max | `string` | none | typed dates and calendar days outside the bounds are never emitted; calendar days are disabled |
+| precision | `'day' \| 'month' \| 'year'` | `'day'` | month narrows the text to `mm-yyyy` / `yyyy-mm`, year to `yyyy` |
+| displayFormat | `EmrDateInputFormat` | `'dd-mm-yyyy'` | text order; also accepts canonical ISO and bare digits in display order |
+| size | `'sm' \| 'md' \| 'lg'` | `'md'` | `lg` is 48px tall |
+| fullWidth | `boolean` | `true` | |
+| clearable | `boolean` | `false` | Clear button named `Clear <label>`; emits `valueChange(null)` then `cleared` |
+| valueChange (output) | `string \| null` | — | only a complete in-range date, or `null` for blank text |
+| cleared / focused / blurred / submitted (outputs) | — | — | Enter emits `submitted` only while editable |
 
-Note: unlike its sibling inputs, `EmrDateInput` does not emit a `blurred` output.
+Shared policy (`resolveDateInputEdit`, `parseDateInputText`, `formatDateInputText`, `isDateInputOutOfBounds`, `resolveDateInputMaxWidth`) lives in `emr-controller` `l1-primitives.models.ts` and is mirrored in `emr-inputs.logic.ts`. The field is named by its label alone; `required` is exposed through `aria-required`.
 
 **Example**
 ```html
-<emr-date-input inputId="demo-date" label="Encounter date" [value]="date" (valueChange)="date = $event" />
+<emr-date-input controlId="demo-date" label="Encounter date" [value]="date" (valueChange)="date = $event" />
 ```
 
-**Depends on** — L0 tokens only
-**Used by** — not consumed internally
+**Depends on** — L0 tokens; shared mechanics from `emr-controller` (type-only in `emr-ui`)
+**Used by** — L2 date fields, desk and contact-attempt forms
 
 ---
 

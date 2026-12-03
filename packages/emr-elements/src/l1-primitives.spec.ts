@@ -133,7 +133,8 @@ describe('controlled L1 primitives', () => {
     ['emr-search-select', 'query', 'accepted', 'rejected', 0],
   ])('restores a rejected %s draft on blur and lock', async (tag, property, accepted, rejected, index) => {
     const el = await mount<HTMLElement & { updateComplete: Promise<unknown>; readOnly: boolean }>(tag);
-    Object.assign(el, { [property]: accepted }); await el.updateComplete;
+    // The date input's default text order is dd-mm-yyyy; ISO order keeps the accepted text equal to the value.
+    Object.assign(el, { [property]: accepted, ...(tag === 'emr-date-input' ? { displayFormat: 'yyyy-mm-dd' } : {}) }); await el.updateComplete;
     const input = el.shadowRoot!.querySelectorAll('input')[index];
     input.value = rejected; input.dispatchEvent(new Event('input'));
     input.dispatchEvent(new Event('blur')); expect(input.value).toBe(accepted);

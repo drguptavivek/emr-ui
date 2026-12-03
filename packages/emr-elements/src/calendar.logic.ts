@@ -3,8 +3,17 @@
  * Zero clinical rules — pure Gregorian calendar and UI mechanics.
  */
 
-export type LitDateDisplayFormat = 'yyyy-mm-dd' | 'dd-mm-yyyy' | 'mm-dd-yyyy' | 'yyyy-mm' | 'mm-yyyy' | 'yyyy';
-export type LitDatePrecision = 'day' | 'month' | 'year';
+import {
+  formatDateInputText,
+  parseDateInputText,
+  resolveDateInputFormat,
+  sanitizeDateInputText,
+  type EmrDateInputFormat,
+  type EmrDateInputPrecision,
+} from '@drguptavivek/emr-controller';
+
+export type LitDateDisplayFormat = EmrDateInputFormat;
+export type LitDatePrecision = EmrDateInputPrecision;
 export type LitDateParse = { status: 'empty' } | { status: 'valid'; value: string } | { status: 'draft' };
 
 export const LIT_CALENDAR_MONTH_NAMES = [
@@ -37,102 +46,22 @@ function daysIn(year: number, month: number): number {
   return [4, 6, 9, 11].includes(month) ? 30 : 31;
 }
 
-export function resolveLitDateFormat(
-  baseFormat: LitDateDisplayFormat = 'yyyy-mm-dd',
-  precision: LitDatePrecision = 'day',
-): LitDateDisplayFormat {
-  if (baseFormat === 'yyyy' || precision === 'year') return 'yyyy';
-  if (baseFormat === 'yyyy-mm' || baseFormat === 'mm-yyyy') return baseFormat;
-  if (precision === 'month') return baseFormat === 'yyyy-mm-dd' ? 'yyyy-mm' : 'mm-yyyy';
-  return baseFormat;
+// Date text policy is shared with React and Angular: see the Date Input section of emr-controller `l1-primitives.models.ts`.
+export function resolveLitDateFormat(baseFormat?: LitDateDisplayFormat, precision?: LitDatePrecision): LitDateDisplayFormat {
+  return resolveDateInputFormat(baseFormat, precision);
 }
 
-export function sanitizeLitDateText(text: string, format: LitDateDisplayFormat = 'yyyy-mm-dd'): string {
-  const maxLen = format === 'yyyy' ? 4 : format === 'yyyy-mm' || format === 'mm-yyyy' ? 7 : 10;
-  return text.replace(/[^\d\-/. ]/g, '').slice(0, maxLen);
+export function sanitizeLitDateText(text: string, format?: LitDateDisplayFormat): string {
+  return sanitizeDateInputText(text, format);
 }
 
-export function parseLitDateText(
-  text: string,
-  baseFormat: LitDateDisplayFormat = 'yyyy-mm-dd',
-  precision: LitDatePrecision = 'day',
-): LitDateParse {
-  const format = resolveLitDateFormat(baseFormat, precision);
-  const trimmed = text.trim();
-  if (trimmed === '') return { status: 'empty' };
-
-  if (format === 'yyyy') {
-    if (!/^\d{4}$/.test(trimmed)) return { status: 'draft' };
-    const year = Number(trimmed);
-    if (year < 1) return { status: 'draft' };
-    return { status: 'valid', value: pad(year, 4) };
-  }
-
-  if (format === 'yyyy-mm' || format === 'mm-yyyy') {
-    // Also accept canonical ISO YYYY-MM regardless of displayFormat
-    const isoMatch = /^(\d{4})-(\d{2})$/.exec(trimmed);
-    if (isoMatch) {
-      const y = Number(isoMatch[1]), m = Number(isoMatch[2]);
-      if (y >= 1 && m >= 1 && m <= 12) return { status: 'valid', value: `${pad(y, 4)}-${pad(m)}` };
-      return { status: 'draft' };
-    }
-    const digits = /^\d{6}$/.test(trimmed)
-      ? (format === 'yyyy-mm' ? [trimmed.slice(0, 4), trimmed.slice(4, 6)] : [trimmed.slice(0, 2), trimmed.slice(2, 6)])
-      : null;
-    const parts = digits ?? trimmed.split(/[-/. ]+/);
-    if (parts.length !== 2 || parts.some(part => !/^\d+$/.test(part))) return { status: 'draft' };
-    const [a, b] = parts as [string, string];
-    const [m, y] = format === 'mm-yyyy' ? [a, b] : [b, a];
-    if (y.length !== 4 || m.length > 2) return { status: 'draft' };
-    const year = Number(y), month = Number(m);
-    if (year < 1 || month < 1 || month > 12) return { status: 'draft' };
-    return { status: 'valid', value: `${pad(year, 4)}-${pad(month)}` };
-  }
-
-  // Always accept canonical ISO YYYY-MM-DD even when displayFormat is dd-mm-yyyy
-  const canonicalIso = /^(\d{4})-(\d{2})-(\d{2})$/.exec(trimmed);
-  if (canonicalIso) {
-    const year = Number(canonicalIso[1]), month = Number(canonicalIso[2]), day = Number(canonicalIso[3]);
-    if (year >= 1 && month >= 1 && month <= 12 && day >= 1 && day <= daysIn(year, month)) {
-      return { status: 'valid', value: `${pad(year, 4)}-${pad(month)}-${pad(day)}` };
-    }
-    return { status: 'draft' };
-  }
-
-  const digits = /^\d{8}$/.test(trimmed)
-    ? (format === 'yyyy-mm-dd' ? [trimmed.slice(0, 4), trimmed.slice(4, 6), trimmed.slice(6)] : [trimmed.slice(0, 2), trimmed.slice(2, 4), trimmed.slice(4)])
-    : null;
-  const parts = digits ?? trimmed.split(/[-/. ]+/);
-  if (parts.length !== 3 || parts.some(part => !/^\d+$/.test(part))) return { status: 'draft' };
-  const [a, b, c] = parts as [string, string, string];
-  const [d, m, y] = format === 'dd-mm-yyyy' ? [a, b, c] : format === 'mm-dd-yyyy' ? [b, a, c] : [c, b, a];
-  if (y.length !== 4 || d.length > 2 || m.length > 2) return { status: 'draft' };
-  const year = Number(y), month = Number(m), day = Number(d);
-  if (year < 1 || month < 1 || month > 12 || day < 1 || day > daysIn(year, month)) return { status: 'draft' };
-  return { status: 'valid', value: `${pad(year, 4)}-${pad(month)}-${pad(day)}` };
+export function parseLitDateText(text: string, baseFormat?: LitDateDisplayFormat, precision?: LitDatePrecision): LitDateParse {
+  const parsed = parseDateInputText(text, baseFormat, precision);
+  return parsed.kind === 'valid' ? { status: 'valid', value: parsed.value } : { status: parsed.kind };
 }
 
-export function formatLitDate(
-  iso: string | null | undefined,
-  baseFormat: LitDateDisplayFormat = 'yyyy-mm-dd',
-  precision: LitDatePrecision = 'day',
-): string {
-  const format = resolveLitDateFormat(baseFormat, precision);
-  if (!iso) return '';
-  if (format === 'yyyy') {
-    const matchY = /^(\d{4})/.exec(iso);
-    return matchY ? matchY[1]! : '';
-  }
-  if (format === 'yyyy-mm' || format === 'mm-yyyy') {
-    const matchYM = /^(\d{4})-(\d{2})/.exec(iso);
-    if (!matchYM) return '';
-    const [, y, m] = matchYM;
-    return format === 'mm-yyyy' ? `${m}-${y}` : `${y}-${m}`;
-  }
-  const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso);
-  if (!match) return '';
-  const [, y, m, d] = match;
-  return format === 'dd-mm-yyyy' ? `${d}-${m}-${y}` : format === 'mm-dd-yyyy' ? `${m}-${d}-${y}` : `${y}-${m}-${d}`;
+export function formatLitDate(iso: string | null | undefined, baseFormat?: LitDateDisplayFormat, precision?: LitDatePrecision): string {
+  return formatDateInputText(iso, baseFormat, precision);
 }
 
 export function parseLitIsoParts(iso: string | null | undefined): { year: number; month: number; day: number } | null {

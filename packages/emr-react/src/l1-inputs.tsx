@@ -28,6 +28,7 @@ import { EmrDateTimeText, EmrTypedText, NumberInput, ThemedInput } from './input
 import { FieldChrome } from './l1-field-chrome';
 import {
   resolveDateFormat,
+  resolveDateInputMaxWidth,
   type DateDisplayFormat,
   type DatePrecision,
   type TimePrecision,
@@ -272,27 +273,52 @@ export function EmrDateInput(
     value: string | null;
     min?: string;
     max?: string;
+    /** Unset follows the locale labels (`dateFormat`, en-IN `dd-mm-yyyy`). */
     displayFormat?: DateDisplayFormat;
     precision?: DatePrecision;
+    size?: EmrTimeSize;
+    /** Fills its container (default). `false` caps the control at its precision's natural width. */
+    fullWidth?: boolean;
+    clearable?: boolean;
     onValueChange: (value: string | null) => void;
+    onCleared?: () => void;
+    onBlur?: () => void;
+    onSubmit?: () => void;
   },
 ) {
+  // Hooks first and unconditionally; only the value they return is chosen below.
   const { id, input } = useControl(p);
   const { dateFormat } = useEmrLabels();
-  const baseFormat = p.displayFormat ?? dateFormat;
-  const format = resolveDateFormat(baseFormat, p.precision ?? 'day');
+  const precision = p.precision ?? 'day';
+  const format = resolveDateFormat(p.displayFormat ?? dateFormat, precision);
+  const canEdit = !p.disabled && !p.readOnly;
   return (
     <Frame id={id} p={p}>
       {/* key: switching the display order or precision re-seeds the draft from the value. */}
       <EmrTypedText
         key={format}
         {...input}
+        // Name is the label alone and `aria-required` carries the rest, like Lit and Angular. `input` would name the field by
+        // `aria-labelledby` -> the chrome label, which appends ", required".
+        aria-labelledby={undefined}
+        aria-label={p.label}
+        aria-required={p.required || undefined}
         placeholder={p.placeholder ?? format}
         mode={format}
         min={p.min}
         max={p.max}
+        size={p.size}
+        clearable={p.clearable}
+        maxWidth={p.fullWidth === false ? resolveDateInputMaxWidth(precision, p.clearable) : undefined}
         value={p.value}
         onValueChange={p.onValueChange}
+        onCleared={p.onCleared}
+        onBlur={() => p.onBlur?.()}
+        // Native Return dismisses the keyboard; on web Enter commits and the field keeps focus like Lit and Angular.
+        blurOnSubmit={Platform.OS !== 'web'}
+        onSubmitEditing={() => {
+          if (canEdit) p.onSubmit?.();
+        }}
       />
     </Frame>
   );

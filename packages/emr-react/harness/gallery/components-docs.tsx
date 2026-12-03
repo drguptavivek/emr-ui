@@ -989,7 +989,7 @@ function ComponentsDocsInner({ theme }: { readonly theme: ReturnType<typeof useG
                       ...(activeItem?.selector === 'emr-menu' || activeItem?.selector === 'emr-split-button'
                         ? { sortBy: ['sort-date', 'sort-name', 'sort-status'] }
                         : {}),
-                      precision: activeItem?.selector === 'emr-vas' ? ['integer', 'decimal'] : ['minute', 'second'],
+                      precision: activeItem?.selector === 'emr-vas' ? ['integer', 'decimal'] : activeItem?.selector === 'emr-date-input' ? ['day', 'month', 'year'] : ['minute', 'second'],
                       scaleMode: ['numeric', 'text'],
                       inputType: ['text', 'integer', 'decimal', 'select'],
                       ...(activeItem?.selector === 'emr-paired-field'
@@ -1287,6 +1287,9 @@ function ComponentsDocsInner({ theme }: { readonly theme: ReturnType<typeof useG
                             selectedSectionId: ['tonometry', 'history'],
                             error: ['', 'Template revision conflict detected.'],
                           }
+                        : {}),
+                      ...(activeItem?.selector === 'emr-date-input'
+                        ? { displayFormat: ['default', 'dd-mm-yyyy', 'dd/mm/yyyy', 'mm/dd/yyyy', 'yyyy-mm-dd'], range: ['none', '2026-10-01 to 2026-10-31'] }
                         : {}),
                       ...(activeItem?.selector === 'emr-number-input'
                         ? { step: ['default', '0.01', '0.25'], range: ['none', '-3 to 0'], unit: ['', 'D'] }

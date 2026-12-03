@@ -177,8 +177,12 @@ import {
   type EmrTone,
 } from '@drguptavivek/emr-controller';
 import {
+  EMR_DATE_INPUT_DEFAULT_FORMAT,
   canStepNumberInput,
   formatNumberInputText,
+  isDateInputOutOfBounds,
+  resolveDateInputEdit,
+  resolveDateInputMaxWidth,
   formatTextInputCount,
   resolveNumberInputEdit,
   resolvePairedSideEdit,
@@ -194,7 +198,6 @@ import {
   LIT_CALENDAR_MONTH_NAMES,
   LIT_CALENDAR_MONTH_SHORT,
   LIT_CALENDAR_WEEKDAYS,
-  parseLitDateText,
   parseLitIsoParts,
   resolveLitDateFormat,
   sanitizeLitDateText,
@@ -3316,9 +3319,11 @@ export class EmrDateInputElement extends EmrLitElement {
   @property({ type: String }) min = '';
   @property({ type: String }) max = '';
   @property({ type: String }) precision: LitDatePrecision = 'day';
-  @property({ type: String }) displayFormat: LitDateDisplayFormat = 'yyyy-mm-dd';
+  /** Unset shows `dd-mm-yyyy`, the same default as React and Angular. Month and year precision narrow it. */
+  @property({ type: String }) displayFormat: LitDateDisplayFormat = EMR_DATE_INPUT_DEFAULT_FORMAT;
   @property({ type: String }) size: 'sm' | 'md' | 'lg' = 'md';
   @property({ type: Boolean }) fullWidth = true;
+  @property({ type: Boolean }) clearable = false;
   @property({ type: String }) placeholder = '';
   @property({ type: String }) hint = '';
   @property({ type: String }) warning = '';
@@ -3341,9 +3346,7 @@ export class EmrDateInputElement extends EmrLitElement {
   }
 
   private isIsoOutOfBounds(iso: string): boolean {
-    if (this.min && iso < this.min.slice(0, iso.length)) return true;
-    if (this.max && iso > this.max.slice(0, iso.length)) return true;
-    return false;
+    return isDateInputOutOfBounds(iso, this.min || undefined, this.max || undefined);
   }
 
   private onOutsidePointerDown = (event: Event): void => {
@@ -3507,7 +3510,8 @@ export class EmrDateInputElement extends EmrLitElement {
       : this.draft && (this.value === this.draft.base || this.value === this.draft.parsed)
         ? this.draft.text
         : formatted;
-    const widthPx = this.precision === 'year' ? 140 : this.precision === 'month' ? 180 : 224;
+    const widthPx = resolveDateInputMaxWidth(this.precision, this.clearable);
+    const showClear = Boolean(this.clearable && this.value && this.canEdit);
     const isInvalid = Boolean(this.invalid || this.error);
     const wrapCls = [
       'date-wrap',
@@ -3555,17 +3559,33 @@ export class EmrDateInputElement extends EmrLitElement {
             }
             const raw = sanitizeLitDateText((e.target as HTMLInputElement).value, format);
             (e.target as HTMLInputElement).value = raw;
-            const parsed = parseLitDateText(raw, this.displayFormat, this.precision);
-            const inBounds = parsed.status !== 'valid' || !this.isIsoOutOfBounds(parsed.value);
-            const emitted = parsed.status === 'valid' && inBounds ? parsed.value : parsed.status === 'empty' ? null : undefined;
-            this.draft = { text: raw, base: this.value, parsed: emitted };
-            if (parsed.status === 'empty') {
-              this.emitValueChange(null);
-            } else if (parsed.status === 'valid' && inBounds) {
-              this.emitValueChange(parsed.value);
-            }
+            const edit = resolveDateInputEdit({
+              locked: false,
+              text: raw,
+              format: this.displayFormat,
+              precision: this.precision,
+              min: this.min || undefined,
+              max: this.max || undefined,
+            });
+            this.draft = { text: raw, base: this.value, parsed: edit.emit ? edit.next : undefined };
+            if (edit.emit) this.emitValueChange(edit.next);
           }}
         />
+        ${showClear
+          ? html`<button
+              type="button"
+              class="date-icon-box"
+              style="border:0;border-left:1px solid var(--emr-border);background:transparent;cursor:pointer;min-width:44px;min-height:44px;"
+              aria-label=${`Clear ${this.ariaLabel || this.label || 'date'}`}
+              @click=${() => {
+                if (!this.canEdit) return;
+                this.draft = undefined;
+                this.closeCalendar();
+                this.emitValueChange(null);
+                this.dispatchEvent(new CustomEvent('cleared', { bubbles: true, composed: true }));
+              }}
+            >${renderEmrSvgIcon('close', 14)}</button>`
+          : nothing}
         <button
           type="button"
           class=${`date-icon-btn${this.calOpen ? ' date-icon-btn--open' : ''}`}

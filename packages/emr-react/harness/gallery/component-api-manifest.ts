@@ -433,9 +433,9 @@ export const EMR_COMPONENT_API: Readonly<Record<string, ComponentApiDoc>> = {
       },
       {
         "name": "displayFormat",
-        "type": "EmrDateTimeDisplayFormat",
+        "type": "EmrDateInputFormat | undefined",
         "required": false,
-        "defaultValue": "'dd-mm-yyyy'"
+        "defaultValue": "undefined"
       },
       {
         "name": "size",
@@ -472,6 +472,10 @@ export const EMR_COMPONENT_API: Readonly<Record<string, ComponentApiDoc>> = {
       {
         "name": "valueChange",
         "type": "string | null"
+      },
+      {
+        "name": "cleared",
+        "type": "void"
       },
       {
         "name": "focused",

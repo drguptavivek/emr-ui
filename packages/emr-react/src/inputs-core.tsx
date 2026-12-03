@@ -1153,6 +1153,7 @@ export function EmrTypedText({
   clearable,
   warning,
   invalid,
+  maxWidth,
   onValueChange,
   onCleared,
   ...props
@@ -1166,6 +1167,8 @@ export function EmrTypedText({
   size?: EmrTimeSize;
   clearable?: boolean;
   warning?: boolean;
+  /** Caps the control (px) instead of filling its container; the date input's `fullWidth={false}`. */
+  maxWidth?: number;
   onValueChange: (value: string | null) => void;
   onCleared?: () => void;
 }) {
@@ -1188,6 +1191,8 @@ export function EmrTypedText({
     return { status: 'draft' };
   };
 
+  // Times keep a half-typed draft on screen (flagged invalid); dates snap back to the accepted value on blur, like Lit and Angular.
+  const keepDraftOnBlur = isTime;
   const [focused, setFocused] = useState(false);
   const [draft, setDraft] = useState(() => formatForMode(value));
   const [left, setLeft] = useState(false);
@@ -1205,10 +1210,7 @@ export function EmrTypedText({
       return;
     }
     if (!focused) {
-      setDraft(current => {
-        const parsed = parseForMode(current);
-        return parsed.status === 'draft' ? current : formatForMode(value);
-      });
+      setDraft(current => (keepDraftOnBlur && parseForMode(current).status === 'draft' ? current : formatForMode(value)));
       return;
     }
     setDraft(current => {
@@ -1223,8 +1225,7 @@ export function EmrTypedText({
     : focused
       ? draft
       : (() => {
-          const parsed = parseForMode(draft);
-          if (parsed.status === 'draft') return draft;
+          if (keepDraftOnBlur && parseForMode(draft).status === 'draft') return draft;
           return formatForMode(value);
         })();
 
@@ -1260,6 +1261,7 @@ export function EmrTypedText({
         styles.temporalGroup,
         {
           width: '100%',
+          maxWidth,
           minWidth: 0,
           minHeight: targetSize,
           borderStyle: props.readOnly ? 'dashed' : 'solid',
@@ -1291,11 +1293,7 @@ export function EmrTypedText({
         onBlur={e => {
           setFocused(false);
           setLeft(true);
-          setDraft(d => {
-            const p = parseForMode(d);
-            if (p.status === 'draft') return d;
-            return formatForMode(value);
-          });
+          setDraft(d => (keepDraftOnBlur && parseForMode(d).status === 'draft' ? d : formatForMode(value)));
           props.onBlur?.(e);
         }}
         onChangeText={text => {
@@ -1318,10 +1316,10 @@ export function EmrTypedText({
           }
         }}
       />
-      {isTime && clearable && value && canEdit ? (
+      {clearable && value && canEdit ? (
         <Pressable
           role="button"
-          aria-label={`Clear ${props['aria-label'] || 'time'}`}
+          aria-label={`Clear ${props['aria-label'] || (isTime ? 'time' : 'date')}`}
           onPress={() => {
             setDraft('');
             setLeft(false);

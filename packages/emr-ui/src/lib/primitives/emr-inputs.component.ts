@@ -37,7 +37,9 @@ import {
   EMR_UI_CALENDAR_WEEKDAYS,
   EMR_UI_HOURS_12,
   EMR_UI_HOURS_24,
+  EMR_DATE_INPUT_DEFAULT_FORMAT,
   EMR_UI_MINUTES_60,
+  type EmrDateInputFormat,
   buildUiCalendarMonthGrid,
   buildUiYearPage,
   emptyToNull,
@@ -45,24 +47,29 @@ import {
   resolveTextInputEdit,
   extractUiTimeParts,
   formatDateTimeEmission,
+  formatDateInputText,
   formatIsoDateDisplay,
   formatTimeDisplay,
   formatUiTime24,
+  isDateInputOutOfBounds,
   isDateTimeOutOfBounds,
   isTimeOutOfBounds,
   joinDateTimeParts,
   nowUiTime24,
   parseDateDisplayText,
-  parseDateInputDomValue,
   parseQuantityDraft,
   parseTimeText,
   parseUiIsoParts,
+  resolveDateInputEdit,
+  resolveDateInputFormat,
+  resolveDateInputMaxWidth,
   resolveNumberInputEdit,
   resolvePairedSideEdit,
   resolvePairedSideOptions,
   resolveQuantityStep,
   resolveTimePlaceholder,
   sanitizeDateDisplayText,
+  sanitizeDateInputText,
   sanitizeQuantityText,
   sanitizeTimeText,
   splitDateTimeParts,
@@ -72,7 +79,6 @@ import {
   formatNumberInputText,
   stepUiCalendarMonth,
   toDateBoundDomValue,
-  toDateInputDomValue,
   toLocalDateTimeInputValue,
   todayUiCalendarParts,
 } from './emr-inputs.logic';
@@ -540,7 +546,7 @@ export class EmrNumberInputComponent extends EmrSignalFieldBase {
               type="button"
               class="emr-time-input__clear"
               [attr.aria-label]="'Clear ' + (ariaLabel() || label() || 'date')"
-              (click)="selectIso(null)"
+              (click)="onClear()"
             >
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M18 6 6 18M6 6l12 12" />
@@ -668,13 +674,15 @@ export class EmrDateInputComponent extends EmrSignalFieldBase {
   readonly min = input<string>();
   readonly max = input<string>();
   readonly precision = input<'day' | 'month' | 'year'>('day');
-  readonly displayFormat = input<EmrDateTimeDisplayFormat>('dd-mm-yyyy');
+  /** Unset shows `dd-mm-yyyy`, the same default as React and Lit. Month and year precision narrow it. */
+  readonly displayFormat = input<EmrDateInputFormat | undefined>(undefined);
   readonly size = input<'sm' | 'md' | 'lg'>('md');
   readonly fullWidth = input<boolean, unknown>(true, { transform: booleanAttribute });
   readonly clearable = input<boolean, unknown>(false, { transform: booleanAttribute });
   readonly invalid = input<boolean, unknown>(false, { transform: booleanAttribute });
   readonly warning = input<string>('');
   readonly valueChange = output<string | null>();
+  readonly cleared = output<void>();
   readonly focused = output<void>();
   readonly blurred = output<void>();
   readonly submitted = output<void>();
@@ -690,23 +698,11 @@ export class EmrDateInputComponent extends EmrSignalFieldBase {
   protected readonly pad4 = (n: number): string => String(n).padStart(4, '0');
 
   protected readonly isInvalid = computed(() => Boolean(this.invalid() || this.error()));
-  protected readonly domValue = computed(() => toDateInputDomValue(this.value(), this.precision()));
-  protected readonly displayedText = computed(() => {
-    const val = this.value();
-    if (!val) return '';
-    if (this.precision() === 'day') return formatIsoDateDisplay(val, this.displayFormat());
-    return toDateInputDomValue(val, this.precision());
-  });
-  protected readonly resolvedPlaceholder = computed(() => {
-    if (this.placeholder()) return this.placeholder();
-    if (this.precision() === 'year') return 'YYYY';
-    if (this.precision() === 'month') return 'YYYY-MM';
-    return this.displayFormat();
-  });
-  protected readonly containerMaxWidth = computed(() => {
-    const base = this.precision() === 'year' ? 140 : this.precision() === 'month' ? 180 : 224;
-    return this.clearable() ? base + 36 : base;
-  });
+  protected readonly baseFormat = computed(() => this.displayFormat() ?? EMR_DATE_INPUT_DEFAULT_FORMAT);
+  protected readonly format = computed(() => resolveDateInputFormat(this.baseFormat(), this.precision()));
+  protected readonly displayedText = computed(() => formatDateInputText(this.value(), this.baseFormat(), this.precision()));
+  protected readonly resolvedPlaceholder = computed(() => this.placeholder() || this.format());
+  protected readonly containerMaxWidth = computed(() => resolveDateInputMaxWidth(this.precision(), this.clearable()));
   protected readonly yearPage = computed(() => buildUiYearPage(this.viewYear()));
   protected readonly calHeaderTitle = computed(() => {
     if (this.subView() === 'days') return `${EMR_UI_CALENDAR_MONTH_NAMES[this.viewMonth() - 1]} ${this.viewYear()}`;
@@ -737,11 +733,7 @@ export class EmrDateInputComponent extends EmrSignalFieldBase {
   );
 
   protected isIsoOutOfBounds(iso: string): boolean {
-    const mn = this.min();
-    const mx = this.max();
-    if (mn && iso < mn.slice(0, iso.length)) return true;
-    if (mx && iso > mx.slice(0, iso.length)) return true;
-    return false;
+    return isDateInputOutOfBounds(iso, this.min(), this.max());
   }
 
   protected onDocumentClick(event: Event): void {
@@ -816,8 +808,7 @@ export class EmrDateInputComponent extends EmrSignalFieldBase {
     this.calOpen.set(false);
     const el = this.dateTextInputRef()?.nativeElement;
     if (el) {
-      const txt = iso ? (this.precision() === 'day' ? formatIsoDateDisplay(iso, this.displayFormat()) : iso) : '';
-      this.syncElementNow(el, txt);
+      this.syncElementNow(el, formatDateInputText(iso, this.baseFormat(), this.precision()));
     }
     this.valueChange.emit(iso);
   }
@@ -828,24 +819,25 @@ export class EmrDateInputComponent extends EmrSignalFieldBase {
       this.syncElementNow(target, this.displayedText());
       return;
     }
-    if (this.precision() === 'day') {
-      const clean = sanitizeDateDisplayText(target.value, this.displayFormat());
-      if (target.value !== clean) target.value = clean;
-      const parsed = parseDateDisplayText(clean, this.displayFormat());
-      if (parsed.kind === 'empty') {
-        this.scheduleDomSync(target, () => this.displayedText());
-        this.valueChange.emit(null);
-      } else if (parsed.kind === 'valid' && !this.isIsoOutOfBounds(parsed.value)) {
-        this.scheduleDomSync(target, () => this.displayedText());
-        this.valueChange.emit(parsed.value);
-      }
-      return;
-    }
-    const parsed = parseDateInputDomValue(target.value, this.precision());
-    if (parsed === undefined) return;
-    if (parsed !== null && this.isIsoOutOfBounds(parsed)) return;
+    const clean = sanitizeDateInputText(target.value, this.format());
+    if (target.value !== clean) target.value = clean;
+    const edit = resolveDateInputEdit({
+      locked: false,
+      text: clean,
+      format: this.baseFormat(),
+      precision: this.precision(),
+      min: this.min(),
+      max: this.max(),
+    });
+    if (!edit.emit) return;
     this.scheduleDomSync(target, () => this.displayedText());
-    this.valueChange.emit(parsed);
+    this.valueChange.emit(edit.next);
+  }
+
+  protected onClear(): void {
+    if (this.readOnly() || this.disabled()) return;
+    this.selectIso(null);
+    this.cleared.emit();
   }
 
   protected onBlur(event: Event): void {

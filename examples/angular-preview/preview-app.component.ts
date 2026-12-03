@@ -468,10 +468,25 @@ const PREVIEW_THEME_VARIABLES = [
       }
       @case ('emr-date-input') {
         <emr-date-input
+          controlId="parity-date-angular"
           label="Next glaucoma review date"
           hint="Type a date or open the calendar picker"
+          [displayFormat]="dateDisplayFormat()"
+          [precision]="datePrecision()"
+          [size]="dateSize()"
+          [fullWidth]="dateFullWidth()"
+          [clearable]="dateClearable()"
+          [min]="dateRange()[0]"
+          [max]="dateRange()[1]"
+          [required]="dateRequired()"
+          [disabled]="dateDisabled()"
+          [readOnly]="dateReadOnly() || readOnly()"
           [value]="dateVal()"
-          (valueChange)="dateVal.set($event ?? ''); emitState({ value: $event ?? '' })"
+          (valueChange)="dateVal.set($event); emitState({ value: $event })"
+          (cleared)="dateCleared.set(dateCleared() + 1); emitState({ clearedCount: dateCleared() })"
+          (focused)="dateFocused.set(dateFocused() + 1); emitState({ focusedCount: dateFocused() })"
+          (blurred)="dateBlurred.set(dateBlurred() + 1); emitState({ blurredCount: dateBlurred() })"
+          (submitted)="dateSubmitted.set(dateSubmitted() + 1); emitState({ submittedCount: dateSubmitted() })"
         />
       }
       @case ('emr-time-input') {
@@ -2024,7 +2039,20 @@ export class PreviewAppComponent implements OnInit, OnDestroy {
   readonly numUnit = signal('');
   readonly numReadOnly = signal(false);
   readonly numDisabled = signal(false);
-  readonly dateVal = signal('2026-10-14');
+  readonly dateVal = signal<string | null>('2026-10-14');
+  readonly dateDisplayFormat = signal<'dd-mm-yyyy' | 'dd/mm/yyyy' | 'mm/dd/yyyy' | 'yyyy-mm-dd' | undefined>(undefined);
+  readonly datePrecision = signal<'day' | 'month' | 'year'>('day');
+  readonly dateSize = signal<'sm' | 'md' | 'lg'>('md');
+  readonly dateFullWidth = signal(true);
+  readonly dateClearable = signal(false);
+  readonly dateRange = signal<readonly [string | undefined, string | undefined]>([undefined, undefined]);
+  readonly dateRequired = signal(false);
+  readonly dateDisabled = signal(false);
+  readonly dateReadOnly = signal(false);
+  readonly dateFocused = signal(0);
+  readonly dateBlurred = signal(0);
+  readonly dateSubmitted = signal(0);
+  readonly dateCleared = signal(0);
   readonly selectVal = signal<EmrSelectValue>('STAT');
   readonly selectMultiple = signal(false);
   readonly selectVariant = signal<EmrSelectVariant>('outline');
@@ -6748,7 +6776,24 @@ export class PreviewAppComponent implements OnInit, OnDestroy {
       if (typeof s['clearedCount'] === 'number') this.textCleared.set(s['clearedCount']);
       if (typeof s['blurredCount'] === 'number') this.textBlurred.set(s['blurredCount']);
     } else if (sel === 'emr-date-input') {
-      this.dateVal.set(typeof s['value'] === 'string' ? s['value'] : '');
+      if ('value' in s) this.dateVal.set(typeof s['value'] === 'string' ? s['value'] : null);
+      const fmt = s['displayFormat'];
+      this.dateDisplayFormat.set(fmt === 'dd-mm-yyyy' || fmt === 'dd/mm/yyyy' || fmt === 'mm/dd/yyyy' || fmt === 'yyyy-mm-dd' ? fmt : undefined);
+      if (s['precision'] === 'day' || s['precision'] === 'month' || s['precision'] === 'year') this.datePrecision.set(s['precision']);
+      if (s['size'] === 'sm' || s['size'] === 'md' || s['size'] === 'lg') this.dateSize.set(s['size']);
+      if (typeof s['fullWidth'] === 'boolean') this.dateFullWidth.set(s['fullWidth']);
+      if (typeof s['clearable'] === 'boolean') this.dateClearable.set(s['clearable']);
+      if (typeof s['range'] === 'string') {
+        const [min, max] = s['range'].split(' to ');
+        this.dateRange.set(min && max ? [min, max] : [undefined, undefined]);
+      }
+      if (typeof s['required'] === 'boolean') this.dateRequired.set(s['required']);
+      if (typeof s['disabled'] === 'boolean') this.dateDisabled.set(s['disabled']);
+      if (typeof s['readOnly'] === 'boolean') this.dateReadOnly.set(s['readOnly']);
+      if (typeof s['focusedCount'] === 'number') this.dateFocused.set(s['focusedCount']);
+      if (typeof s['blurredCount'] === 'number') this.dateBlurred.set(s['blurredCount']);
+      if (typeof s['submittedCount'] === 'number') this.dateSubmitted.set(s['submittedCount']);
+      if (typeof s['clearedCount'] === 'number') this.dateCleared.set(s['clearedCount']);
     } else if (sel === 'emr-likert') {
       if ('value' in s) this.likertVal.set((s['value'] as number | null) ?? null);
       if (s['scaleMode'] === 'numeric' || s['scaleMode'] === 'text') this.likertScaleMode.set(s['scaleMode']);

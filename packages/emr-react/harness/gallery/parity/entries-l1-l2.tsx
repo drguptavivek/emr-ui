@@ -262,6 +262,26 @@ const numberStepOf = (state: NumberInputState): number | undefined => (state.ste
 const numberRangeOf = (state: NumberInputState): [number | undefined, number | undefined] =>
   state.range === 'none' ? [undefined, undefined] : [-3, 0];
 
+type DateInputState = {
+  value: string | null;
+  /** 'default' leaves `displayFormat` unset so every renderer falls back to its inherited default. */
+  displayFormat: 'default' | 'dd-mm-yyyy' | 'dd/mm/yyyy' | 'mm/dd/yyyy' | 'yyyy-mm-dd';
+  precision: 'day' | 'month' | 'year';
+  size: 'sm' | 'md' | 'lg';
+  fullWidth: boolean;
+  clearable: boolean;
+  range: 'none' | '2026-10-01 to 2026-10-31';
+  required: boolean;
+  readOnly: boolean;
+  disabled: boolean;
+  focusedCount: number;
+  blurredCount: number;
+  submittedCount: number;
+  clearedCount: number;
+};
+const dateRangeOf = (state: DateInputState): [string | undefined, string | undefined] =>
+  state.range === 'none' ? [undefined, undefined] : ['2026-10-01', '2026-10-31'];
+
 type PairedSideKind = 'inherit' | 'text' | 'integer' | 'decimal' | 'select';
 type PairedInputState = {
   od: string | null;
@@ -448,17 +468,45 @@ export const PARITY_ENTRIES_L1_L2: readonly ParityEntry[] = [
     ),
   }),
 
-  defineParityEntry<{ value: string | null }>({
+  defineParityEntry<DateInputState>({
     selector: 'emr-date-input',
-    createInitialState: () => ({ value: '2026-10-14' }),
+    createInitialState: () => ({
+      value: '2026-10-14',
+      displayFormat: 'default',
+      precision: 'day',
+      size: 'md',
+      fullWidth: true,
+      clearable: false,
+      range: 'none',
+      required: false,
+      readOnly: false,
+      disabled: false,
+      focusedCount: 0,
+      blurredCount: 0,
+      submittedCount: 0,
+      clearedCount: 0,
+    }),
     renderReact: ({ state, readOnly, update }) => (
       <EmrDateInput
         controlId="parity-date-react"
         label="Next glaucoma review date"
         hint="Type a date or open the calendar picker"
-        readOnly={readOnly}
+        displayFormat={state.displayFormat === 'default' ? undefined : state.displayFormat}
+        precision={state.precision}
+        size={state.size}
+        fullWidth={state.fullWidth}
+        clearable={state.clearable}
+        min={dateRangeOf(state)[0]}
+        max={dateRangeOf(state)[1]}
+        required={state.required}
+        disabled={state.disabled}
+        readOnly={readOnly || state.readOnly}
         value={state.value}
-        onValueChange={(v) => update('react', 'onValueChange', v, () => ({ value: v }))}
+        onValueChange={(v) => update('react', 'onValueChange', v, (prev) => ({ ...prev, value: v }))}
+        onFocus={() => update('react', 'onFocus', null, (prev) => ({ ...prev, focusedCount: prev.focusedCount + 1 }))}
+        onBlur={() => update('react', 'onBlur', null, (prev) => ({ ...prev, blurredCount: prev.blurredCount + 1 }))}
+        onSubmit={() => update('react', 'onSubmit', null, (prev) => ({ ...prev, submittedCount: prev.submittedCount + 1 }))}
+        onCleared={() => update('react', 'onCleared', null, (prev) => ({ ...prev, clearedCount: prev.clearedCount + 1 }))}
       />
     ),
     renderLit: ({ state, readOnly, update }) => (
@@ -467,18 +515,29 @@ export const PARITY_ENTRIES_L1_L2: readonly ParityEntry[] = [
         props={{
           controlId: 'parity-date-lit',
           label: 'Next glaucoma review date',
-          displayFormat: 'dd-mm-yyyy',
           hint: 'Type a date or open the calendar picker',
-          readOnly,
+          displayFormat: state.displayFormat === 'default' ? undefined : state.displayFormat,
+          precision: state.precision,
+          size: state.size,
+          fullWidth: state.fullWidth,
+          clearable: state.clearable,
+          min: dateRangeOf(state)[0] ?? '',
+          max: dateRangeOf(state)[1] ?? '',
+          required: state.required,
+          disabled: state.disabled,
+          readOnly: readOnly || state.readOnly,
           value: state.value,
         }}
         events={{
-          valueChange: (v) => update('lit', 'valueChange', v, () => ({ value: (v as string | null) ?? null })),
+          valueChange: (v) => update('lit', 'valueChange', v, (prev) => ({ ...prev, value: (v as string | null) ?? null })),
+          focused: () => update('lit', 'focused', null, (prev) => ({ ...prev, focusedCount: prev.focusedCount + 1 })),
+          blurred: () => update('lit', 'blurred', null, (prev) => ({ ...prev, blurredCount: prev.blurredCount + 1 })),
+          submitted: () => update('lit', 'submitted', null, (prev) => ({ ...prev, submittedCount: prev.submittedCount + 1 })),
+          cleared: () => update('lit', 'cleared', null, (prev) => ({ ...prev, clearedCount: prev.clearedCount + 1 })),
         }}
       />
     ),
   }),
-
   defineParityEntry<{
     value: string | null;
     precision: 'minute' | 'second';

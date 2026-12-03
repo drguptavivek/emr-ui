@@ -5338,3 +5338,181 @@ export function formatTextInputCount(value: string | null | undefined, maxLength
   if (maxLength === undefined || !Number.isFinite(maxLength) || maxLength <= 0) return null;
   return `${(value ?? '').length} / ${Math.floor(maxLength)}`;
 }
+
+// ─────────────────────────────────────────────────────────────
+// Date Input mechanics (shared by React, Lit; mirrored in emr-ui `emr-inputs.logic.ts`)
+// ─────────────────────────────────────────────────────────────
+
+/** Text order a date is shown and typed in. `yyyy`, `yyyy-mm` and `mm-yyyy` are the partial-precision forms. Values on the wire stay ISO. */
+export type EmrDateInputFormat =
+  | 'dd-mm-yyyy' | 'dd/mm/yyyy' | 'mm-dd-yyyy' | 'mm/dd/yyyy' | 'yyyy-mm-dd' | 'mm-yyyy' | 'yyyy-mm' | 'yyyy';
+export type EmrDateInputPrecision = 'day' | 'month' | 'year';
+export type EmrDateInputParse =
+  | { readonly kind: 'empty' }
+  | { readonly kind: 'valid'; readonly value: string }
+  | { readonly kind: 'draft' };
+
+/** What every renderer shows when `displayFormat` is unset (en-IN order). */
+export const EMR_DATE_INPUT_DEFAULT_FORMAT: EmrDateInputFormat = 'dd-mm-yyyy';
+
+const dateInputPad = (n: number, width = 2): string => String(n).padStart(width, '0');
+
+function dateInputDaysIn(year: number, month: number): number {
+  if (month === 2) return (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0 ? 29 : 28;
+  return [4, 6, 9, 11].includes(month) ? 30 : 31;
+}
+
+/** Effective text format for a precision: year always `yyyy`, month always a month-only order, day keeps the base format. */
+export function resolveDateInputFormat(
+  format: EmrDateInputFormat = EMR_DATE_INPUT_DEFAULT_FORMAT,
+  precision: EmrDateInputPrecision = 'day',
+): EmrDateInputFormat {
+  if (format === 'yyyy' || precision === 'year') return 'yyyy';
+  if (format === 'yyyy-mm' || format === 'mm-yyyy') return format;
+  if (precision === 'month') return format === 'yyyy-mm-dd' ? 'yyyy-mm' : 'mm-yyyy';
+  return format;
+}
+
+/** Strips anything a date cannot contain and clips to the format's length, as typed. */
+export function sanitizeDateInputText(text: string, format: EmrDateInputFormat = EMR_DATE_INPUT_DEFAULT_FORMAT): string {
+  const maxLen = format === 'yyyy' ? 4 : format === 'yyyy-mm' || format === 'mm-yyyy' ? 7 : 10;
+  return text.replace(/[^\d\-/. ]/g, '').slice(0, maxLen);
+}
+
+/**
+ * Reads typed text in display order. Canonical ISO is always accepted, bare digits (numeric keypads) are read in
+ * display order, `-` `/` `.` and space separate. Anything incomplete or not a real calendar date is a `draft`.
+ */
+export function parseDateInputText(
+  text: string,
+  baseFormat: EmrDateInputFormat = EMR_DATE_INPUT_DEFAULT_FORMAT,
+  precision: EmrDateInputPrecision = 'day',
+): EmrDateInputParse {
+  const format = resolveDateInputFormat(baseFormat, precision);
+  const trimmed = text.trim();
+  if (trimmed === '') return { kind: 'empty' };
+
+  if (format === 'yyyy') {
+    if (!/^\d{4}$/.test(trimmed) || Number(trimmed) < 1) return { kind: 'draft' };
+    return { kind: 'valid', value: trimmed };
+  }
+
+  if (format === 'yyyy-mm' || format === 'mm-yyyy') {
+    const iso = /^(\d{4})-(\d{2})$/.exec(trimmed);
+    if (iso) {
+      const y = Number(iso[1]), m = Number(iso[2]);
+      return y >= 1 && m >= 1 && m <= 12 ? { kind: 'valid', value: `${dateInputPad(y, 4)}-${dateInputPad(m)}` } : { kind: 'draft' };
+    }
+    const digits = /^\d{6}$/.test(trimmed)
+      ? (format === 'yyyy-mm' ? [trimmed.slice(0, 4), trimmed.slice(4, 6)] : [trimmed.slice(0, 2), trimmed.slice(2, 6)])
+      : null;
+    const parts = digits ?? trimmed.split(/[-/. ]+/);
+    if (parts.length !== 2 || parts.some(part => !/^\d+$/.test(part))) return { kind: 'draft' };
+    const [a, b] = parts as [string, string];
+    const [m, y] = format === 'mm-yyyy' ? [a, b] : [b, a];
+    if (y.length !== 4 || m.length > 2) return { kind: 'draft' };
+    const year = Number(y), month = Number(m);
+    if (year < 1 || month < 1 || month > 12) return { kind: 'draft' };
+    return { kind: 'valid', value: `${dateInputPad(year, 4)}-${dateInputPad(month)}` };
+  }
+
+  const canonical = /^(\d{4})-(\d{2})-(\d{2})$/.exec(trimmed);
+  if (canonical) {
+    const year = Number(canonical[1]), month = Number(canonical[2]), day = Number(canonical[3]);
+    return year >= 1 && month >= 1 && month <= 12 && day >= 1 && day <= dateInputDaysIn(year, month)
+      ? { kind: 'valid', value: `${dateInputPad(year, 4)}-${dateInputPad(month)}-${dateInputPad(day)}` }
+      : { kind: 'draft' };
+  }
+  const digits = /^\d{8}$/.test(trimmed)
+    ? (format === 'yyyy-mm-dd' ? [trimmed.slice(0, 4), trimmed.slice(4, 6), trimmed.slice(6)] : [trimmed.slice(0, 2), trimmed.slice(2, 4), trimmed.slice(4)])
+    : null;
+  const parts = digits ?? trimmed.split(/[-/. ]+/);
+  if (parts.length !== 3 || parts.some(part => !/^\d+$/.test(part))) return { kind: 'draft' };
+  const [a, b, c] = parts as [string, string, string];
+  const [d, m, y] = format === 'dd-mm-yyyy' || format === 'dd/mm/yyyy'
+    ? [a, b, c]
+    : format === 'mm-dd-yyyy' || format === 'mm/dd/yyyy' ? [b, a, c] : [c, b, a];
+  if (y.length !== 4 || d.length > 2 || m.length > 2) return { kind: 'draft' };
+  const year = Number(y), month = Number(m), day = Number(d);
+  if (year < 1 || month < 1 || month > 12 || day < 1 || day > dateInputDaysIn(year, month)) return { kind: 'draft' };
+  return { kind: 'valid', value: `${dateInputPad(year, 4)}-${dateInputPad(month)}-${dateInputPad(day)}` };
+}
+
+/** ISO `YYYY-MM-DD`, `YYYY-MM` or `YYYY` to display text in the effective format; null or malformed shows empty. */
+export function formatDateInputText(
+  iso: string | null | undefined,
+  baseFormat: EmrDateInputFormat = EMR_DATE_INPUT_DEFAULT_FORMAT,
+  precision: EmrDateInputPrecision = 'day',
+): string {
+  const format = resolveDateInputFormat(baseFormat, precision);
+  if (!iso) return '';
+  if (format === 'yyyy') return /^(\d{4})/.exec(iso)?.[1] ?? '';
+  if (format === 'yyyy-mm' || format === 'mm-yyyy') {
+    const ym = /^(\d{4})-(\d{2})/.exec(iso);
+    if (!ym) return '';
+    return format === 'mm-yyyy' ? `${ym[2]}-${ym[1]}` : `${ym[1]}-${ym[2]}`;
+  }
+  const full = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso);
+  if (!full) return '';
+  const [, y, m, d] = full;
+  switch (format) {
+    case 'dd-mm-yyyy': return `${d}-${m}-${y}`;
+    case 'dd/mm/yyyy': return `${d}/${m}/${y}`;
+    case 'mm-dd-yyyy': return `${m}-${d}-${y}`;
+    case 'mm/dd/yyyy': return `${m}/${d}/${y}`;
+    default: return `${y}-${m}-${d}`;
+  }
+}
+
+/** True when an ISO date, month or year (precision read from its length unless given) falls outside the optional `min` / `max`. Bounds compare at the value's precision. */
+export function isDateInputOutOfBounds(
+  iso: string | null | undefined,
+  min?: string,
+  max?: string,
+  precision?: EmrDateInputPrecision,
+): boolean {
+  if (!iso) return false;
+  const len = precision ? (precision === 'year' ? 4 : precision === 'month' ? 7 : 10) : iso.length >= 10 ? 10 : iso.length >= 7 ? 7 : 4;
+  const target = iso.slice(0, len);
+  if (target.length < len) return false;
+  if (min && min.length >= 4) {
+    const prefix = min.slice(0, Math.min(len, min.length));
+    if (target.slice(0, prefix.length) < prefix) return true;
+  }
+  if (max && max.length >= 4) {
+    const prefix = max.slice(0, Math.min(len, max.length));
+    if (target.slice(0, prefix.length) > prefix) return true;
+  }
+  return false;
+}
+
+/** One typed edit: `emit` says whether to tell the host and `next` what. Drafts, out-of-range dates and locked controls never emit. */
+export interface EmrDateInputEdit {
+  readonly status: 'locked' | 'empty' | 'valid' | 'draft' | 'out-of-range';
+  readonly emit: boolean;
+  readonly next: string | null;
+}
+
+export function resolveDateInputEdit(params: {
+  readonly locked: boolean;
+  readonly text: string;
+  readonly format?: EmrDateInputFormat;
+  readonly precision?: EmrDateInputPrecision;
+  readonly min?: string;
+  readonly max?: string;
+}): EmrDateInputEdit {
+  if (params.locked) return { status: 'locked', emit: false, next: null };
+  const parsed = parseDateInputText(params.text, params.format, params.precision);
+  if (parsed.kind === 'empty') return { status: 'empty', emit: true, next: null };
+  if (parsed.kind === 'draft') return { status: 'draft', emit: false, next: null };
+  if (isDateInputOutOfBounds(parsed.value, params.min, params.max, params.precision)) {
+    return { status: 'out-of-range', emit: false, next: null };
+  }
+  return { status: 'valid', emit: true, next: parsed.value };
+}
+
+/** Widest a non-`fullWidth` date control grows, in px; a Clear button adds its own width. */
+export function resolveDateInputMaxWidth(precision: EmrDateInputPrecision = 'day', clearable = false): number {
+  const base = precision === 'year' ? 140 : precision === 'month' ? 180 : 224;
+  return clearable ? base + 36 : base;
+}

@@ -2,21 +2,29 @@
 
 import type { ClinicalFieldValue, ClinicalQuantityValue } from '@drguptavivek/emr-controller';
 import {
+  EMR_DATE_INPUT_DEFAULT_FORMAT,
   canStepNumberInput,
   formatNumberInputText,
   formatTextInputCount,
+  formatDateInputText,
   formatTimeDisplay,
+  isDateInputOutOfBounds,
   isDateTimeOutOfBounds,
   isTimeOutOfBounds,
   joinDateTimeParts,
   localDateTimeToUtcIso,
+  parseDateInputText,
   parseTimeText as parseControllerTimeText,
+  resolveDateInputEdit,
+  resolveDateInputFormat,
+  resolveDateInputMaxWidth,
   resolveNumberInputEdit,
   resolvePairedSideEdit,
   resolvePairedSideOptions,
   resolveQuantityStep,
   resolveTextInputEdit,
   resolveTimePlaceholder,
+  sanitizeDateInputText,
   sanitizeTimeText as sanitizeControllerTimeText,
   splitDateTimeParts,
   stepNumberInputValue,
@@ -25,6 +33,8 @@ import {
 } from '@drguptavivek/emr-controller';
 
 export {
+  resolveDateInputEdit,
+  resolveDateInputMaxWidth,
   canStepNumberInput,
   formatNumberInputText,
   formatTextInputCount,
@@ -135,90 +145,24 @@ export function resolveControlledNumberDraft(params: {
 
 // ---- pure L1 date / time / datetime parse & bounds mechanics -------------------------------
 
-/** Resolve effective display format for a given precision and base format. */
-export function resolveDateFormat(format: DateDisplayFormat = 'dd-mm-yyyy', precision: DatePrecision = 'day'): DateDisplayFormat {
-  if (format === 'yyyy' || precision === 'year') return 'yyyy';
-  if (format === 'yyyy-mm' || format === 'mm-yyyy') return format;
-  if (precision === 'month') return format === 'yyyy-mm-dd' ? 'yyyy-mm' : 'mm-yyyy';
-  return format;
+/** Resolve effective display format for a given precision and base format (shared policy in emr-controller). */
+export function resolveDateFormat(format: DateDisplayFormat = EMR_DATE_INPUT_DEFAULT_FORMAT, precision: DatePrecision = 'day'): DateDisplayFormat {
+  return resolveDateInputFormat(format, precision);
 }
 
 /** Strips anything a date can't contain, as typed. */
-export function sanitizeDateText(text: string, format: DateDisplayFormat = 'dd-mm-yyyy'): string {
-  const maxLen = format === 'yyyy' ? 4 : format === 'yyyy-mm' || format === 'mm-yyyy' ? 7 : 10;
-  return text.replace(/[^\d\-/. ]/g, '').slice(0, maxLen);
+export function sanitizeDateText(text: string, format: DateDisplayFormat = EMR_DATE_INPUT_DEFAULT_FORMAT): string {
+  return sanitizeDateInputText(text, format);
 }
 
 export function parseDateText(text: string, baseFormat: DateDisplayFormat, precision: DatePrecision = 'day'): TextParse {
-  const format = resolveDateFormat(baseFormat, precision);
-  const trimmed = text.trim();
-  if (trimmed === '') return { status: 'empty' };
-
-  if (format === 'yyyy') {
-    if (!/^\d{4}$/.test(trimmed)) return { status: 'draft' };
-    const year = Number(trimmed);
-    if (year < 1) return { status: 'draft' };
-    return { status: 'valid', value: pad(year, 4) };
-  }
-
-  if (format === 'yyyy-mm' || format === 'mm-yyyy') {
-    const digits = /^\d{6}$/.test(trimmed)
-      ? (format === 'yyyy-mm' ? [trimmed.slice(0, 4), trimmed.slice(4, 6)] : [trimmed.slice(0, 2), trimmed.slice(2, 6)])
-      : null;
-    const parts = digits ?? trimmed.split(/[-/. ]+/);
-    if (parts.length !== 2 || parts.some(part => !/^\d+$/.test(part))) return { status: 'draft' };
-    const [a, b] = parts as [string, string];
-    const [m, y] = format === 'mm-yyyy' ? [a, b] : [b, a];
-    if (y.length !== 4 || m.length > 2) return { status: 'draft' };
-    const year = Number(y), month = Number(m);
-    if (year < 1 || month < 1 || month > 12) return { status: 'draft' };
-    return { status: 'valid', value: `${pad(year, 4)}-${pad(month)}` };
-  }
-
-  // Numeric keypads have no separator: 8 bare digits read in display order (05032026 → 05-03-2026).
-  const digits = /^\d{8}$/.test(trimmed)
-    ? (format === 'yyyy-mm-dd' ? [trimmed.slice(0, 4), trimmed.slice(4, 6), trimmed.slice(6)] : [trimmed.slice(0, 2), trimmed.slice(2, 4), trimmed.slice(4)])
-    : null;
-  const parts = digits ?? trimmed.split(/[-/. ]+/);
-  if (parts.length !== 3 || parts.some(part => !/^\d+$/.test(part))) return { status: 'draft' };
-  const [a, b, c] = parts as [string, string, string];
-  const [d, m, y] = format === 'dd-mm-yyyy' || format === 'dd/mm/yyyy'
-    ? [a, b, c]
-    : format === 'mm-dd-yyyy' || format === 'mm/dd/yyyy'
-      ? [b, a, c]
-      : [c, b, a];
-  if (y.length !== 4 || d.length > 2 || m.length > 2) return { status: 'draft' };
-  const year = Number(y), month = Number(m), day = Number(d);
-  if (year < 1 || month < 1 || month > 12 || day < 1 || day > daysIn(year, month)) return { status: 'draft' };
-  return { status: 'valid', value: `${pad(year, 4)}-${pad(month)}-${pad(day)}` };
+  const parsed = parseDateInputText(text, baseFormat, precision);
+  return parsed.kind === 'valid' ? { status: 'valid', value: parsed.value } : { status: parsed.kind };
 }
 
 /** ISO `YYYY-MM-DD`, `YYYY-MM`, or `YYYY` to display text; anything else (null, malformed) shows empty. */
 export function formatDate(iso: string | null | undefined, baseFormat: DateDisplayFormat, precision: DatePrecision = 'day'): string {
-  const format = resolveDateFormat(baseFormat, precision);
-  if (!iso) return '';
-  if (format === 'yyyy') {
-    const matchY = /^(\d{4})/.exec(iso);
-    return matchY ? matchY[1]! : '';
-  }
-  if (format === 'yyyy-mm' || format === 'mm-yyyy') {
-    const matchYM = /^(\d{4})-(\d{2})/.exec(iso);
-    if (!matchYM) return '';
-    const [, y, m] = matchYM;
-    return format === 'mm-yyyy' ? `${m}-${y}` : `${y}-${m}`;
-  }
-  const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso);
-  if (!match) return '';
-  const [, y, m, d] = match;
-  return format === 'dd-mm-yyyy'
-    ? `${d}-${m}-${y}`
-    : format === 'dd/mm/yyyy'
-      ? `${d}/${m}/${y}`
-      : format === 'mm-dd-yyyy'
-        ? `${m}-${d}-${y}`
-        : format === 'mm/dd/yyyy'
-          ? `${m}/${d}/${y}`
-          : `${y}-${m}-${d}`;
+  return formatDateInputText(iso, baseFormat, precision);
 }
 
 /** Checks whether an ISO date (`YYYY-MM-DD`, `YYYY-MM`, or `YYYY`) falls outside optional ISO `min` / `max` bounds. */
@@ -228,19 +172,7 @@ export function isIsoDateOutOfBounds(
   max?: string,
   precision: DatePrecision = 'day',
 ): boolean {
-  if (!iso) return false;
-  const len = precision === 'year' ? 4 : precision === 'month' ? 7 : 10;
-  const target = iso.slice(0, len);
-  if (target.length < len) return false;
-  if (min && min.length >= 4) {
-    const minPrefix = min.slice(0, Math.min(len, min.length));
-    if (target.slice(0, minPrefix.length) < minPrefix) return true;
-  }
-  if (max && max.length >= 4) {
-    const maxPrefix = max.slice(0, Math.min(len, max.length));
-    if (target.slice(0, maxPrefix.length) > maxPrefix) return true;
-  }
-  return false;
+  return isDateInputOutOfBounds(iso, min, max, precision);
 }
 
 export function sanitizeTimeText(text: string, withSeconds = false): string {
