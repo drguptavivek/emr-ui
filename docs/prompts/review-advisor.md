@@ -41,6 +41,7 @@ Direction from the owner:
   - §4 Theming and tokens T1–T7
   - §5 Shared properties P1–P5
   - §6 Devices D1–D13
+  - §7 Clinical robustness K1–K8
 - `docs/PROCESS.md`: Beads, servers, the parity-probe loop, the pipeline, definition of done
 - `docs/COMPONENT_DESIGN_WORKFLOW.md`: three-stage pipeline, audit checklist, report template
 - `docs/api-conventions.md`, `docs/field-contract.md`, `docs/component-layers.md`, `docs/print.md`,

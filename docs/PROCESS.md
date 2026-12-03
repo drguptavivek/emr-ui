@@ -28,8 +28,15 @@ checking stale code. React reloads on save, and the Angular preview rebuilds on 
    `--layer 1` to sweep every building block.
 2. **Fix** where the rule lives. Shared mechanics go in `emr-controller`, with the Angular copy in `*.logic.ts`
    ([RULES R4](./RULES.md#1-architecture)). Wiring goes in each renderer.
-3. **Probe again**, then run only the touched specs: `npx vitest run <spec files>`.
-4. Rebuild only what changed: `pnpm build:controller` for the controller, `pnpm lit:public` for Lit.
+3. **Rebuild** only what changed, before probing again: `pnpm build:controller` for the controller, `pnpm lit:public`
+   for Lit. Otherwise the gallery shows stale code.
+4. **Probe again**, then run only the touched specs: `npx vitest run <spec files>`.
+5. **Check by hand** what the probe can't see yet, at 390px and 1440px:
+   - focus ring, hover and press, and event order in the gallery's event log
+   - disabled, read-only, invalid and warning states (RULES A6)
+   - live Theme studio switches: density, font, radius, light and dark (RULES T5, A1, A2), with axe clean in both themes
+   - print preview in all three cards (RULES K6)
+   - the declared device pattern at compact width (RULES §6), and the flow on Expo for anything touch- or keyboard-dependent
 
 The probe compares the renderers with each other at default density, light theme, unfocused. Three renderers that are
 equally wrong pass. So check the rules it does not cover by hand, especially the rules not tagged `probe` in RULES.md.
@@ -53,8 +60,8 @@ For an independent, read-only review of the rules, tokens, shared props and devi
 
 A change is done when all of these hold:
 
-- [RULES.md](./RULES.md) holds for every component touched, and `parity-probe` is clean for its selectors, or the
-  remaining differences are filed as beads.
+- [RULES.md](./RULES.md) holds for every component touched, and `parity-probe` is clean for its selectors. A known
+  difference goes in a bead, and the component stays open until it is fixed; filing a bead is not sign-off.
 - Derived artifacts are regenerated: `pnpm registry:build`, `node scripts/build-component-api.mjs`, and
   `pnpm lit:public` after Lit changes.
 - `pnpm check` passes. It runs the tests, builds, the SSR check, React web and native typechecks, Lit and stories.

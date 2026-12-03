@@ -13,7 +13,7 @@ EMR component library: one framework-neutral controller and three renderers that
 
 | Document | Read it for |
 | --- | --- |
-| [docs/RULES.md](./docs/RULES.md) | **Every must.** Architecture, clinical and design invariants, control rules by family, theming and tokens, shared props, and devices (phone, tablet, desktop; web and Expo). The single rulebook: if another doc disagrees, RULES.md wins and the other doc gets fixed. |
+| [docs/RULES.md](./docs/RULES.md) | **Every must.** Architecture, clinical and design invariants, control rules by family, theming and tokens, shared props, devices (phone, tablet, desktop; web and Expo), and clinical robustness. The single rulebook: if another doc disagrees, RULES.md wins and the other doc gets fixed. |
 | [docs/PROCESS.md](./docs/PROCESS.md) | **How work gets done.** Beads, servers, the fast parity-probe loop, the component pipeline, definition of done, commands and gotchas. |
 | [docs/COMPONENT_DESIGN_WORKFLOW.md](./docs/COMPONENT_DESIGN_WORKFLOW.md) | The full three-stage pipeline, audit checklist and report template |
 | [docs/api-conventions.md](./docs/api-conventions.md) | Prop, event and binding names per framework |
