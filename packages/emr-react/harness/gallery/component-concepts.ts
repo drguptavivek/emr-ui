@@ -42,21 +42,38 @@ export const COMPONENT_PATTERNS = [
   { name: 'Layouts', selectors: /columns|workspace|section-card|master-detail|app-shell|top-bar$|left-nav|bottom-tab-bar|sheet$|right-flyout/ },
 ] as const;
 
+/** Building blocks in reading order: each group runs simple → composite. Unlisted L1 selectors land in "Other building blocks". */
+export const L1_GROUPS: readonly (readonly [string, readonly string[]])[] = [
+  ['Text entry', ['text-input', 'textarea', 'password-input', 'search-input', 'masked-input', 'otp-input']],
+  ['Number inputs', ['number-input', 'numeric-stepper']],
+  ['Paired and unit inputs', ['quantity-input', 'paired-input']],
+  ['Dates and times', ['date-input', 'time-input', 'datetime-input', 'date-range-input']],
+  ['Dropdowns and pickers', ['select', 'search-select', 'combobox', 'tree-select', 'tag-input', 'color-picker']],
+  ['Sliders and scales', ['slider', 'range-slider', 'vas', 'likert']],
+  ['Checkboxes, radios and toggles', ['checkbox', 'checkbox-group', 'radio', 'toggle', 'toggle-group', 'segmented-control']],
+  ['Buttons and actions', ['button', 'icon-button', 'split-button', 'menu', 'copy-button']],
+  ['Navigation', ['tabs', 'breadcrumbs', 'stage-stepper', 'pagination', 'tree-view']],
+  ['Overlays', ['tooltip', 'popover', 'dialog', 'sheet']],
+  ['Display and feedback', ['badge', 'chip', 'avatar', 'status-cell', 'stat-tile', 'alert', 'state-message', 'toast', 'progress-bar', 'spinner', 'skeleton']],
+  ['Layouts', ['separator', 'card', 'columns', 'field-value-row', 'accordion']],
+  ['Images and files', ['file-trigger', 'image-upload', 'image-viewer', 'image-cropper']],
+];
+
+const L1_SUBGROUP_BY_SELECTOR = new Map<string, string>(L1_GROUPS.flatMap(([group, names]) => names.map((name) => [`emr-${name}`, group] as const)));
+const L1_RANK = new Map<string, number>(L1_GROUPS.flatMap(([, names]) => names).map((name, index) => [`emr-${name}`, index]));
+
+/** Sort key for gallery navigation; only building blocks have an explicit order, other layers keep manifest order. */
+export function componentRank(selector: string): number {
+  return L1_RANK.get(selector) ?? Number.MAX_SAFE_INTEGER;
+}
+
 export function componentSubgroup(
   selector: string,
   layer: number,
   categories: readonly string[],
   categoryLabels: Readonly<Record<string, string>>,
 ): string {
-  if (layer === 1) {
-    if (/^emr-(button|icon-button|split-button|menu|copy-button)$/.test(selector)) return 'Buttons and actions';
-    if (/^emr-(tabs|breadcrumbs|pagination|stage-stepper|tree-view)$/.test(selector)) return 'Navigation';
-    if (/^emr-(dialog|popover|tooltip|sheet)$/.test(selector)) return 'Overlays';
-    if (/^emr-(accordion|card|columns|separator|field-value-row)$/.test(selector)) return 'Layouts';
-    if (/^emr-(badge|chip|alert|state-message|status-cell|stat-tile|toast|progress-bar|spinner|skeleton|avatar)$/.test(selector)) return 'Display and feedback';
-    if (/image-|file-trigger/.test(selector)) return 'Images and files';
-    return 'Input components';
-  }
+  if (layer === 1) return L1_SUBGROUP_BY_SELECTOR.get(selector) ?? 'Other building blocks';
   if (layer === 2) {
     if (/range|duration|date|time|acuity|paired|refraction/.test(selector)) return 'Measurements and dates';
     if (/attachment|signature|image|macro-text/.test(selector)) return 'Notes and attachments';

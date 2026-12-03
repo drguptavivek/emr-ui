@@ -19,6 +19,14 @@
         "harness:next"
       ],
       "port": 3300
+    },
+    {
+      "name": "angular-preview",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": [
+        "preview:angular"
+      ],
+      "port": 4200
     }
   ]
 }

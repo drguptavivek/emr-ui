@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { Component, createElement, useCallback, useEffect, useMemo, useRef, useState, type ErrorInfo, type ReactNode } from 'react';
 import { Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { EmrBadgeView, EmrSelect, EmrThemeProvider, useEmrTheme, type EmrColorScheme } from '../../src';
-import { COMPONENT_GUIDANCE, COMPONENT_LAYER_NAMES, COMPONENT_PATTERNS, componentSubgroup } from './component-concepts';
+import { COMPONENT_GUIDANCE, COMPONENT_LAYER_NAMES, COMPONENT_PATTERNS, componentRank, componentSubgroup } from './component-concepts';
 import { EMR_COMPONENT_API } from './component-api-manifest';
 import { ComponentUsage, type SnippetFramework } from './component-usage';
 import { GalleryCodeBlock } from './gallery-code-block';
@@ -197,7 +197,8 @@ function ComponentsDocsInner({ theme }: { readonly theme: ReturnType<typeof useG
         entry: PARITY_BY_SELECTOR.get(selector),
       });
     }
-    return out;
+    // Stable sort: building blocks follow L1_GROUPS; other layers keep manifest order.
+    return out.sort((a, b) => componentRank(a.selector) - componentRank(b.selector));
   }, []);
 
   const componentOptions = useMemo(() => LAYER_ORDER.flatMap((layer) => items
