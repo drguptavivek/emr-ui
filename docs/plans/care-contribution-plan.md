@@ -1,120 +1,184 @@
 # Plan: build a composable EMR by extending CARE
 
-**Status:** draft for review. Nothing here has been done.
+**Status:** draft v2. Nothing here has been done yet, apart from phase 0's setup (§6).
 **Date:** 3 December 2026.
 **Supersedes:** [react-native-web-only.md](./react-native-web-only.md).
-**Reviewers:** read-only. See [§11](#11-what-to-review).
+
+**Reviews folded into v2:**
+- Codex Sol;
+- Fable;
+- Gemini Carbon;
+- a survey of all 90 `ohcnetwork` repos.
+
+§10 records where the reviews disagreed and how this plan settled it.
+
+**What changed from v1:**
+- **Talk to the maintainers before building.** This now comes before the pilot.
+- **Add a "configuration only" route.** IOP can be captured and trended with no code.
+- **Make the pilot smaller:** distance visual acuity only, using the catalog's full notation set.
+- **Scaffold from `care_scaffold`, and run checks inside the plugin.** Dev mode hides build failures.
+- **Correct the storage and print facts:**
+  - registered groups print as flat question-and-answer lists;
+  - Observations are stamped with server time;
+  - validation runs only in the browser;
+  - drafts stay in the browser.
+- **Fix the gap map:**
+  - trend charts exist and are being rebuilt upstream (`care_fe#17529`);
+  - triage, labs and queues are partial, not missing;
+  - the first map covers only eye care, about 10 items.
+- **New prerequisite:** the EMR repo needs a licence.
 
 ## 1. Goal and decision
 
 The owner's goal is **a composable EMR with the facilities a doctor expects**.
 
-The owner's decision:
-- Build it on **CARE**, Open Healthcare Network's EMR: the `care` backend and the `care_fe` frontend.
-- The owner has forked both repos: `drguptavivek/care` and `drguptavivek/care_fe`.
-- Extend them in those forks and send pull requests back upstream. The owner expects the CARE maintainers to
-  support this, and shares their approach.
+The decision:
+- Build it on **CARE**, Open Healthcare Network's EMR.
+- Work in the owner's forks (`drguptavivek/care`, `care_fe` and `careui`) and send changes upstream. The owner
+  shares the maintainers' approach and expects their support.
 
 What follows from that:
-- **The three-renderer library stops.** No more Angular, React Native or Lit parity work. The repo is tagged
-  `pre-care` and nothing is deleted in this plan.
-- **Everything built must land upstream unchanged.** It follows CARE's conventions, not this repo's RULES.md.
-- **This repo keeps its specifications.** The catalog's clinical designs, the clinical rules and the gap map
-  (§5) are the source for contributions. Clinical rules means scores, ranges, and laterality and validation logic.
-- **vcms-app keeps its vendored copy.** The work to close that fork in the superseded plan is dropped.
-  **The owner should confirm this.**
+- **No more three-renderer work in this repo.** It is tagged `pre-care` and kept as a source of specifications:
+  catalog designs, clinical rules, and the safety criteria in RULES.md C1 and K1–K8.
+- **Code follows CARE's conventions, not this repo's.** Requirements are ported; code is not.
+- **vcms-app keeps its vendored copy.** It is still needed for offline work on individual phones; see §2.5.
+  **Owner to confirm.**
 
-## 2. What CARE already provides
+## 2. What CARE provides
 
 ### 2.1 Backend (`care`, Django)
 
-- **About 60 resources shaped like FHIR**, in `care/emr/resources`: patient, encounter, condition, observation,
-  medication, procedure, service request, specimen, diagnostic report, consent, questionnaire, value set, activity
-  definition, scheduling, charge items and invoices, inventory, and more.
-- **Extensions** (`care/emr/extensions/base.py`): fields defined by a JSON schema, attached to account, encounter,
-  patient, facility, schedule, resource request and supply resources. Each is owned by `core` or by a `plug`.
-- **Plugs** (`care/plugs`): backend plugins, installed with `install_plugins.py` and `plug_config.py`.
+- **About 60 resources shaped like FHIR** in `care/emr/resources`. There is **no VisionPrescription resource**.
+- **Extensions** (`care/emr/extensions/base.py:10-21`): fields defined by a JSON schema, owned by `core` or a
+  `plug`. They attach to account, encounter, patient, facility, schedule, resource request, payment
+  reconciliation, product and supply resources.
+- **Plugs:** the loader is in `care/plugs/` (`manager.py`, `plug.py`). Plugs are installed through
+  `plug_config.py` and `install_plugins.py`.
+- **When questionnaire answers become Observations:** only when a question carries a `code` (LOINC or SNOMED). A
+  group marked `is_component` becomes one panel Observation (`care/emr/resources/questionnaire/utils.py:444-480`).
+- **Timing:** each emitted Observation is stamped `effective_datetime = timezone.now()` (`utils.py:421`), the
+  **server time**, not when the measurement was taken.
+- **Validation:** the server does not check group structure yet (`questionnaire/spec.py:167`,
+  `# TODO : Add validation later`).
 
 ### 2.2 Frontend (`care_fe`)
 
-- **Stack:** React 19 on the browser DOM, Vite, Tailwind v4, shadcn on Base UI (`components.json` style
-  `base-vega`), TanStack Router and Query, react-hook-form with zod, i18next (translations through Crowdin), and
-  lucide icons. It installs as a web app on phones.
-- **Care apps:** plugins loaded through module federation. They share `react`, `react-dom`, `react-i18next`,
-  TanStack Query and Router, `sonner` and `decimal.js` with the host (`vite.config.mts:457`). A manifest
-  (`src/pluginTypes.ts:300-322`) can add:
+- **Stack:** React 19 on the browser DOM, Vite, Tailwind v4, shadcn on Base UI, TanStack Router and Query,
+  react-hook-form with zod, i18next (translations through Crowdin), lucide icons. Unit tests use `node --test`.
+  It installs as a web app on phones.
+- **Plugins (care apps):** loaded through module federation. The host shares **only seven modules**:
+  `react`, `react-dom`, `react-i18next`, TanStack Query, TanStack Router, `sonner` and `decimal.js`
+  (`vite.config.mts:457-466`). It shares **no** `@/components/ui`, so a plugin must bring its own UI.
+- **What a plugin manifest can add** (`src/pluginTypes.ts:292-323`):
   - routes, organisation tabs and hidden navigation items;
-  - **encounter tabs** and **encounter widgets**;
-  - encounter file tabs, devices, component overrides and a component map;
+  - encounter tabs, encounter widgets and encounter file tabs;
+  - devices, component overrides and a component map;
   - **registered question groups.**
-- **Local development:** a plugin placed at `care_fe/apps/<name>` is found automatically by the host's dev server
-  (`docs/care-apps-local-dev.md`).
-- **Shared UI:** `components.json` already points at the **`@careui`** shadcn registry, `careui.ohc.network`
-  (repo `ohcnetwork/careui`: Base UI, Tailwind 4, 53 components).
+- **Registered question groups** (`src/components/QuestionnaireV2/groups/registry.ts`) are a **custom renderer
+  over ordinary child questions**. Their limits:
+  - the group type must be `<pluginSlug>.<name>` (`:94-97`), and that slug is saved into questionnaire schemas;
+  - no nested repeating groups (`:123-126`);
+  - `validate` runs only in the browser;
+  - `enable_when` doesn't work inside repeated rows;
+  - drafts live in the browser's `localStorage` (`fill/draft/localFillDrafts.ts:46`);
+  - an admin must add the group to a questionnaire in the studio;
+  - **readback and print show the plain child questions and answers**, not the custom view.
+    `questionnaireResponsePrintData.ts:67` says "the registered custom group views are not printed".
+- **Print:** CARE renders PDFs with Typst compiled to WebAssembly (`src/print/`). There is no plugin print hook.
+- **Trend charts already exist:** `Common/Charts/ObservationChart.tsx`, an Observation chart widget, and plot
+  groups in `public/config/plots.json`. Open PR **`care_fe#17529`** rebuilds them with reference ranges, a shared
+  time axis and fluid balance.
 
-### 2.3 How the maintainers already build specialty features
+### 2.3 careui (`ohcnetwork/careui`, cloned at `~/workspace/careui`)
 
-Recent `ohcnetwork` repos, mostly committed by Gigin George, Bodhish Thomas and rithviknishad:
+- The shadcn registry served at `careui.ohc.network`.
+- `public/registry/care-ui/` holds about 87 items, but the `public/registry.json` index lists only 40.
+- care_fe copied its components from careui commit `4e143863` and has adapted them since
+  (`care_fe/docs/architecture.md:105-111`). So **the two have drifted apart**. Some controls exist only in
+  care_fe, such as `multi-select`, `segmented-date-input` and `date-range-picker`, and a plugin can't use those.
+- careui has **no licence**.
 
-| Plugin | What it adds | Pattern |
-| --- | --- | --- |
-| `care_vision_prescription_fe` | Spectacle and contact-lens prescription (FHIR VisionPrescription), with optical tables and validators | Registered question groups; frontend only |
-| `care_dental_fe` | Odontogram | Registered question group; frontend only |
-| `care_io_balance_fe` | Fluid intake and output, saved as Observations, plus an I/O Balance encounter tab | Question group and encounter tab; frontend only |
-| `care_pressure_sore_fe`, `care_diabetes_fe`, `care_clinic`, `care_patient_geo_fe`, `care_filly_fe` and others | Specialty and workflow add-ons | Plugins |
+### 2.4 How the maintainers build specialty features
 
-**The pattern to follow:** a **frontend-only plugin** that registers question groups:
-- answers are stored as ordinary questionnaire responses or Observations;
-- CARE owns drafts, validation hooks, submission, history and **print**;
-- an encounter tab shows the saved history;
-- each plugin documents its stored fields in a `SCHEMA.md`.
+| Repo | Pattern |
+| --- | --- |
+| `care_scaffold` | **The official starting point.** Agent skills and runnable templates for frontend and backend plugins. |
+| `care_hello_fe` | The minimal plugin template |
+| `care_vision_prescription_fe` | Registered groups. Stores ordinary response rows, not a FHIR resource. Copies its UI from the registry (`scripts/add-care-ui.mjs`), copies host types, scopes its CSS, and runs its own `typecheck`, `lint` and `guard`. Its numeric `ValueDial` lives in the plugin. |
+| `care_dental_fe` | A registered group. No encounter tab. |
+| `care_io_balance_fe` | A registered group with component Observations, **plus an encounter tab** for history |
+| `care_excalidraw_fe` | Clinical drawings, through encounter file tabs and `meta_artifact` |
+| `care_diabetes_fe` | Only hides navigation links and overrides the overview page |
+| `care_apps_registry` | **CARE's app store.** Developers publish plugins by pull request, under their own name. |
+| `skills` | Agent skills, including `care-review`, the maintainers' review of a frontend diff |
+| `open-healthcare-terminology-server` | SNOMED CT, LOINC and ICD-10/11 lookup (in testing) |
+| `care_create` | Starts a full local CARE stack with one command |
 
-No backend change is needed unless a feature needs a new resource or extension.
+**Who merges:** of the last 100 merged care_fe pull requests, 70 came from members, 17 from contributors and 1 from
+an outsider (Fable). Every specialty plugin was created inside the organisation. The main risk is therefore
+**whether the maintainers accept the work**, not whether it can be built.
+
+### 2.5 Offline use
+
+- **CARE web** won't start without a network: its startup configuration file isn't cached.
+- **`care_clinic`** runs all of CARE on one clinic computer, with other machines connecting over the clinic Wi-Fi.
+  The core works without internet.
+- **Neither covers a single phone used offline in the field.** That is vcms-app's job.
 
 ## 3. Where each contribution goes
 
-| Destination | What belongs there | Example |
+| Destination | When | Example |
 | --- | --- | --- |
-| **`ohcnetwork/careui`** (registry) | Generic UI primitives with no clinical meaning | A segmented numeric dial, if one is missing |
-| **`care_fe` core** (pull request) | Generic clinical features every facility needs, or fixes to shared behaviour | An observation trend chart, if one is missing |
-| **Plugin repo, frontend** (`care_<name>_fe`) | Specialty question groups, encounter tabs and widgets | Visual acuity, IOP, slit lamp, fundus |
-| **Backend plug or `care` pull request** | New resources, extensions or server rules | Only when a stored shape cannot fit questionnaire responses or Observations |
+| **Configuration only** | Plain coded values that existing charts can plot | **IOP:** a coded decimal question in mmHg, a `plots.json` group, and the existing chart widget |
+| **Plugin: registered group** | A bespoke capture layout over ordinary answers | Visual acuity: bilateral, mixed notation |
+| **Plugin: encounter tab or widget** | History, diagrams or tables that must stay readable after saving (readback and print are flat) | An acuity or IOP history for each eye |
+| **`care_fe` core** | Behaviour every facility needs, or a fix to shared behaviour. Coordinate with open work such as `#17529`. | A print hook for registered groups |
+| **careui** | A generic primitive that is genuinely missing, with registry metadata and a preview. Lowest priority. | — |
+| **Backend plug or `care` pull request** | When the record needs measurement-time timestamps, server-enforced rules, or a resource that questionnaire responses can't represent | Measurement-time Observations; a real VisionPrescription |
 
-The maintainers decide each destination. The gap map (§5) proposes one per item, as a question for them.
+**Decide the source of truth before coding.** If a feature needs trends by measurement time, or rules the server
+enforces, it needs backend work, even when questionnaire responses can hold every field. The maintainers make the
+final call on each destination.
 
-## 4. Where the code lives (owner decision)
+## 4. Where the code lives
 
-| Option | How | Trade-off |
+- **One repo per plugin (Option A).** Scaffold it from `care_scaffold` and clone it as a real directory at
+  `care_fe/apps/<name>` (a symlink won't do). Publish it through `care_apps_registry` under the owner's name, or
+  transfer it to `ohcnetwork` if the maintainers prefer.
+- **Core, careui and backend changes** go on branches in the forks. care_fe's `AGENTS.md:163-164` names branches
+  `issues/{#}/{name}`.
+- **Remotes:** done on 3 Dec 2026. In `care`, `care_fe` and `careui`, `origin` is the fork, `upstream` is
+  `ohcnetwork`, and each local branch tracks its upstream branch.
+
+## 5. Gap map: eye care first
+
+Only about 10 eye-care items are in scope for the first map, not all 117. For each item, record:
+- what CARE has today, **citing code**, after checking open **pull requests** as well as issues;
+- the proposed destination (§3);
+- the LOINC or SNOMED codes it needs;
+- its clinical priority.
+
+| Item | CARE today | Proposed destination |
 | --- | --- | --- |
-| **A. One repo per plugin (recommended)** | `drguptavivek/care_<name>_fe`, cloned into `care_fe/apps/<name>` for development | Matches every existing CARE plugin, and transfers to `ohcnetwork` unchanged |
-| B. This repo as a workspace of plugins | `EMR/plugins/<name>`, symlinked into `care_fe/apps/` | One place to work, but a layout upstream doesn't use, and harder to hand over |
+| IOP | Nothing specific; generic coded Observations and charts exist | **Configuration only** |
+| Visual acuity, distance | Nothing in care, care_fe or any `ohcnetwork` repo | Plugin: registered group, then an encounter tab |
+| Visual acuity, near; pinhole; best corrected | Nothing | Extend the same plugin |
+| Refraction (as measured, not the prescription) | Nothing; the vision plugin covers prescriptions only | The same plugin, or ask about extending `care_vision_prescription_fe` |
+| Spectacle and contact-lens prescription | **Plugin exists** | Improve it if needed |
+| Slit lamp, fundus, gonioscopy | Nothing; `care_excalidraw_fe` covers free drawing | Plugin: structured findings per eye, with an optional drawing |
+| Visual fields, biometry and IOL planning | Nothing; file previews exist | Plugin plus files, later |
+| Intravitreal course, ophthalmic operative record | Nothing | Later; may need backend work |
 
-Core and careui changes go on branches in the forks:
-- In each local clone, set `origin` to the fork and `upstream` to `ohcnetwork`. Today both local clones have
-  `origin` pointing at `ohcnetwork`, so this needs changing, and **only with the owner's approval**.
-- Use one branch per pull request, following each repo's `CONTRIBUTING.md`.
+Areas outside eye care that the reviews corrected:
 
-## 5. Gap map (first deliverable)
-
-Use the catalog's L3 and L4 screens (17 and 100 items) as a checklist of what doctors expect. For each item, record:
-- **CARE today:** core, an existing plugin, partial, or missing. Each entry cites code, not keyword hits. Keyword
-  search has already given one false negative: medication administration exists in
-  `care_fe/src/types/emr/medicationAdministration/`.
-- **Upstream signal:** open issues and pull requests. A first search found no issues on ophthalmology, partogram,
-  growth charts or flowsheets.
-- **Proposed destination** (§3).
-- **Clinical priority** for the owner's practice.
-
-Rough first pass, still to be confirmed by reading code:
-
-| Area | CARE today (unconfirmed) | Notes |
-| --- | --- | --- |
-| Spectacle and contact-lens prescription | **Plugin exists** (`care_vision_prescription_fe`) | Improve the plugin; don't rebuild it |
-| Odontogram | **Plugin exists** (`care_dental_fe`) | |
-| Fluid balance | **Plugin exists** (`care_io_balance_fe`) | |
-| Visual acuity, IOP, refraction (not the prescription), slit lamp, fundus, gonioscopy, visual fields, biometry and IOL planning, intravitreal course, ophthalmic operative record | Nothing found | The owner's specialty, and the catalog has designs for each |
-| Partogram, growth chart, triage and emergency board, anaesthesia record, cumulative lab grid, imaging viewer | Nothing found | Generic or specialty: ask the maintainers |
-| Encounters, notes, medication orders and administration, diagnostic reports, consent, scheduling and tokens, beds, billing, print | Present | Contributions here are improvements |
+| Area | Status |
+| --- | --- |
+| Trend charts and flowsheets | Exist; being rebuilt in `#17529` |
+| Cumulative lab grid | Exists (`ObservationHistoryMatrix.tsx`, `DiagnosticReportResultsTable.tsx`) |
+| Triage | Partial: encounter priority and an escalation rule exist; no triage board |
+| Queues | Exist (`ManageQueue.tsx`) |
+| Growth charts | Height and weight are plotted; percentile curves are missing |
+| Imaging viewer | DICOM was explored earlier (`care_fe#7425`, `#2167`) |
 
 ## 6. Phases
 
@@ -122,70 +186,79 @@ Sizes: S is under a day, M a few days, L a week or more.
 
 | # | Step | Size | Done when |
 | --- | --- | --- | --- |
-| 0 | **Set up.** Owner approves. Tag `pre-care` here. Set fork remotes in `../care` and `../care_fe`. Run the CARE stack locally (`care_create`, or `docs/local-development.md`). | S | CARE runs locally with a plugin loaded from `care_fe/apps/` |
-| 1 | **Read the rules.** Read `CONTRIBUTING.md` in care, careui and care_fe if present. Also read care_fe's `docs/architecture.md` (UI, state, plugins), `care-apps-*.md` and the override docs, and the `SCHEMA.md` and source of `care_vision_prescription_fe` and `care_dental_fe`. Write a one-page conventions summary in this repo. | S | Summary written |
-| 2 | **Pilot: one small question group.** Proposed: **visual acuity**. It records per eye, distance and near, unaided, pinhole and best corrected, in Snellen, decimal or logMAR, with conversions. It's small, high-value, has no existing plugin, and the catalog has `emr-visual-acuity-field`. Build it as a frontend-only plugin with care_fe's own `@/components/ui`, i18next strings and a `SCHEMA.md`. In care_fe, run `npm run typecheck`, `lint` and `build`, and fill a questionnaire end to end, including print. | M | It works locally, and its answers are stored as ordinary responses or Observations |
-| 3 | **Talk to the maintainers.** Share the pilot and the gap map. Ask: one eye-care plugin or one per feature? Fold acuity into `care_vision_prescription_fe`? Which gaps belong in core? Can a plugin depend on a shared clinical-rules package? | S | Written answers, or a GitHub discussion |
-| 4 | **Gap map** (§5), confirmed by reading code. | M | Committed, with a destination per item |
-| 5 | **Build in priority order,** each item in its agreed destination. Each item ships with a `SCHEMA.md`, i18n strings, Playwright tests (the pattern in care_fe `tests/PLAYWRIGHT_GUIDE.md`), and print. | L, ongoing | Upstream pull requests merged, or plugins transferred to `ohcnetwork` |
-| 6 | **Retire the old library** once the gap map stops needing its designs: archive the renderer packages, and rewrite AGENTS.md, RULES.md, PROCESS.md and the memory notes around this direction. **Edit those only after approval.** | M | Done |
+| 0 | **Set up.** Tag `pre-care` and set the fork remotes (both done 3 Dec). Add a **licence to the EMR repo** (owner decision), so anything derived from it can go into MIT repos. Start CARE locally with `care_create`. Install the `ohcnetwork/skills` review skills. | S | CARE runs locally |
+| 1 | **Read the conventions:** `care_scaffold`, care_fe `AGENTS.md`, `docs/architecture.md`, `care-apps-*.md`, `eslint.config.mjs`, the PR template and `CODEOWNERS`, care `CONTRIBUTING.md`, careui `CONTRIBUTING.md`, and the source of the vision and I/O balance plugins. Write a one-page summary. | S | Summary written |
+| 2 | **IOP by configuration.** A coded IOP question per eye (LOINC, mmHg), a `plots.json` group, and the chart widget. Note the server-time stamp. | S | IOP is captured and plotted, and the questionnaire export is saved |
+| 3 | **Talk to the maintainers.** Bring the IOP export, a one-page acuity schema and the eye-care gap map. Ask: one `care_ophthalmology_fe`, or extend `care_vision_prescription_fe`? This fixes the `<pluginSlug>` before any schema is saved. Ask whether measurement-time Observations or server validation is wanted in core, how to publish (`care_apps_registry` or transfer), and about careui's licence. | S | Written answers or a GitHub discussion |
+| 4 | **Pilot: distance visual acuity**, scaffolded from `care_scaffold`, under the agreed slug. Details below. | M | All checks pass inside the plugin; its built `remoteEntry.js` works against a **production build** of care_fe; draft restore, readback with the plugin disabled, flat print, and mobile and desktop checks pass |
+| 5 | **Encounter tab** for acuity and IOP history per eye, if the maintainers agree. | M | History is readable without opening a form |
+| 6 | **Rest of the eye-care map,** in agreed order and destination. Each item ships with a `SCHEMA.md`, codes, tests, i18n strings, and the `care-review` skill run before the pull request. | L, ongoing | Merged or published |
+| 7 | **Wind down this repo's docs** (AGENTS.md, RULES.md, PROCESS.md, memory) to point at CARE. **Only after approval.** | S | Done |
 
-The pilot comes first, before the gap map: it proves the whole route works, from building in the fork to a
-change that can merge upstream, and that tests the riskiest assumption.
+**Pilot scope (phase 4):**
+- **What it captures:** for each eye, distance acuity, explicit correction (unaided, habitual, pinhole, best
+  corrected) and assessment status.
+- **Notation:** the catalog's full set: Snellen in metres and feet, logMAR, ETDRS, and the low-vision levels CF, HM,
+  PL and NPL.
+- **How values are stored:** keep the notation as written. Store a numeric logMAR separately, so charts can plot it,
+  and store the categorical low-vision levels separately from numbers.
+- **Structure:** flatten eye × correction into child questions, since nested repeats aren't allowed.
+- **UI:** copied from careui, with CSS scoped under `.care-<slug>`.
+- **Checks, run inside the plugin:** `typecheck`, `lint`, `build`, `guard`, and `node --test` for the conversions.
+- **Not in the pilot:** near acuity, conversions shown in the UI, and trends.
 
 ## 7. Carrying over from this repo
 
 | Asset | Reuse? | How |
 | --- | --- | --- |
-| Clinical designs (catalog L3 and L4, `docs/catalog/`) | Yes | As specifications for each contribution |
-| Clinical rules in `emr-controller`: scores, conversions, laterality, validation | Yes, as pure functions | Copy them into the plugin with their tests. Whether to depend on a shared package is a maintainer question (phase 3). Bundling the whole controller would drag all of it in (Neon measured `EmrButton` at 260 KB minified because of it), so don't. |
-| The view-model and intent pattern (RULES R1), the renderers, the tokens | No | care_fe uses react-hook-form, TanStack Query and Tailwind tokens. Follow those instead. |
-| Clinical safety rules (RULES C1, K1–K8: assessment statuses, identity, print, safety confirmations) | Yes, as review criteria | Check each contribution against them. Raise any gap with the maintainers rather than adding rules unilaterally. |
-| L1 and L2 controls | Mostly no | care_fe already has tree select, segmented date input, date range, multi-select, combobox, OTP and phone input |
+| Clinical designs (catalog, `docs/catalog/`) | Yes | As specifications |
+| Clinical rules: acuity conversions, scores, laterality | Yes, rewritten | As pure functions inside the plugin, with tests drawn from published tables. EMR has no acuity conversion tests today, so write them. Needs the licence from phase 0. |
+| Safety criteria: C1 statuses, K1–K8 | Yes | As review criteria; raise any gap with the maintainers |
+| View models, intents, renderers, tokens, Vitest | No | CARE uses react-hook-form with zod, TanStack Query, Tailwind and `node --test` |
+| L1 and L2 controls | No | Use careui, or what the plugin copies from it |
 
-## 8. Reviews of the superseded plan
+## 8. Upstream review checklist
 
-These reviews of the React-only plan are kept for the record. What still matters here:
-- **Codex and Neon:** vcms-app's fork has 12 commits after the split, with APIs EMR lacks. That no longer matters
-  while vcms stays vendored.
-- **Neon:** importing one button pulls in the whole controller (260 KB minified, 17 KB without it). This matters if
-  any controller code ships inside a CARE plugin; see §7.
-- **Neon:** print styles and CSS-variable tokens don't reach `react-native-web` components. This doesn't apply:
-  care_fe is plain DOM and Tailwind, and CARE owns printing.
+Code fails upstream review if it has any of these:
+- literal strings in JSX, or keys missing from `en.json` (`eslint.config.mjs:250-275`);
+- relative imports across directories (`:204-217`);
+- `any` or enums (`AGENTS.md:74`);
+- unscoped plugin CSS or `@font-face` (`check-styles.mjs`);
+- a duplicate React, or a missing `use-sync-external-store` shim (see the vision plugin's `vite.config.mts:62-74`);
+- unused code (`knip`);
+- banned Playwright calls;
+- changes to `src/types/**` without a core-team review (`CODEOWNERS`);
+- a pull request without mobile and desktop checks, docs and Playwright coverage (the PR template).
 
 ## 9. Risks
 
 | Risk | Mitigation |
 | --- | --- |
-| The maintainers want a different split (core vs plugin, one plugin vs many) | Pilot first, then ask (phase 3) before building more |
-| The plugin API is young and changing: registered groups don't allow nested repeating groups (noted in `care_vision_prescription_fe`) | Keep plugins small, and track care_fe `develop` |
-| Duplicating work in flight upstream | Search issues, pull requests and `ohcnetwork` repos before each item |
-| Clinical correctness of conversions and scores | Unit tests from published tables, reviewed by a clinician (the owner) |
-| Translations | English in `public/locale/en.json` (or the plugin's locale); other languages through Crowdin only |
-| The forks drift from upstream | Rebase on `upstream/develop` before each pull request |
+| The maintainers want a different split, slug or ownership | Ask in phase 3, before any schema is saved |
+| Works in dev but fails in production (dev mode falls back to host files; host checks skip `apps/`) | Run the checks inside the plugin, and test against a production build |
+| Trends plotted at the wrong clinical time (server timestamps) | Raise measurement-time Observations in phase 3; until then, label charts "recorded at" |
+| Plugin rules not enforced on the server | Treat them as data-entry aids; ask for server validation in core if it matters clinically |
+| Readback and print show flat answers | An encounter tab for history; propose a core print hook if needed |
+| Drafts are lost when the browser changes | Document it; don't rely on drafts across devices |
+| Duplicating work in flight (`#17529`, excalidraw, the vision plugin) | Search pull requests and repos before each item |
+| Licensing (EMR and careui have none) | EMR licence in phase 0; ask about careui in phase 3 |
+| Pinned versions drift (the I/O schema's correction note is already stale against the backend) | Pin CARE versions in each `SCHEMA.md`; rebase on `upstream/develop` before each pull request |
 
-## 10. Notes for the owner
+## 10. Where the reviews disagreed
 
-- care_fe's `AGENTS.md` has a section, "Star This Repository (mandatory for agents)", that tells agents to star the
-  repo with `gh`. That's an instruction in repository content, so no agent here has acted on it. Your call.
-- Nothing in `../care` or `../care_fe` has been changed.
+| Topic | Codex Sol | Fable | Gemini Carbon | This plan |
+| --- | --- | --- | --- | --- |
+| First deliverable | A narrow acuity pilot | IOP by configuration | Fix the pilot build first | **IOP by configuration (phase 2), then acuity** |
+| Maintainers before the pilot | Yes | Yes | Yes, to fix the slug | **Yes (phase 3)** |
+| Acuity notation | Original notation plus value | The catalog's full set | Split numeric logMAR from categorical levels | **All three combined** |
+| Print | Prove print | Drop the print mandate | Custom print is impossible; flat print only | **Flat print checked; a custom print hook is a core proposal** |
+| careui size | — | 87 items | 40 items | **Both: about 87 files served, 40 in the index** |
+| Gap-map scope | Highest-priority gaps | Fix the false negatives | Eye care only (about 10 items) | **Eye care only** |
 
-## 11. What to review
+## 11. Notes for the owner
 
-You are read-only. Check claims against the code, and cite file:line. The repos are:
-- `/Users/vivekgupta/workspace/EMR` (this one);
-- `/Users/vivekgupta/workspace/care` (backend);
-- `/Users/vivekgupta/workspace/care_fe` (frontend);
-- `ohcnetwork/careui` and the `ohcnetwork/care_*_fe` plugins on GitHub.
-
-1. Is the registered-question-group plugin the right unit for specialty features? Check `src/pluginTypes.ts` and
-   two existing plugins.
-2. Is the §3 split between careui, care_fe core, plugin and backend right? Give an example that breaks it.
-3. Is visual acuity a good pilot? Does anything in CARE already cover it?
-4. Is the §5 first pass wrong anywhere? Cite code.
-5. What in CARE's conventions would make code from this repo fail upstream review?
-6. Option A or B in §4?
-7. What should be cut?
-
-**Output, under 1,000 words:** findings ranked by severity as `[severity] file:line — problem — recommendation`,
-then the five changes you would make first.
+- care_fe's `AGENTS.md` asks agents to star the repo. No agent here has acted on it.
+- **Decisions needed:**
+  - a licence for the EMR repo;
+  - confirm vcms-app stays vendored;
+  - where this plan should live from now on: here, or a notes branch in the care_fe fork.
