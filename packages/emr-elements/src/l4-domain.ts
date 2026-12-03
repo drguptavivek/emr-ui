@@ -22,6 +22,7 @@ import type {
   SpecialtyExamMatrixIntent,
   SpecialtyExamMatrixViewModel,
 } from '@drguptavivek/emr-controller';
+import { isPrescribingTableLocked } from '@drguptavivek/emr-controller';
 import { EmrLitElement, defineEmrElement, emrShadowStyles } from './foundations.js';
 import { renderEmrSvgIcon } from './icons.js';
 import { EmrClinicalListElement, registerL3Elements } from './l3-structures.js';
@@ -615,7 +616,7 @@ export class EmrPrescribingTableElement extends EmrLitElement {
   private stepDose(rowId: string, direction: -1 | 1): void {
     const model = this.model;
     const row = model?.rows.find(item => item.id === rowId);
-    if (!row || model?.readOnly) return;
+    if (!row || isPrescribingTableLocked(model)) return;
     const step = row.doseStep ?? (row.form === 'tablet' ? 0.5 : 1);
     if (!Number.isFinite(step) || step <= 0 || (direction < 0 && (row.doseAmount ?? 0) <= step)) return;
     this.emitIntent<PrescribingTableIntent>({ type: 'doseStepped', rowId, delta: direction * step });
@@ -623,7 +624,7 @@ export class EmrPrescribingTableElement extends EmrLitElement {
 
   private selectFormulary(rowId: string, item: PrescribingFormularyItem): void {
     const model = this.model;
-    if (!model || model.readOnly) return;
+    if (!model || isPrescribingTableLocked(model)) return;
     const search = model.formularySearch;
     if (search) {
       if (
@@ -643,7 +644,7 @@ export class EmrPrescribingTableElement extends EmrLitElement {
   }
 
   private submitQuickSig(): void {
-    if (!this.model || this.model.readOnly) return;
+    if (!this.model || isPrescribingTableLocked(this.model)) return;
     const cmd = this.quickSigText.trim();
     if (!cmd) return;
     this.emitIntent<PrescribingTableIntent>({ type: 'quickSigSubmitted', command: cmd });
@@ -654,7 +655,7 @@ export class EmrPrescribingTableElement extends EmrLitElement {
   override render() {
     const m = this.model;
     if (!m) return nothing;
-    const locked = !!m.readOnly;
+    const locked = isPrescribingTableLocked(m);
     return html`<section class="emr-card" part="prescribing-table" style="padding:0;overflow:hidden;">
       <header class="emr-header" style="padding:12px 16px;border-bottom:1px solid var(--emr-border,#c7d3da);background:var(--emr-surface-soft,#f1f4f5);">
         <div>
@@ -831,14 +832,14 @@ export class EmrPrescribingTableElement extends EmrLitElement {
                           }
                         }}
                         @input=${(e: Event) => {
-                          if (!this.model || this.model.readOnly || !this.model.rows.some(current => current.id === row.id)) return;
+                          if (!this.model || isPrescribingTableLocked(this.model) || !this.model.rows.some(current => current.id === row.id)) return;
                           this.activeDrugRowId = row.id;
                           const val = (e.target as HTMLInputElement).value;
                           this.emitIntent<PrescribingTableIntent>({ type: 'drugNameChanged', rowId: row.id, drugName: val });
                           this.emitIntent<PrescribingTableIntent>({ type: 'formularySearchRequested', rowId: row.id, query: val });
                         }} />
                       <input class="emr-control" style="width:84px;height:34px;min-height:34px;" .value=${row.strength} ?readonly=${locked} placeholder="500 mg"
-                        @input=${(e: Event) => this.emitIntent<PrescribingTableIntent>({ type: 'strengthChanged', rowId: row.id, strength: (e.target as HTMLInputElement).value })} />
+                        @input=${(e: Event) => { if (!locked) this.emitIntent<PrescribingTableIntent>({ type: 'strengthChanged', rowId: row.id, strength: (e.target as HTMLInputElement).value }); }} />
                     </div>
                     <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:11px;font-family:var(--emr-font-mono);">
                       <span class="emr-badge emr-badge--neutral">Form: ${row.formLabel || row.form}</span>
@@ -856,7 +857,7 @@ export class EmrPrescribingTableElement extends EmrLitElement {
                         : search.error ? html`<div role="alert">Formulary search failed.</div>
                           <button type="button" class="emr-btn" @click=${() => {
                             const current = this.model;
-                            if (!current || current.readOnly || current.formularySearch !== search) return;
+                            if (!current || isPrescribingTableLocked(current) || current.formularySearch !== search) return;
                             this.emitIntent<PrescribingTableIntent>({ type: 'formularySearchRequested', rowId: row.id, query: search.query });
                           }}>Retry formulary search</button>`
                         : search.items.length ? html`<div style="display:grid;gap:4px;">
@@ -1022,7 +1023,7 @@ export class EmrPrescribingTableElement extends EmrLitElement {
                         ? html`<span class="emr-muted" style="font-size:11px;">${row.foodRelation}</span>`
                         : nothing}
                     <input class="emr-control" style="height:34px;min-height:34px;" .value=${row.instructions} ?readonly=${locked} placeholder="Spcl instructions…"
-                      @input=${(e: Event) => this.emitIntent<PrescribingTableIntent>({ type: 'instructionsChanged', rowId: row.id, instructions: (e.target as HTMLInputElement).value })} />
+                      @input=${(e: Event) => { if (!locked) this.emitIntent<PrescribingTableIntent>({ type: 'instructionsChanged', rowId: row.id, instructions: (e.target as HTMLInputElement).value }); }} />
                   </div>
                 </td>
                 <td>

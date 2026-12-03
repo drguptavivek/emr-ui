@@ -218,6 +218,16 @@ export interface PrescribingTableViewModel {
   error?: string;
 }
 
+/**
+ * A prescribing table accepts no edits when it is read-only, or once it is signed (`status.tone === 'success'`) and
+ * the user cannot sign it again. Every renderer gates every mutation intent on this; Angular keeps an identical
+ * check in `EmrPrescribingTableComponent.locked`.
+ */
+export function isPrescribingTableLocked(model: Pick<PrescribingTableViewModel, 'readOnly' | 'status' | 'canSign'> | null | undefined): boolean {
+  if (!model) return true;
+  return !!(model.readOnly || (model.status?.tone === 'success' && !model.canSign));
+}
+
 export type PrescribingTableIntent =
   | { type: 'rowAddRequested'; afterRowId?: string }
   | { type: 'rowRemoveRequested'; rowId: string }

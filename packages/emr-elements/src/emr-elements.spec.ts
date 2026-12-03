@@ -210,6 +210,36 @@ describe('@drguptavivek/emr-elements (Lit v3 Web Components)', () => {
     }
   });
 
+  it('locks a signed prescribing table the user cannot sign: no mutation intents from any control', async () => {
+    registerAllEmrElements();
+    const el = document.createElement('emr-prescribing-table') as EmrPrescribingTableElement;
+    el.model = {
+      status: { label: 'Signed', tone: 'success' },
+      canSign: false,
+      slotDefinitions: [{ id: 'm', label: 'Morning', shortLabel: 'M', timeHint: '8am' }],
+      quickSigExamples: [{ command: 'pcm 500 tds 5d', label: 'PCM 500 TDS' }],
+      formulary: [{ id: 'f1', drugName: 'Paracetamol', strength: '500 mg', form: 'tablet' }],
+      rows: [{ id: 'r1', drugName: 'Prednisolone', strength: '5 mg', form: 'tablet', doseAmount: 1, unitLabel: 'tab', slots: [{ id: 'm', label: 'Morning', amount: 1 }] }],
+    } as EmrPrescribingTableElement['model'];
+    const intents: { type: string }[] = [];
+    el.addEventListener('intent', (ev) => intents.push((ev as CustomEvent).detail));
+    document.body.append(el);
+    try {
+      await el.updateComplete;
+      const shadow = el.shadowRoot!;
+      for (const button of shadow.querySelectorAll('button')) button.click();
+      for (const field of shadow.querySelectorAll('input, textarea, select')) {
+        (field as HTMLInputElement).value = '2';
+        field.dispatchEvent(new Event('input', { bubbles: true }));
+        field.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+      await el.updateComplete;
+      expect(intents.map((intent) => intent.type)).toEqual([]);
+    } finally {
+      el.remove();
+    }
+  });
+
   it('renders prescribing table SmartSig bar, safetyAlerts, viewModes, static formulary, pills, dispenseQuantity, and taper sub-rows', async () => {
     registerAllEmrElements();
     const el = document.createElement('emr-prescribing-table') as EmrPrescribingTableElement;

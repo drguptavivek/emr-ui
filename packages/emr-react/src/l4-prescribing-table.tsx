@@ -9,6 +9,7 @@ import type {
   PrescribingTableIntent,
   PrescribingTableViewModel,
 } from '@drguptavivek/emr-controller';
+import { isPrescribingTableLocked } from './l4-prescribing-table.logic';
 import { SvgIcon } from './icons';
 import { ThemedInput } from './inputs-core';
 import { EmrBadgeView, EmrButton } from './primitives';
@@ -265,7 +266,7 @@ export function EmrPrescribingTable({
 }) {
   const t = useEmrTheme();
   const ff = fontFamily(t);
-  const locked = !!(m.readOnly || (m.status?.tone === 'success' && !m.canSign));
+  const locked = isPrescribingTableLocked(m);
   const [activeDrugRowId, setActiveDrugRowId] = useState<string | null>(null);
   const [viewMode, setViewMode] = useState<'grid' | 'sig' | 'patient'>('grid');
   const [quickSigText, setQuickSigText] = useState('');
