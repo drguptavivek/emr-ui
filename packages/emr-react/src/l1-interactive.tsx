@@ -53,7 +53,9 @@ import {
   hasSearchSelectClearableValue,
   isSearchOptionSelected,
   rankAndFilterOptions,
+  isEmrSelectOptionBlockedByMax,
   resolveCustomSearchCandidate,
+  resolveSearchSelectCommit,
   resolveDefaultActiveOptionIndex,
   resolveSearchSelectDisplayValue,
   resolveSearchSelectValues,
@@ -621,6 +623,9 @@ export function EmrSearchSelect({
   const groups = groupOptions(visibleOptions);
   const flatVisibleOptions = groups.flatMap(g => g.options);
   const customCandidate = resolveCustomSearchCandidate(query, options, isCreatable, minQueryLength);
+  const customBlocked = Boolean(
+    customCandidate && multiple && isEmrSelectOptionBlockedByMax(customCandidate, selectedValues, maxSelections),
+  );
 
   const isOpen = Boolean(open && !readOnly && !disabled);
 
@@ -665,42 +670,30 @@ export function EmrSearchSelect({
   }, [isOpen]);
 
   const selectOption = (option: EmrOption, isCustom = false) => {
-    if (locked || option.disabled || option.readOnly) return;
+    const commit = resolveSearchSelectCommit({
+      value: option.value,
+      isCreate: isCustom,
+      multiple: Boolean(multiple),
+      locked: Boolean(locked),
+      selectedValues,
+      maxSelections,
+      option: isCustom ? undefined : option,
+    });
+    if (commit.kind === 'ignore') return;
     setIsActivelyTyping(false);
     setLocalQuery('');
-    if (isCustom) {
+    if (commit.kind === 'create') {
       onCreateRequested?.(option.value);
       onCustomValueCommitted?.(option.value);
     }
-
-    if (multiple && !isCustom) {
-      const exists = selectedValues.includes(option.value);
-      if (!exists && typeof maxSelections === 'number' && maxSelections >= 1 && selectedValues.length >= maxSelections) {
-        return;
-      }
-      const next = exists
-        ? selectedValues.filter(v => v !== option.value)
-        : [...selectedValues, option.value];
-      if (exists) {
-        onRemoveRequested?.(option.value);
-        onSelectionRemoved?.(option.value);
-      } else {
-        onOptionSelect?.(option.value);
-        onOptionSelected?.(option.value);
-      }
-      onValueChange?.(next);
-    } else if (multiple && isCustom) {
-      const next = selectedValues.includes(option.value)
-        ? selectedValues
-        : [...selectedValues, option.value];
-      onOptionSelect?.(option.value);
-      onOptionSelected?.(option.value);
-      onValueChange?.(next);
+    if (commit.kind === 'remove') {
+      onRemoveRequested?.(option.value);
+      onSelectionRemoved?.(option.value);
     } else {
       onOptionSelect?.(option.value);
       onOptionSelected?.(option.value);
-      onValueChange?.(option.value);
     }
+    onValueChange?.(commit.next);
 
     if (resolvedCloseOnSelect) {
       setOpenState(false);
@@ -857,11 +850,7 @@ export function EmrSearchSelect({
           const isActive = activeIndex === idx;
           const isBest = bestMatchValue === option.value;
           const isMaxBlocked =
-            Boolean(multiple) &&
-            !isSelected &&
-            typeof maxSelections === 'number' &&
-            maxSelections >= 1 &&
-            selectedValues.length >= maxSelections;
+            Boolean(multiple) && isEmrSelectOptionBlockedByMax(option.value, selectedValues, maxSelections);
           const badgeLabel = option.badge
             ? (typeof option.badge === 'string' ? option.badge : option.badge.label)
             : null;
@@ -975,6 +964,8 @@ export function EmrSearchSelect({
           nativeID={`${baseId}-opt-${flatVisibleOptions.length}`}
           role="option"
           aria-selected={false}
+          aria-disabled={customBlocked || undefined}
+          disabled={customBlocked}
           onPress={() => selectOption({ value: customCandidate, label: customCandidate }, true)}
           {...webProps({
             onMouseDown: (e: { preventDefault?: () => void }) => e.preventDefault?.(),
@@ -986,6 +977,7 @@ export function EmrSearchSelect({
             {
               minHeight: Math.max(44, t.controlHeight),
               backgroundColor: pressed || activeIndex === flatVisibleOptions.length ? t.surfaceRaised : t.surfaceBlue,
+              opacity: customBlocked ? 0.55 : 1,
             },
           ]}
         >

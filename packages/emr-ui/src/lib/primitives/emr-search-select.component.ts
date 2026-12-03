@@ -29,10 +29,12 @@ import {
   formatCreatableLabel,
   groupOptions,
   hasSearchSelectClearableValue,
+  isEmrSelectOptionBlockedByMax,
   isSearchOptionSelected,
   rankAndFilterOptions,
   resolveCustomSearchCandidate,
   resolveDefaultActiveOptionIndex,
+  resolveSearchSelectCommit,
   resolveSearchSelectDisplayValue,
   resolveSearchSelectValues,
   splitMatchHighlightSegments,
@@ -312,6 +314,8 @@ function optionalBooleanAttribute(value: unknown): boolean | undefined {
               tabindex="-1"
               role="option"
               aria-selected="false"
+              [disabled]="isOptionBlockedByMax(customText)"
+              [attr.aria-disabled]="isOptionBlockedByMax(customText) || null"
               (mouseenter)="onOptionMouseEnter(visibleFlatCount())"
               (click)="onCommitCustomValue(customText)"
             >
@@ -788,55 +792,41 @@ export class EmrSearchSelectComponent implements AfterViewChecked {
   }
 
   protected onSelectOption(option: EmrOption): void {
-    if (this.readOnly() || this.disabled() || option.disabled || option.readOnly) return;
-    const val = option.value;
-    const shouldClose = this.resolvedCloseOnSelect();
-    if (this.filterMode() !== 'remote') {
+    this.commitIntent(option.value, false, option);
+  }
+
+  protected onCommitCustomValue(customText: string): void {
+    this.commitIntent(customText, true);
+  }
+
+  /** Shared select / create / remove commit; policy lives in resolveSearchSelectCommit. */
+  private commitIntent(value: string, isCreate: boolean, option?: EmrOption): void {
+    const commit = resolveSearchSelectCommit({
+      value,
+      isCreate,
+      multiple: this.multiple(),
+      locked: this.readOnly() || this.disabled(),
+      selectedValues: this.selectedValues(),
+      maxSelections: this.maxSelections(),
+      option,
+    });
+    if (commit.kind === 'ignore') return;
+    if (isCreate || this.filterMode() !== 'remote') {
       this.isActivelyTyping.set(false);
       this.localQuery.set('');
       this.needsQuerySync = true;
     }
-
-    if (this.multiple()) {
-      const current = this.selectedValues();
-      const exists = current.includes(val);
-      const maxSel = this.maxSelections();
-      if (!exists && typeof maxSel === 'number' && maxSel >= 1 && current.length >= maxSel) {
-        return;
-      }
-      const next = exists ? current.filter((v) => v !== val) : [...current, val];
-      if (exists) {
-        this.removeRequested.emit(val);
-        this.selectionRemoved.emit(val);
-      } else {
-        this.optionSelected.emit(val);
-      }
-      this.valueChange.emit(next);
+    if (commit.kind === 'create') {
+      this.createRequested.emit(value);
+      this.customValueCommitted.emit(value);
+    }
+    if (commit.kind === 'remove') {
+      this.removeRequested.emit(value);
+      this.selectionRemoved.emit(value);
     } else {
-      this.optionSelected.emit(val);
-      this.valueChange.emit(val);
+      this.optionSelected.emit(value);
     }
-
-    if (shouldClose) {
-      this.setPanelOpen(false);
-    }
-  }
-
-  protected onCommitCustomValue(customText: string): void {
-    if (this.readOnly() || this.disabled()) return;
-    this.isActivelyTyping.set(false);
-    this.localQuery.set('');
-    this.needsQuerySync = true;
-    this.createRequested.emit(customText);
-    this.customValueCommitted.emit(customText);
-    this.optionSelected.emit(customText);
-    if (this.multiple()) {
-      const current = this.selectedValues();
-      const next = current.includes(customText) ? current : [...current, customText];
-      this.valueChange.emit(next);
-    } else {
-      this.valueChange.emit(customText);
-    }
+    this.valueChange.emit(commit.next);
     if (this.resolvedCloseOnSelect()) {
       this.setPanelOpen(false);
     }
@@ -881,9 +871,7 @@ export class EmrSearchSelectComponent implements AfterViewChecked {
     return isSearchOptionSelected(optionValue, this.value(), this.selected());
   }
 
-  protected isOptionBlockedByMax(_optionValue: string, isOptSelected: boolean): boolean {
-    if (!this.multiple() || isOptSelected) return false;
-    const maxSel = this.maxSelections();
-    return typeof maxSel === 'number' && maxSel >= 1 && this.selectedValues().length >= maxSel;
+  protected isOptionBlockedByMax(optionValue: string, _isOptSelected?: boolean): boolean {
+    return this.multiple() && isEmrSelectOptionBlockedByMax(optionValue, this.selectedValues(), this.maxSelections());
   }
 }

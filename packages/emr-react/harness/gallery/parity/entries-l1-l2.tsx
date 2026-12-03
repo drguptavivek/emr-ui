@@ -1277,6 +1277,8 @@ export const PARITY_ENTRIES_L1_L2: readonly ParityEntry[] = [
     query: string;
     open: boolean;
     picked: string[];
+    chosen: string;
+    grouped: boolean;
     filterMode: 'remote' | 'local' | 'none';
     variant: 'outline' | 'filled' | 'subtle';
     size: 'sm' | 'md';
@@ -1300,6 +1302,8 @@ export const PARITY_ENTRIES_L1_L2: readonly ParityEntry[] = [
       query: '',
       open: false,
       picked: ['alpha'],
+      chosen: 'alpha',
+      grouped: false,
       filterMode: 'local',
       variant: 'outline',
       size: 'md',
@@ -1319,21 +1323,23 @@ export const PARITY_ENTRIES_L1_L2: readonly ParityEntry[] = [
       error: '',
     }),
     renderReact: ({ state, readOnly, update }) => {
+      const catalog = state.grouped
+        ? SEARCH_CATALOG.map((o) => ({ ...o, group: o.value === 'gamma' ? 'Group B' : 'Group A' }))
+        : SEARCH_CATALOG;
       const options = state.filterMode !== 'remote'
-        ? SEARCH_CATALOG
-        : SEARCH_CATALOG.filter((o) =>
+        ? catalog
+        : catalog.filter((o) =>
             o.label.toLowerCase().includes(state.query.toLowerCase()) ||
             (o.code ? o.code.toLowerCase().includes(state.query.toLowerCase()) : false),
           );
       const selected = state.picked.map((val) => SEARCH_CATALOG.find((o) => o.value === val) ?? { value: val, label: val });
       const toggle = (val: string) =>
-        update('react', 'onOptionSelect', val, (s) => ({
-          ...s,
-          picked: s.multiple
+        update('react', 'onOptionSelect', val, (s) => {
+          const picked = s.multiple
             ? (s.picked.includes(val) ? s.picked.filter((x) => x !== val) : [...s.picked, val])
-            : [val],
-          open: s.multiple ? s.open : false,
-        }));
+            : [val];
+          return { ...s, picked, chosen: picked.join(','), open: s.multiple ? s.open : false };
+        });
       return (
         <EmrSearchSelect
           controlId="parity-ss-react"
@@ -1367,26 +1373,28 @@ export const PARITY_ENTRIES_L1_L2: readonly ParityEntry[] = [
           onCloseRequested={() => update('react', 'onCloseRequested', {}, (s) => ({ ...s, open: false }))}
           onOptionSelect={toggle}
           onRemoveRequested={toggle}
-          onCleared={() => update('react', 'onCleared', null, (s) => ({ ...s, query: '', picked: [] }))}
+          onCleared={() => update('react', 'onCleared', null, (s) => ({ ...s, query: '', picked: [], chosen: '' }))}
         />
       );
     },
     renderLit: ({ state, readOnly, update }) => {
+      const catalog = state.grouped
+        ? SEARCH_CATALOG.map((o) => ({ ...o, group: o.value === 'gamma' ? 'Group B' : 'Group A' }))
+        : SEARCH_CATALOG;
       const options = state.filterMode !== 'remote'
-        ? SEARCH_CATALOG
-        : SEARCH_CATALOG.filter((o) =>
+        ? catalog
+        : catalog.filter((o) =>
             o.label.toLowerCase().includes(state.query.toLowerCase()) ||
             (o.code ? o.code.toLowerCase().includes(state.query.toLowerCase()) : false),
           );
       const selected = state.picked.map((val) => SEARCH_CATALOG.find((o) => o.value === val) ?? { value: val, label: val });
       const toggle = (val: string, evName: string) =>
-        update('lit', evName, val, (s) => ({
-          ...s,
-          picked: s.multiple
+        update('lit', evName, val, (s) => {
+          const picked = s.multiple
             ? (s.picked.includes(val) ? s.picked.filter((x) => x !== val) : [...s.picked, val])
-            : [val],
-          open: s.multiple ? s.open : false,
-        }));
+            : [val];
+          return { ...s, picked, chosen: picked.join(','), open: s.multiple ? s.open : false };
+        });
       return (
         <LitElementHost
           tag="emr-search-select"
@@ -1424,13 +1432,13 @@ export const PARITY_ENTRIES_L1_L2: readonly ParityEntry[] = [
             closeRequested: () => update('lit', 'closeRequested', {}, (s) => ({ ...s, open: false })),
             valueChange: (v) => {
               if (Array.isArray(v)) {
-                update('lit', 'valueChange', v, (s) => ({ ...s, picked: v.map(String) }));
+                update('lit', 'valueChange', v, (s) => ({ ...s, picked: v.map(String), chosen: v.map(String).join(',') }));
               } else if (v !== null && v !== undefined) {
                 toggle(String(v), 'valueChange');
               }
             },
             removeRequested: (v) => toggle(String(v), 'removeRequested'),
-            cleared: () => update('lit', 'cleared', null, (s) => ({ ...s, query: '', picked: [] })),
+            cleared: () => update('lit', 'cleared', null, (s) => ({ ...s, query: '', picked: [], chosen: '' })),
           }}
         />
       );

@@ -865,7 +865,7 @@ interface EmrSearchSelectProps {
   value?: string | readonly string[] | null;
   selected: readonly EmrOption[];           // default []
   options: readonly EmrOption[];            // default []
-  maxSelections?: number;
+  maxSelections?: number;                   // multiple only; at capacity select and create are ignored, removal still works
   maxTagCount?: number;
   closeOnSelect?: boolean;                  // defaults to !multiple
   clearable: boolean;                       // default false
@@ -914,6 +914,8 @@ interface EmrSearchSelectProps {
 | emptyMessage | `string` | `'No matching options'` | shown when `!loading && options.length === 0` |
 
 Keyboard support: ArrowDown/ArrowUp move option focus, Home/End jump to first/last, Escape emits `closeRequested`.
+
+**Capacity (`multiple` + `maxSelections`)** — `resolveSearchSelectCommit` decides every commit (option press, Enter, `Create "…"` row). With `maxSelections` selections already held: pressing or Enter-ing an unselected option, and creating a new value, are ignored (nothing emitted, typed query kept; unselected options and the create row are `aria-disabled`). Removal still works: a chip's remove button or pressing a selected option emits `removeRequested`/`selectionRemoved` and frees a slot. Creating a value that is already selected is ignored (no duplicates). `readOnly`/`disabled` ignore every intent. Single mode ignores `maxSelections`.
 
 **Example**
 ```html

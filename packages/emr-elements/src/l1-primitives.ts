@@ -80,6 +80,7 @@ import {
   rankAndFilterOptions,
   resolveActiveTabValue,
   resolveCustomSearchCandidate,
+  resolveSearchSelectCommit,
   resolveDefaultActiveOptionIndex,
   resolveEmrCardLabel,
   resolveEmrChipRemoveLabel,
@@ -6373,25 +6374,10 @@ export class EmrSearchSelectElement extends EmrLitElement {
   }
 
   private commitCustomQuery(rawQuery: string): void {
-    if (this.locked || !this.isCreatable) return;
+    if (!this.isCreatable) return;
     const candidate = resolveCustomSearchCandidate(rawQuery, this.options, true, this.minQueryLength);
     if (!candidate) return;
-    this.isActivelyTyping = false;
-    if (this.filterMode !== 'remote') {
-      this.query = '';
-    }
-    this.dispatchEvent(new CustomEvent<string>('createRequested', { detail: candidate, bubbles: true, composed: true }));
-    this.dispatchEvent(new CustomEvent<string>('customValueCommitted', { detail: candidate, bubbles: true, composed: true }));
-    this.dispatchEvent(new CustomEvent<string>('optionSelected', { detail: candidate, bubbles: true, composed: true }));
-    if (this.multiple) {
-      const next = this.selectedValues.includes(candidate) ? this.selectedValues : [...this.selectedValues, candidate];
-      this.emitMultiOrSingleValue(next);
-    } else {
-      this.emitMultiOrSingleValue(candidate);
-    }
-    if (this.resolvedCloseOnSelect) {
-      this.setPanelOpen(false);
-    }
+    this.commitSearchIntent(candidate, true);
   }
 
   private clearAll(): void {
@@ -6416,28 +6402,35 @@ export class EmrSearchSelectElement extends EmrLitElement {
   }
 
   private selectSearchOption(option: EmrOption): void {
-    if (this.locked || option.disabled || option.readOnly) return;
+    this.commitSearchIntent(option.value, false, option);
+  }
+
+  /** Shared select / create / remove commit; policy lives in resolveSearchSelectCommit. */
+  private commitSearchIntent(value: string, isCreate: boolean, option?: EmrOption): void {
+    const commit = resolveSearchSelectCommit({
+      value,
+      isCreate,
+      multiple: this.multiple,
+      locked: this.locked,
+      selectedValues: this.selectedValues,
+      maxSelections: this.maxSelections,
+      option,
+    });
+    if (commit.kind === 'ignore') return;
     this.isActivelyTyping = false;
     if (this.filterMode !== 'remote') {
       this.query = '';
     }
-    if (this.multiple) {
-      const current = this.selectedValues;
-      const exists = current.includes(option.value);
-      if (!exists && typeof this.maxSelections === 'number' && this.maxSelections >= 1 && current.length >= this.maxSelections) {
-        return;
-      }
-      const next = exists ? current.filter(v => v !== option.value) : [...current, option.value];
-      if (exists) {
-        this.request('removeRequested', option.value);
-      } else {
-        this.dispatchEvent(new CustomEvent<string>('optionSelected', { detail: option.value, bubbles: true, composed: true }));
-      }
-      this.emitMultiOrSingleValue(next);
-    } else {
-      this.dispatchEvent(new CustomEvent<string>('optionSelected', { detail: option.value, bubbles: true, composed: true }));
-      this.emitMultiOrSingleValue(option.value);
+    if (commit.kind === 'create') {
+      this.dispatchEvent(new CustomEvent<string>('createRequested', { detail: value, bubbles: true, composed: true }));
+      this.dispatchEvent(new CustomEvent<string>('customValueCommitted', { detail: value, bubbles: true, composed: true }));
     }
+    if (commit.kind === 'remove') {
+      this.request('removeRequested', value);
+    } else {
+      this.dispatchEvent(new CustomEvent<string>('optionSelected', { detail: value, bubbles: true, composed: true }));
+    }
+    this.emitMultiOrSingleValue(commit.next);
     if (this.resolvedCloseOnSelect) {
       this.setPanelOpen(false);
     }
@@ -6456,11 +6449,7 @@ export class EmrSearchSelectElement extends EmrLitElement {
     const isActive = this.activeIndex === idx;
     const isBest = bestMatchVal === option.value;
     const isMaxBlocked =
-      this.multiple &&
-      !isSel &&
-      typeof this.maxSelections === 'number' &&
-      this.maxSelections >= 1 &&
-      this.selectedValues.length >= this.maxSelections;
+      this.multiple && isEmrSelectOptionBlockedByMax(option.value, this.selectedValues, this.maxSelections);
     const badgeLabel = option.badge ? (typeof option.badge === 'string' ? option.badge : option.badge.label) : null;
     const badgeTone = option.badge && typeof option.badge !== 'string' && option.badge.tone
       ? option.badge.tone
@@ -6528,6 +6517,11 @@ export class EmrSearchSelectElement extends EmrLitElement {
       this.options,
       this.isCreatable,
       this.minQueryLength,
+    );
+    const customBlocked = Boolean(
+      customCandidate &&
+        this.multiple &&
+        isEmrSelectOptionBlockedByMax(customCandidate, this.selectedValues, this.maxSelections),
     );
     const totalCount = flatVisible.length + (customCandidate ? 1 : 0);
     const isPanelOpen = this.isPanelOpen;
@@ -6778,7 +6772,8 @@ export class EmrSearchSelectElement extends EmrLitElement {
                     data-custom-option="true"
                     class=${`option-tile search-option-row${this.activeIndex === flatVisible.length ? ' search-option-row--active' : ''}`}
                     aria-selected="false"
-                    ?disabled=${this.locked}
+                    aria-disabled=${customBlocked ? 'true' : nothing}
+                    ?disabled=${this.locked || customBlocked}
                     @mousedown=${(e: MouseEvent) => e.preventDefault()}
                     @mouseenter=${() => {
                       this.activeIndex = flatVisible.length;

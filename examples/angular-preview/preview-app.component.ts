@@ -1110,7 +1110,7 @@ const PREVIEW_THEME_VARIABLES = [
           (closeRequested)="searchOpen.set(false); emitState({ open: false })"
           (optionSelected)="onSearchPick($event)"
           (removeRequested)="onSearchPick($event)"
-          (cleared)="searchQuery.set(''); searchPicked.set([]); emitState({ query: '', picked: [] })"
+          (cleared)="searchQuery.set(''); searchPicked.set([]); emitState({ query: '', picked: [], chosen: '' })"
         />
       }
       @case ('emr-combobox') {
@@ -3032,6 +3032,7 @@ export class PreviewAppComponent implements OnInit, OnDestroy {
   readonly searchQuery = signal('');
   readonly searchOpen = signal(false);
   readonly searchPicked = signal<string[]>(['alpha']);
+  readonly searchGrouped = signal(false);
   readonly searchFilterMode = signal<'remote' | 'local' | 'none'>('local');
   readonly searchVariant = signal<'outline' | 'filled' | 'subtle'>('outline');
   readonly searchSize = signal<'sm' | 'md' | 'lg'>('md');
@@ -3480,9 +3481,12 @@ export class PreviewAppComponent implements OnInit, OnDestroy {
   ];
 
   searchFilteredOptions(): readonly EmrOption[] {
-    if (this.searchFilterMode() !== 'remote') return this.searchCatalog;
+    const catalog = this.searchGrouped()
+      ? this.searchCatalog.map((o) => ({ ...o, group: o.value === 'gamma' ? 'Group B' : 'Group A' }))
+      : this.searchCatalog;
+    if (this.searchFilterMode() !== 'remote') return catalog;
     const q = this.searchQuery().toLowerCase();
-    return this.searchCatalog.filter(
+    return catalog.filter(
       (o) =>
         o.label.toLowerCase().includes(q) ||
         (o.code ? o.code.toLowerCase().includes(q) : false) ||
@@ -3504,7 +3508,7 @@ export class PreviewAppComponent implements OnInit, OnDestroy {
     const nextOpen = this.searchMultiple() ? this.searchOpen() : false;
     this.searchPicked.set(next);
     this.searchOpen.set(nextOpen);
-    this.emitState({ picked: next, open: nextOpen });
+    this.emitState({ picked: next, chosen: next.join(','), open: nextOpen });
   }
 
   readonly tones: readonly EmrTone[] = ['info', 'success', 'warning', 'danger', 'neutral'];
@@ -7737,6 +7741,7 @@ export class PreviewAppComponent implements OnInit, OnDestroy {
       if (typeof s['query'] === 'string') this.searchQuery.set(s['query']);
       if (typeof s['open'] === 'boolean') this.searchOpen.set(s['open']);
       if (Array.isArray(s['picked'])) this.searchPicked.set(s['picked'].map(String));
+      if (typeof s['grouped'] === 'boolean') this.searchGrouped.set(s['grouped']);
       if (s['filterMode'] === 'remote' || s['filterMode'] === 'local' || s['filterMode'] === 'none') {
         this.searchFilterMode.set(s['filterMode']);
       }

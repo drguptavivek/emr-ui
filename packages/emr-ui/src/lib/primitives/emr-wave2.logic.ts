@@ -3114,6 +3114,40 @@ export function isSearchOptionSelected<Value extends string = string>(
   return selected.some((o) => o.value === optionValue);
 }
 
+/** Outcome of a search-select commit intent; `ignore` means emit nothing and keep the query. */
+export type EmrSearchSelectCommit =
+  | { readonly kind: 'ignore' }
+  | { readonly kind: 'select' | 'create'; readonly next: string | readonly string[] }
+  | { readonly kind: 'remove'; readonly next: readonly string[] };
+
+/**
+ * Single policy for every search-select commit (pointer, Enter, create row).
+ * Multi mode at `maxSelections` ignores select and create intents but still removes;
+ * a create for an already-selected value is ignored (no duplicates). Single mode replaces.
+ * `option` is the matched list option (absent for create); disabled/readOnly options are ignored.
+ */
+export function resolveSearchSelectCommit(params: {
+  readonly value: string;
+  readonly isCreate: boolean;
+  readonly multiple: boolean;
+  readonly locked: boolean;
+  readonly selectedValues: readonly string[];
+  readonly maxSelections?: number;
+  readonly option?: Pick<EmrOption, 'disabled' | 'readOnly'>;
+}): EmrSearchSelectCommit {
+  const { value, isCreate, multiple, locked, selectedValues, maxSelections, option } = params;
+  if (locked || option?.disabled || option?.readOnly) return { kind: 'ignore' };
+  const kind = isCreate ? 'create' : 'select';
+  if (!multiple) return { kind, next: value };
+  if (selectedValues.includes(value)) {
+    return isCreate
+      ? { kind: 'ignore' }
+      : { kind: 'remove', next: selectedValues.filter((v) => v !== value) };
+  }
+  if (isEmrSelectOptionBlockedByMax(value, selectedValues, maxSelections)) return { kind: 'ignore' };
+  return { kind, next: [...selectedValues, value] };
+}
+
 export function hasSearchSelectClearableValue<Value extends string = string>(params: {
   readonly clearable: boolean;
   readonly disabled: boolean;
