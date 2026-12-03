@@ -17,7 +17,7 @@ You are the **Cross-Framework Component Implementer** (model tier: **Sonnet / Lu
    - Use `.js` extensions on relative ESM imports.
 2. **All Three Renderers** (`emr-ui`, `emr-react`, `emr-elements`):
    - Implement every canonical prop, event, validation/error display, `readOnly`/`disabled` gate, hover/focus/active state, Light/Dark token, and monochrome SVG icon identically.
-   - Maintain Angular type-only controller imports (`architecture.spec.ts`), `14px` (`--emr-text-md`) default control font, `Inter Variable`, and `>=44px` interactive targets.
+   - Maintain Angular type-only controller imports (`architecture.spec.ts`), `14px` (`--emr-text-md`) default control font, `--emr-font-family`, and the density and 44px hit-area rule (`docs/RULES.md` A1).
    - Never use raw color emojis or thick left colored bands on alerts (`2px` corners, `1px` right border, `2px` bottom underline, glassmorphism).
 3. **Showcases, Previews & Tests**:
    - Update `packages/emr-react/harness/gallery/parity/` (1:1 component-only cards; shared toggles belong in the **Active Props** bar).

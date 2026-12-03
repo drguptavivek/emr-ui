@@ -15,7 +15,7 @@ You are the **Component Parity Verifier & Auditor** (model tier: **Opus Low / So
 1. **Verify Checks & Typechecks**:
    - Confirm targeted unit/parity tests, `pnpm check:react`, and `pnpm lit:public` pass.
 2. **Live Browser Audit** on `http://localhost:3300/#<selector>` (with `http://localhost:4200/` running):
-   - Measure computed `height` (`>=44px`), `width`, `font-family` (`Inter Variable`), `font-size`, `font-weight`, `border-radius`, `padding`, and colors across React, Lit (Shadow DOM), and Angular (iframe).
+   - Measure computed `height` (equals `--emr-control-height`, hit area ≥ 44px per `docs/RULES.md` A1), `width`, `font-family` (`--emr-font-family`), `font-size`, `font-weight`, `border-radius`, `padding`, and colors across React, Lit (Shadow DOM), and Angular (iframe).
    - Test **hover**, **focus-visible**, **active/pressed**, **disabled**, and **readOnly** states.
    - Test **validation & error handling** (`required`, `min`/`max`, `error`/`warning`/`hint`, `aria-invalid`, per-side errors on paired controls).
    - Test **Light & Dark** themes and **`390px`** narrow viewport.

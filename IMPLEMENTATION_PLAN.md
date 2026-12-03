@@ -1,5 +1,8 @@
 # EMR Component System — Angular-First Plan
 
+> **Historical.** This is the original plan. The project now ships Angular, React (web and Expo) and Lit with equal
+> standing. Current rules: [docs/RULES.md](docs/RULES.md). Current process: [docs/PROCESS.md](docs/PROCESS.md). Open work: Beads (`bd ready`).
+
 ## Summary
 
 Build a private, local Storybook workspace with:

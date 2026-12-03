@@ -47,20 +47,9 @@ Multi-framework, unreleased EMR component library and `shadcn`-style registry ac
 
 ## Pending tasks
 
-1. **Continue 3-stage component parity & verification (`L6` authoring -> `L4` domain)**:
-   - **Next Step A — L6 Authoring Batch 1 (Stage 3 + Neon Sign-Off)**: Run Stage 3 live Playwright (`:3300` & `:4200`, Light/Dark, `390px`) + WCAG/print + Neon Final Sign-Off for `emr-field-generator`, `emr-terminology-search`, `emr-validation-rule-editor`, `emr-field-library-picker`, `emr-template-composer`, `emr-template-preview` -> write `docs/audits/<selector>.md` (`PASS`).
-   - **Next Step B — L6 Authoring Batch 2 (Stage 1 -> Stage 2 -> Stage 3)**: Complete `emr-logic-rule-builder`, `emr-score-builder`, and `emr-fhir-questionnaire-mapper` across `emr-controller`, `emr-ui` (`.logic.ts`, `idPrefix`, `[readOnly]`, recursive subgroup, `optionPoints`, `44px` targets, `2px` sharp alerts, `--emr-font-mono`, unclipped print), `emr-react`, `emr-elements`, parity gallery, and `docs/audits/<selector>.md` (`PASS`).
-   - **Next Step C — L4 Domain Parity**: Proceed through `entries-l4-clinical.tsx` (66 entries, 4 list wrappers already `PASS`) and `entries-l4-workflows.tsx` (37 entries) via Stage 1 -> Stage 2 -> Stage 3 -> `docs/audits/<selector>.md`.
-2. **Push local commits to `origin/main` when ready** (branch is ahead of `origin/main`).
-3. **Browser, visual, Storybook, site & native verification:**
-   - Run `pnpm test:visual` (Playwright + axe across light/dark themes) and add representative story IDs for the new L3/L4/L6 components.
-   - Run `pnpm build:storybook` and `pnpm site:build --base-path=/emr-ui` (include `build:angular-preview` output).
-   - Verify Expo native harness (`pnpm --filter @drguptavivek/emr-react harness:expo --android`).
-4. **Angular `@Input()`/`@Output()` → signal `input()`/`output()` migration:** ~42 component files in `packages/emr-ui/src/lib/` still use `@Input()`/`@Output()`; update `controlled-components.spec.ts` in the same change.
-5. **`EmrClinicalList` (+ 4 L4 wrappers) migration:** Migrate from `@Input()`/`@Output()` (`action`) to `model` + `intent` and a richer `ClinicalListItem`.
-6. **Annotation canvas migration & drawing plan Phases 3–5:** Replace `stateChanged` in `EmrClinicalAnnotationCanvasComponent` with discrete intents, controlled undo/redo, per-background layers, geometry edits, linked findings, and serial comparison.
-7. **Clinical review of L5 anatomy outlines & annotation symbols:** Recipes under `packages/emr-controller/src/recipes/` remain `reviewStatus: 'unreviewed'` (confirm AI-traced heart cutaway generator terms before release).
-8. **Contract & parity polish:** `spectacle-prescription.models.ts` (`EmrValidationMessage[]` + pre-selected `<select>` story), `emr-staged-checklist.component.ts` (`requiresNoteWhen` + labels), controller-driven localisation for fixed English status strings, `CaptureStatusBarViewModel` sync parity in Angular, and `pnpm release:dry-run`.
+Open work lives in Beads, not here: run `bd ready`. The items previously listed here are emr-76o (L6 authoring),
+emr-c5o (L4 domain parity), emr-7gl (visual/site/Expo verification), emr-81g (signal migration), emr-3o3 (clinical
+list model + intent), emr-twm (anatomy review), emr-axw (contract polish) and emr-3f0.12.1 (annotation canvas).
 
 ## Resume
 

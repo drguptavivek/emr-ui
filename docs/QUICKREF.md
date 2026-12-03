@@ -1,9 +1,9 @@
 # Quick reference
 
-Angular 22 EMR component library. Bring your own controller.
+EMR component library for Angular, React (web and Expo) and Lit. Bring your own controller. Every must is in [RULES.md](./RULES.md); how to work is in [PROCESS.md](./PROCESS.md).
 
 ```bash
-pnpm install && pnpm storybook      # browse the catalogue at :6006
+pnpm install && pnpm site           # Component Docs gallery at :3300 (Storybook at :6006 is secondary)
 ```
 
 ```ts
@@ -21,7 +21,7 @@ You pass an immutable `model`. It hands back a typed `intent`. It never fetches,
 routes, or decides anything clinical — that is yours.
 
 ```html
-<emr-patient-list [state]="vm" (intent)="onIntent($event)" />
+<emr-patient-list [model]="vm" (intent)="onIntent($event)" />
 ```
 ```ts
 onIntent(i: PatientListIntent) {
@@ -38,13 +38,10 @@ Primitives are plain controls and support two-way binding:
 Schema-driven components take the shape and the data separately:
 
 ```html
-<emr-clinical-matrix [schema]="schema" [values]="values" (intent)="onIntent($event)" />
+<emr-clinical-matrix [definition]="definition" [model]="values" (intent)="onIntent($event)" />
 ```
 
-> **Renaming in progress.** The controlled input becomes `model` everywhere, and
-> schema-driven pairs become `definition` + `model`. Ad-hoc outputs (`action`,
-> `eventSelected`, `detailChanged`) fold into `intent`. Nothing is released, so these are
-> clean breaks — see [`docs/api-conventions.md`](./api-conventions.md).
+Names follow [`docs/api-conventions.md`](./api-conventions.md).
 
 ## Wiring a controller
 
@@ -98,7 +95,7 @@ Clinical states stay distinct and are never collapsed to empty or false:
 National identifiers are generic — supply the label (`ABHA`, `NHS number`); the component
 never names a scheme.
 
-Accessible by default: WCAG 2.2 AA, keyboard operable, 44px targets, light and dark.
+Accessible by default: WCAG 2.2 AA, keyboard operable, 44px hit areas, light and dark.
 **Synthetic data only** in stories and tests — never a real patient identifier.
 
 ## Printing

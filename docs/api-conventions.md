@@ -194,14 +194,9 @@ escape hatch must use the `native` prefix and be justified in the catalogue entr
 
 ## 3. Declaration style
 
-All components use Angular signal `input()` / `output()`. At the time of writing only
-four do (`EmrSeparator`, `EmrCard`, `EmrColumns`, `EmrFieldValueRow`, `EmrSectionCard`,
-`EmrFieldFrame`); the remainder use decorators and are migrated in the same pass as the
-renames above.
-
-`architecture.spec.ts` currently detects only `@Output()` when checking that interactive
-components expose an output, and carries an exclusion list to work around that. The check
-must recognise `output()` and the exclusion list must be deleted rather than extended.
+New and changed Angular components use signal `input()` / `output()`. Many existing components still use
+`@Input()` / `@Output()` decorators; migrate a component when you touch it (tracked in Beads). `architecture.spec.ts`
+accepts both forms.
 
 ---
 
@@ -209,21 +204,21 @@ must recognise `output()` and the exclusion list must be deleted rather than ext
 
 ```ts
 // L3 / L4 / L6 — a controlled workflow surface
-@Input({ required: true }) model!: TViewModel;
-@Input() headingId?: string;
-@Output() readonly intent = new EventEmitter<TIntent>();
+readonly model = input.required<TViewModel>();
+readonly headingId = input<string>();
+readonly intent = output<TIntent>();
 
 // L3 — schema-driven
-@Input({ required: true }) definition!: TDefinition;
-@Input() model?: TValues;
-@Output() readonly intent = new EventEmitter<TIntent>();
+readonly definition = input.required<TDefinition>();
+readonly model = input<TValues>();
+readonly intent = output<TIntent>();
 
 // L1 — a mechanical control, or L2 — a simple value adapter
-@Input() controlId?: string;
-@Input() value: T | null = null;
-@Input() readOnly = false;
-@Input() disabled = false;
-@Output() readonly valueChange = new EventEmitter<T | null>();
+readonly controlId = input<string>();
+readonly value = input<T | null>(null);
+readonly readOnly = input(false);
+readonly disabled = input(false);
+readonly valueChange = output<T | null>();
 
 // L2 — a field with distinct actions
 readonly controlId = input<string>();

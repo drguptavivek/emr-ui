@@ -15,7 +15,7 @@ Each catalog component shares its contract across React Web, Angular, Lit, and E
    - Mutation is gated at both the control and intent handler when `readOnly` or `disabled` (restoring the accepted value if rejected or locked).
    - Keep the six clinical assessment statuses distinct (`recorded`, `not-assessed`, `unable-to-assess`, `not-applicable`, `declined`, `unknown`).
 3. **Visual, Icon & Theme Consistency**
-   - All renderers use the shared L0 design values for typography, sizing, color, spacing, and shape. The web baseline uses Inter Variable and 44px minimum targets. Expo uses the native token representation and accessible touch sizing.
+   - All renderers use the shared L0 design values for typography, sizing, color, spacing, and shape. Fonts come from `--emr-font-family` and heights from `--emr-control-height`. Every interactive element keeps a hit area of at least 44px ([RULES A1–A2](RULES.md#3-controls-building-blocks)). Expo uses the native token representation and accessible touch sizing.
    - Hover, focus-visible, active/pressed, disabled, and read-only states must be present and visually consistent across Angular, React, and Lit.
    - The host sets the available width. Field-like controls fill it by default. Keep flex and grid children shrinkable and let grouped controls and option labels wrap within their host. Use intrinsic or compact sizing only when the control exposes it explicitly.
    - Use EMR primitives or shared styles for visible controls. Apply the same tokenized fill, border, text, and focus treatment for a given variant across renderers. Preserve native semantics where needed for keyboard, forms, or platform integration.
@@ -40,7 +40,7 @@ Apply these rules to public packages, standalone examples, and gallery fixtures.
 | Visual contract | Resolve typography, icon geometry, size, padding, borders, radius, fill, text color, and focus from the same EMR tokens. Compare default, hover, pointer-active, keyboard-focus, selected, loading, disabled, read-only, and invalid states. Use the same tint for the same role in light, dark, and a custom theme. |
 | Geometry | Use the available host width and allow labels, captions, and descriptions to wrap without overlap. Commands that change selection, counts, or loading preserve the target and neighboring bounds. Reserve space for controls that appear conditionally. User-requested disclosure and content changes may resize their own region. |
 | Overlays | Anchor menus, listboxes, tooltips, and popovers to their trigger. Keep them within the viewport, with scrolling when needed. Opening and closing preserve the trigger and adjacent layouts. Verify placement, dismissal, keyboard navigation, and focus return for the component’s interaction pattern. |
-| Accessibility | Verify names, roles, relationships, announcements, keyboard and pointer operation, visible focus, contrast, and 44px minimum interactive targets. Provide cues in addition to color. Respect reduced motion and test the actual focused element. |
+| Accessibility | Verify names, roles, relationships, announcements, keyboard and pointer operation, visible focus, contrast, and a hit area of at least 44px ([RULES A1](RULES.md#3-controls-building-blocks)). Provide cues in addition to color. Respect reduced motion and test the actual focused element. |
 | Usage | Show the import, install command, and a practical example with the required model, options, slots, bindings, and host event code. Explain any additional setup in the framework tab. Render highlighted code and copy the complete source exactly. |
 
 ### React, Angular, and Lit verification matrix
@@ -94,7 +94,7 @@ Review integrated changes for duplicated logic, layer violations, compatibility 
 
 1. **Start in gallery order.** Work from the top of the sidebar by category. Use the [ordered matrix](audits/renderer-preview-matrix.csv) to track progress and the public API plus the renderer sources to inventory the component.
 2. **Write cases before signing off.** Give every public prop and event an evidence row. Exercise the default and each visible variant, plus representative boundaries and interactions between props. Record how to verify semantic and event-only props in the DOM, accessibility tree, form, or host log.
-3. **Compare relevant peer capabilities.** Review the equivalent shadcn/ui and Ant Design docs, examples, and tests. Record which capabilities exist, need work, or are inapplicable with a reason. Keep the EMR token palette and host/controller ownership.
+3. **Compare relevant peer capabilities.** Review the equivalent docs, examples, and tests of the peer libraries listed for `component-specifier` in §2. Record which capabilities exist, need work, or are inapplicable with a reason. Keep the EMR token palette and host/controller ownership.
 4. **Run the same fixture across renderers.** Check React, Lit, and Angular live at desktop and 390px in light and dark. Cover pointer, keyboard, input states, and a custom theme where style tokens apply. Record the exact case and reference a screenshot, computed style, bounding box, or event assertion. Test within the smallest supported host when viewport width alone would miss the layout risk.
 5. **Verify stability and behavior.** For ordinary actions compare the trigger, unchanged controls, and next preview before and after, within one CSS pixel. Test both sides of the overlay trigger near viewport edges. For controlled state, verify acceptance, rejection, delayed updates, replacement, and locked inputs with the same fixture.
 6. **Record a verdict.** Record each case as verified, failed, or inapplicable with a reason. Fix regressions, rerun affected cases and builds, and log remaining issues in local Beads. Sign off only after every applicable case has evidence and passes in each renderer.
@@ -103,7 +103,7 @@ Review integrated changes for duplicated logic, layer violations, compatibility 
 
 Start each batch with the next two components in gallery sidebar order. Assign one selector to each subagent. Give each agent the public contract, applicable standing rules, fixture, expected evidence, and ownership of its component report. The parent owns shared contracts, integration, and local Beads. If the two selectors need the same source file or shared contract changed, sequence those edits.
 
-For each selector, map props and events, compare relevant shadcn/ui and Ant Design capabilities, then run the same cases across React, Lit, and Angular. Record verified cases, confirmed gaps, and the evidence for each. Fix and recheck within the batch scope. The independent reviewer checks both reports and the integrated changes against the standing rules. The reviewer confirms the evidence, reproduces material findings, and returns a verdict for each selector. The parent resolves failures, re-runs the affected cases, and updates the ordered matrix and Beads. Keep the batch open while either selector has an unresolved defect, an untested applicable case, or an unfinished review. Start the next pair only after both selectors pass.
+For each selector, map props and events, compare the relevant peer-library capabilities (§2), then run the same cases across React, Lit, and Angular. Record verified cases, confirmed gaps, and the evidence for each. Fix and recheck within the batch scope. The independent reviewer checks both reports and the integrated changes against the standing rules. The reviewer confirms the evidence, reproduces material findings, and returns a verdict for each selector. The parent resolves failures, re-runs the affected cases, and updates the ordered matrix and Beads. Keep the batch open while either selector has an unresolved defect, an untested applicable case, or an unfinished review. Start the next pair only after both selectors pass.
 
 The Lessons Learned agent adds brief, reusable findings to [Lessons.md](../Lessons.md). Link each lesson to a verified case. The independent reviewer checks proposals before the parent adds them to the standing rules. Track component-specific defects in Beads.
 
@@ -116,7 +116,7 @@ The first batch is **Button and Icon Button**. The next batch is **Menu and Spli
 
 ## 2. Three-Stage Subagent Pipeline
 
-Each selector in the active pair moves through three sequential stages defined in `.agents/agents/` (mirrored at `.agent/agents/`):
+Each selector in the active pair moves through three sequential stages defined in `.agents/agents/`:
 
 | Stage | Subagent | Recommended Model Tier | Primary Output |
 |---|---|---|---|
@@ -149,7 +149,7 @@ Each selector in the active pair moves through three sequential stages defined i
 ### Stage 3 — `component-verifier`
 1. Verify all unit/parity tests and typechecks pass (`vitest`, `check:react`, `build:ui`, `lit:public`).
 2. Inspect the live component on `http://localhost:3300/#<selector>` (with `http://localhost:4200/` running) across **React, Lit, and Angular**:
-   - Pixel measurements (heights `>=44px`, widths, padding, radii, `Inter Variable` font size & weight)
+   - Pixel measurements (height equals `--emr-control-height` for the active density and the hit area is at least 44px, widths, padding, radii, `--emr-font-family`, font size and weight)
    - Hover, focus, active/selected, disabled, and read-only states
    - Light & Dark theme contrast and `390px` mobile layout
    - Validation, error/warning/hint rendering, and `Active Props` sync across all 3 frameworks
@@ -174,7 +174,7 @@ Each selector in the active pair moves through three sequential stages defined i
 - [ ] Validation, `required`, `min`/`max`, `error`/`warning`/`hint`, and `readOnly`/`disabled` gating verified
 
 ## 2. Visual & Interactive Parity (Light & Dark, Desktop & 390px)
-- [ ] Font (`Inter Variable`), sizes, weights, and `>=44px` target heights match
+- [ ] Font (`--emr-font-family`), sizes, weights, control height (`--emr-control-height`) and the 44px hit area match (RULES A1–A2)
 - [ ] Hover, focus-visible, active/selected, and error states match
 - [ ] Monochrome SVG icons / no raw color emojis
 
@@ -189,7 +189,7 @@ Each selector in the active pair moves through three sequential stages defined i
 ## 4. Component interaction rules
 - [ ] Stable trigger, sibling and preview geometry verified for ordinary interactions
 - [ ] Overlay anchor, boundaries, dismissal and focus return verified where applicable
-- [ ] Foreground, fill, border, text and inset focus geometry compared across states and themes
+- [ ] Foreground, fill, border, text and the single outer focus ring (RULES A3) compared across states and themes
 - [ ] Shared model and equivalent payloads verified with accepted, rejected, delayed and locked states
 
 ## 5. Findings / Follow-ups
